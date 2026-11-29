@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Classroom Control</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧑‍🏫</text></svg>">
+  <link rel="stylesheet" href="teacher.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Classroom Control</h1>
+      <p class="muted">Teacher view · student project</p>
+    </div>
+    <nav id="tabs" class="tabs" hidden>
+      <button class="tab" data-view="sessions" aria-pressed="true">Sessions</button>
+      <button class="tab" data-view="words" aria-pressed="false">Blocked words</button>
+    </nav>
+    <div id="account" class="account" hidden>
+      <span id="account-email" class="muted"></span>
+      <button id="btn-signout" class="btn small" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <div id="projector" class="projector" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../config.js"></script>
+  <script src="../vendor/supabase-js-2.45.4.js"></script>
+  <script src="../vendor/qrcode-generator-1.4.4.js"></script>
+  <script src="teacher.js"></script>
+</body>
+</html>

@@ -45,33 +45,59 @@ Check every new app against [`PRIVACY-CHECKLIST.md`](PRIVACY-CHECKLIST.md) befor
 
 **Not caught automatically:** a student typing a classmate's *name* inside an answer. Moderation covers this, since nothing is shown to the class until you approve it. Hide or delete anything like that.
 
-## Teacher tasks (SQL Editor, for now)
+## What's in this repo
+
+| Folder / file | What it is | Who uses it |
+|---|---|---|
+| `teacher/` | **Classroom Control**: create sessions, show join codes, review answers, manage blocked words | Only you (locked with Cloudflare Access) |
+| `quick-response/` | **Quick Response**: students join with a code and answer one question; approved answers appear for the class | Students |
+| `config.js` | Student Supabase URL + anon key, and the list of student apps | Everything |
+| `supabase/student-schema.sql` | Database setup for the **student** project | — |
+| `vendor/` | Local copies of the Supabase and QR-code libraries | — |
+
+## Putting it online (one time)
+
+1. **Connect the student Supabase project.** Put the **student** project's Project URL and anon key into `config.js`. Don't include `/rest/v1/` at the end of the URL.
+2. **Cloudflare Pages:** go to **Workers & Pages → Create → Pages → Connect to Git** and choose `classroom-apps`.
+   - Framework preset: **None**. Build command: *(empty)*. Output directory: `/`.
+   - Add your student domain under **Custom domains**, if you have one.
+3. **Lock only the teacher page** with Cloudflare Access, using the same steps as Teacher Hub:
+   - Go to **Zero Trust → Access → Applications → Add → Self-hosted**.
+   - Add each address for this site **with the path `teacher`**, e.g. domain `classroom-xyz.pages.dev`, path `teacher`. Also add your custom domain with path `teacher`.
+   - Policy: **Allow** → **Emails** → your email. Login method: **One-time PIN**.
+   - Test in a private window: `/teacher/` should ask for a code, but `/quick-response/` must open **without** any login.
+   - Don't lock the whole site. Students must be able to open the apps.
+4. **Student Supabase project → Authentication → URL Configuration:**
+   - **Site URL**: `https://YOUR-STUDENT-SITE/teacher/`
+   - **Redirect URLs**: add that same address.
+
+## Running a class activity
+
+1. Open `https://YOUR-STUDENT-SITE/teacher/` and sign in. You'll enter the Cloudflare code, then click the Supabase email link the first time.
+2. **Start a class session**: pick the app, type the question as the label, and choose when it auto-deletes (1–30 days).
+3. Click **Show code** and project it. Students scan the QR code or type the address and 6-letter code.
+4. Click **Review answers**. New answers show under **To review** and refresh every 8 seconds.
+   - **✓ Approve** shares an answer with the class. **Hide** keeps it from the class. **Delete** removes it permanently.
+   - **Approve all** approves everything waiting.
+   - Removing a student under **Students** deletes all of their answers.
+5. When you're done, click **Close** so no one else can join or answer. Use **Delete now** to erase everything immediately; otherwise it's deleted automatically when it expires.
+6. **Blocked words** tab: add or remove words, and test a sentence to see whether it would be accepted.
+
+### Doing the same things in the SQL Editor (backup option)
 
 ```sql
--- Start a session: app name, label, days until it auto-deletes (1–30)
-select * from public.create_class_session('timeline-sort', 'Period 3 – Causes of WWI', 3);
---  → gives you a 6-character join code, e.g.  K7QM2X
-
--- See answers
-select r.id, p.nickname, r.prompt_key, r.payload, r.status, r.created_at
-from public.responses r join public.participants p on p.id = r.participant_id
-join public.class_sessions s on s.id = r.session_id
-where s.join_code = 'K7QM2X' order by r.created_at;
-
--- Approve, hide, or delete
+select * from public.create_class_session('quick-response', 'Period 3 – Causes of WWI', 3);
 update public.responses set status = 'approved' where id in (12, 13, 15);
-update public.responses set status = 'hidden'   where id = 14;
-delete from public.responses where id = 16;
-
--- Close a session early, or delete it (and everything in it) right now
 update public.class_sessions set is_open = false where join_code = 'K7QM2X';
 delete from public.class_sessions where join_code = 'K7QM2X';
-
--- Add words to the blocked list (lowercase)
 insert into public.blocked_terms (term) values ('someword') on conflict do nothing;
 ```
 
-A point-and-click teacher view (`/teacher`, protected by Cloudflare Access) can be added to this repo later so you don't need SQL.
+## Adding a new student app
+
+1. Create a folder, e.g. `timeline-sort/`, with an `index.html` that loads `../config.js` and `../vendor/supabase-js-2.45.4.js`. Use `quick-response/` as a starting point.
+2. Add it to the `CLASSROOM_APPS` list in `config.js` so it appears in the teacher page's **App** menu.
+3. Go through `PRIVACY-CHECKLIST.md` before students use it.
 
 ## Calling the database from a student app
 

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Response</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
+  <style>
+    :root {
+      --accent: #2563eb; --bg: #f5f7fb; --surface: #fff; --surface-2: #eef1f6; --text: #172033; --muted: #5b6478;
+      --border: #dde2eb; --ok: #15803d; --ok-bg: #e6f6ec; --err: #b42318; --err-bg: #fdeceb; color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --accent: #6aa0ff; --bg: #10131a; --surface: #1a1e27; --surface-2: #252a35; --text: #e8ebf2; --muted: #9aa3b5;
+        --border: #2d3340; --ok: #4ade80; --ok-bg: #12301d; --err: #ff8a80; --err-bg: #3b1714; color-scheme: dark; }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 16px 60px; display: grid; gap: 16px; }
+    h1 { font-size: 24px; margin: 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: grid; gap: 12px; }
+    .muted { color: var(--muted); margin: 0; }
+    label { display: grid; gap: 6px; font-weight: 600; }
+    input, textarea { font: inherit; color: inherit; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); }
+    #code { font: 700 28px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+    textarea { min-height: 130px; resize: vertical; }
+    button { font: inherit; border: 0; border-radius: 12px; padding: 12px 18px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    button.link { background: none; color: var(--muted); padding: 4px; font-weight: 400; text-decoration: underline; }
+    .me { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; }
+    .nick { font-weight: 700; }
+    .question { font-size: 21px; font-weight: 650; overflow-wrap: anywhere; }
+    .msg { padding: 10px 12px; border-radius: 10px; font-size: 15px; }
+    .msg.ok { background: var(--ok-bg); color: var(--ok); }
+    .msg.err { background: var(--err-bg); color: var(--err); }
+    .counter { font-size: 13px; color: var(--muted); text-align: right; font-weight: 400; }
+    .shared { display: grid; gap: 10px; }
+    .shared div { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .shared b { display: block; font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>💬 Quick Response</h1>
+
+    <!-- Join -->
+    <form id="join" class="card">
+      <label for="code">Class code</label>
+      <input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="join-help">
+      <p id="join-help" class="muted">No name needed. You'll get a random nickname.</p>
+      <button type="submit">Join</button>
+      <div id="join-msg" class="msg err" role="alert" hidden></div>
+    </form>
+
+    <!-- Answer -->
+    <section id="answer" hidden>
+      <div class="card">
+        <div class="me">
+          <span>You are <span id="nick" class="nick"></span></span>
+          <button id="leave" class="link" type="button">Leave</button>
+        </div>
+        <div id="question" class="question"></div>
+        <form id="send" style="display:grid;gap:10px">
+          <label for="text">Your answer <span class="counter" id="count">0 / 500</span></label>
+          <textarea id="text" maxlength="500" required></textarea>
+          <p class="muted" style="font-size:14px">Don't include names, contact info, or links. Your teacher reviews answers before the class sees them.</p>
+          <button type="submit">Send answer</button>
+          <div id="send-msg" class="msg" role="status" hidden></div>
+        </form>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2 style="margin:0;font-size:18px">Class answers</h2>
+        <div id="shared" class="shared"><p class="muted">Approved answers will show up here.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../config.js"></script>
+  <script src="../vendor/supabase-js-2.45.4.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
