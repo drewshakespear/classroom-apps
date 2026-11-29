@@ -24,7 +24,7 @@
 --  review answers, and approve or hide them.
 -- =====================================================================
 
-create extension if not exists pgcrypto;   -- gen_random_uuid, gen_random_bytes
+-- (gen_random_uuid is built into PostgreSQL; no extension needed.)
 
 
 -- ---------------------------------------------------------------------
@@ -368,7 +368,7 @@ begin
   loop
     code := '';
     for i in 1..6 loop
-      code := code || substr(alphabet, 1 + (get_byte(gen_random_bytes(1), 0) % length(alphabet)), 1);
+      code := code || substr(alphabet, 1 + floor(random() * length(alphabet))::int, 1);
     end loop;
     exit when not exists (select 1 from public.class_sessions cs where cs.join_code = code);
   end loop;
@@ -406,16 +406,23 @@ revoke all on function public.purge_expired_sessions() from public, anon, authen
 -- ---------------------------------------------------------------------
 -- 7. Daily automatic deletion of expired data (pg_cron)
 -- ---------------------------------------------------------------------
--- If the next line errors, enable "pg_cron" under
---   Database → Extensions in the Supabase dashboard, then re-run this section.
-create extension if not exists pg_cron;
-
-select cron.unschedule(jobid) from cron.job where jobname = 'purge-expired-student-data';
-select cron.schedule(
-  'purge-expired-student-data',
-  '17 8 * * *',                       -- every day at 08:17 UTC
-  $$ select public.purge_expired_sessions(); $$
-);
+-- If pg_cron can't be turned on here, the rest of this file still works:
+-- expired sessions are also cleaned up every time you create a new session.
+-- To turn it on later: Database → Extensions → enable "pg_cron", then re-run this file.
+do $setup$
+begin
+  create extension if not exists pg_cron;
+  perform cron.unschedule(jobid) from cron.job where jobname = 'purge-expired-student-data';
+  perform cron.schedule(
+    'purge-expired-student-data',
+    '17 8 * * *',                     -- every day at 08:17 UTC
+    'select public.purge_expired_sessions();'
+  );
+  raise notice 'Daily automatic deletion is scheduled.';
+exception when others then
+  raise notice 'Daily automatic deletion NOT scheduled (%). Enable pg_cron under Database → Extensions and re-run this file.', sqlerrm;
+end
+$setup$;
 
 
 -- ---------------------------------------------------------------------
