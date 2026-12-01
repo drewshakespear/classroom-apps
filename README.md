@@ -52,6 +52,7 @@ Check every new app against [`PRIVACY-CHECKLIST.md`](PRIVACY-CHECKLIST.md) befor
 | `teacher/` | **Classroom Control**: create sessions, show join codes, review answers, manage blocked words | Only you (locked with Cloudflare Access) |
 | `quick-response/` | **Quick Response**: students join with a code and answer one question; approved answers appear for the class | Students |
 | `pacific-war-map/` | **Island Hopping in the Pacific**: interactive 1939-borders map with a Dec 1941 – Sep 1945 timeline of Pacific War battles. No database, no sign-in | Students |
+| `presidents/` | **U.S. Presidents Reference**: encyclopedia of all 45 presidents (47 presidencies) with elections, Congress control, cabinet, Supreme Court appointments, policies, events, laws, fun facts, plus timeline, compare, sortable table, self-checking quiz and glossary. Portraits stored locally. No database, no sign-in | Students |
 | `config.js` | Student Supabase URL + anon key, and the list of student apps | Everything |
 | `supabase/student-schema.sql` | Database setup for the **student** project | — |
 | `vendor/` | Local copies of the Supabase and QR-code libraries | — |
