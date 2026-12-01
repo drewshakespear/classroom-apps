@@ -13,3 +13,7 @@
 # Island Hopping map: needs no network access at all
 /pacific-war-map/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'
+
+# U.S. Presidents Reference: all content and portraits are local; no network access needed
+/presidents/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'
