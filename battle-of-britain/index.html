@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Battle of Britain Simulation</title>
+  <meta name="description" content="Run the Dowding System: filter radar and Observer Corps reports, alert 11 Group sectors, scramble squadrons and fight four Luftwaffe raids.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="roundel" aria-hidden="true"></span>
+      <span class="brand-text">Battle of Britain <small>The Dowding System · Simulation</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Main">
+      <button type="button" data-go="briefing">Briefing</button>
+      <button type="button" data-go="raid">Operations</button>
+      <button type="button" data-go="report">Raid Reports</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="foot">
+    <p>This page collects no information, needs no account and saves nothing. Your reports disappear when you close or reload the tab,
+      so print or save them as a PDF before you leave. Map is a simplified sketch of 11 Group, RAF Fighter Command, summer 1940.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

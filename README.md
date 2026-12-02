@@ -53,6 +53,7 @@ Check every new app against [`PRIVACY-CHECKLIST.md`](PRIVACY-CHECKLIST.md) befor
 | `quick-response/` | **Quick Response**: students join with a code and answer one question; approved answers appear for the class | Students |
 | `pacific-war-map/` | **Island Hopping in the Pacific**: interactive 1939-borders map with a Dec 1941 – Sep 1945 timeline of Pacific War battles. No database, no sign-in | Students |
 | `presidents/` | **U.S. Presidents Reference**: encyclopedia of all 45 presidents (47 presidencies) with elections, Congress control, cabinet, Supreme Court appointments, policies, events, laws, fun facts, plus timeline, compare, sortable table, self-checking quiz and glossary. Portraits stored locally. No database, no sign-in | Students |
+| `battle-of-britain/` | **Battle of Britain Simulation**: students run the Dowding System for 4 raids (Filter Room → Group 11 HQ → Sector Station → Squadrons) using the raid cards, 11 Group map, squadron tote board and dice rules from the handouts; builds printable Raid Reports. No database, no sign-in | Students |
 | `config.js` | Student Supabase URL + anon key, and the list of student apps | Everything |
 | `supabase/student-schema.sql` | Database setup for the **student** project | — |
 | `vendor/` | Local copies of the Supabase and QR-code libraries | — |
