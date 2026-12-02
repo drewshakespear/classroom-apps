@@ -6,7 +6,7 @@
   var D = window.BOB;
   var main = document.getElementById("main");
   var SVGNS = "http://www.w3.org/2000/svg";
-  var RAIDS = 4;
+  var MAX_RAIDS = 10;
   var NOTE_MAX = 150;
   var STAGES = [
     ["card", "Raid card"], ["filter", "Filter Room"], ["group", "Group 11 HQ"], ["sector", "Sector Station"], ["battle", "Squadrons"]
@@ -22,7 +22,8 @@
       battle: { raf: [], lw: [], tb: [], winner: null }
     };
   }
-  var state = { view: "briefing", raidIdx: 0, raids: [newRaid()], used: {}, briefSel: "hq", rolling: false };
+  var state = { view: "briefing", raidIdx: 0, total: 4, raids: [newRaid()], used: {}, briefSel: "hq", rolling: false };
+  function total() { return state.total; }
 
   /* ---------- helpers ---------- */
   function el(tag, attrs, kids) {
@@ -62,7 +63,6 @@
     return (a[0] % 6) + 1;
   }
   function sum(a) { return a.reduce(function (t, n) { return t + n; }, 0); }
-  function cardByN(n) { return D.cards.filter(function (c) { return c.n === n; })[0]; }
   function fact(card, id) { return card.facts.filter(function (f) { return f.id === id; })[0]; }
   function raid() { return state.raids[state.raidIdx]; }
   function rafDice(n) { return n <= 2 ? 1 : n <= 4 ? 2 : n <= 6 ? 3 : 4; }
@@ -135,7 +135,7 @@
       el("div", { class: "kicker", text: "Summer 1940 · RAF Fighter Command" }),
       el("h1", { text: "Battle of Britain Simulation: The Dowding System" }),
       el("p", { text: "The Luftwaffe is attacking southern England. In this activity you take control of each part of the Dowding System, the chain of radar, observers, headquarters and fighter squadrons that let the RAF meet each raid in the right place at the right time." }),
-      el("p", { text: "You will run 4 raids. For each one you'll act as the Filter Room, Group 11 HQ, the Sector Station(s) and finally the fighter squadrons, and the app builds your Raid Reports as you go." }),
+      el("p", { text: "You choose how many raids to fight (1 to " + MAX_RAIDS + "), and each Raid Information Card is randomly generated. For each raid you'll act as the Filter Room, Group 11 HQ, the Sector Station(s) and finally the fighter squadrons, and the app builds your Raid Reports as you go." }),
       el("div", { class: "btn-row" }, [
         el("button", { class: "btn primary", type: "button", text: started() ? "Continue operations →" : "Start the simulation →", onclick: function () { go("raid"); } })
       ])
@@ -193,9 +193,9 @@
 
   /* ---------- operations ---------- */
   function renderOps() {
-    if (state.raidIdx >= RAIDS) {
+    if (state.raidIdx >= total()) {
       add(main, el("section", { class: "card" }, [
-        el("h1", { text: "All 4 raids complete" }),
+        el("h1", { text: "All " + total() + " raid" + (total() === 1 ? "" : "s") + " complete" }),
         el("p", { text: "Your Raid Reports and Battle Reports are ready." }),
         el("div", { class: "btn-row" }, el("button", { class: "btn primary", type: "button", text: "See my Raid Reports →", onclick: function () { go("report"); } }))
       ]));
@@ -203,9 +203,9 @@
     }
     var r = raid();
     var progress = el("div", { class: "progress", "aria-label": "Raids" });
-    for (var i = 0; i < RAIDS; i++) {
+    for (var i = 0; i < total(); i++) {
       var cls = i < state.raidIdx ? "pill done" : i === state.raidIdx ? "pill now" : "pill";
-      var txt = "Raid " + (i + 1) + (state.raids[i] && state.raids[i].card ? " · Card " + state.raids[i].card : "");
+      var txt = "Raid " + (i + 1) + (state.raids[i] && state.raids[i].card && state.raids[i].card.n ? " · Card #" + state.raids[i].card.n : "");
       add(progress, el("span", { class: cls, text: (i < state.raidIdx ? "✓ " : "") + txt, "aria-current": i === state.raidIdx ? "step" : null }));
     }
     var chain = el("div", { class: "chain", "aria-label": "Stages of this raid" });
@@ -217,7 +217,7 @@
 
     var panel = el("div", { class: "card" });
     var mapOpts = { plots: "none" };
-    var card = r.card ? cardByN(r.card) : null;
+    var card = r.card;
     if (r.stage === "card") stageCard(panel, r);
     else if (r.stage === "filter") { stageFilter(panel, r, card); mapOpts = { card: card, plots: r.obsShown ? "all" : "radar" }; }
     else if (r.stage === "group") { stageGroup(panel, r, card); mapOpts = { card: card, plots: "all", picked: r.group.sectors, best: r.group.checked ? card.best : [], clickable: toggleSector }; }
@@ -228,7 +228,7 @@
       el("div", { class: "card map-card" }, [buildMap(mapOpts), legend(mapOpts)]),
       r.stage !== "sector" ? el("div", { class: "card" }, el("details", { class: "tote-box" }, [el("summary", { text: "Squadron Tote Board" }), toteTable(false)])) : null
     ]);
-    add(main, [progress, chain, el("div", { class: "ops" }, [panel, mapcol])]);
+    add(main, [progress, chain, el("div", { class: "ops" + (r.stage === "card" ? " ops-card" : "") }, [panel, mapcol])]);
   }
 
   function roleHead(n, title, from, to) {
@@ -243,22 +243,39 @@
   }
 
   function stageCard(panel, r) {
-    var usedCards = state.raids.slice(0, state.raidIdx).map(function (x) { return x.card; });
-    var avail = D.cards.filter(function (c) { return usedCards.indexOf(c.n) < 0; });
-    function pick(n) { r.card = n; setStage("filter"); }
+    var usedCards = state.raids.slice(0, state.raidIdx).map(function (x) { return x.card && x.card.n; });
+    function pick(card) { r.card = card; setStage("filter"); }
+    var first = state.raidIdx === 0;
+    var countCtl = null;
+    if (first) {
+      var setTotal = function (n) { state.total = Math.max(1, Math.min(MAX_RAIDS, n)); render(); };
+      countCtl = el("div", { class: "field" }, [
+        el("span", { class: "label", id: "countLbl", text: "How many raids do you want to fight?" }),
+        el("div", { class: "stepper", role: "group", "aria-labelledby": "countLbl" }, [
+          el("button", { class: "btn", type: "button", text: "−", "aria-label": "Fewer raids", disabled: state.total <= 1, onclick: function () { setTotal(state.total - 1); } }),
+          el("output", { class: "count", "aria-live": "polite", text: String(state.total) }),
+          el("button", { class: "btn", type: "button", text: "+", "aria-label": "More raids", disabled: state.total >= MAX_RAIDS, onclick: function () { setTotal(state.total + 1); } })
+        ]),
+        el("p", { class: "hint", style: "margin-top:6px", text: "Pick 1 to " + MAX_RAIDS + ". Your teacher may tell you how many to do. You can change this until you start Raid 1." })
+      ]);
+    }
     add(panel, [
-      el("div", { class: "kicker", text: "Raid " + (state.raidIdx + 1) + " of " + RAIDS }),
-      el("h2", { text: "Which Raid Information Card did you receive?" }),
-      el("p", { class: "muted", text: "Choose the card number your teacher gave you, or draw one at random." }),
-      el("div", { class: "card-pick" }, D.cards.map(function (c) {
-        var done = usedCards.indexOf(c.n) >= 0;
-        return el("button", { type: "button", disabled: done, onclick: function () { pick(c.n); } },
-          [ "Card #" + c.n, el("small", { text: done ? "Already used" : "Raid Information Card" }) ]);
-      })),
+      el("div", { class: "kicker", text: "Raid " + (state.raidIdx + 1) + " of " + total() }),
+      el("h2", { text: first ? "Prepare for the first raid" : "A new raid is coming" }),
+      countCtl,
+      el("p", { class: "muted", style: "margin-top:14px", text: "Chain Home has picked up a new plot. Generate a Raid Information Card to begin." }),
       el("div", { class: "btn-row" }, el("button", {
-        class: "btn primary", type: "button", text: "🎲 Draw a random card",
-        onclick: function () { var a = new Uint32Array(1); window.crypto.getRandomValues(a); pick(avail[a[0] % avail.length].n); }
-      }))
+        class: "btn primary", type: "button", text: "🎲 Generate a random raid card",
+        onclick: function () { pick(D.generateCard()); }
+      })),
+      el("details", { class: "small", style: "margin-top:18px" }, [
+        el("summary", { text: "Using a paper card from your teacher instead?" }),
+        el("div", { class: "card-pick", style: "margin-top:10px" }, D.cards.map(function (c) {
+          var done = usedCards.indexOf(c.n) >= 0;
+          return el("button", { type: "button", disabled: done, onclick: function () { pick(c); } },
+            ["Card #" + c.n, el("small", { text: done ? "Already used" : "Handout card" })]);
+        }))
+      ])
     ]);
   }
 
@@ -322,7 +339,7 @@
     add(panel, [
       roleHead(1, "RAF Fighter Command HQ – Filter Room", "Chain Home Radar and Observer Corps", "Group 11 HQ"),
       el("div", { class: "field" }, [
-        el("span", { class: "label", text: "Information Received – Raid Information Card #" + card.n }),
+        el("span", { class: "label", text: "Information Received – " + card.label }),
         el("div", { class: "report-slip" }, [el("div", { class: "kicker", text: "Chain Home Radar data" }), el("div", { text: card.radar })]),
         r.obsShown
           ? el("div", { class: "report-slip obs" }, [el("div", { class: "kicker", text: "Observer Corps report" }), el("div", { text: card.observer })])
@@ -607,7 +624,7 @@
           ]),
           el("div", { class: "side lw" + (finished && winner === "lw" ? " win" : "") }, [
             el("h3", { text: "Luftwaffe" }), el("div", { class: "small muted", text: card.enemyLabel + " · " + ld + (ld === 1 ? " die" : " dice") }),
-            el("div", { class: "small", text: "Raid Card #" + card.n }),
+            el("div", { class: "small", text: card.label }),
             lwRow, tbRow(1), el("div", { class: "total", text: b.lw.length ? String(sum(b.lw)) : "–" })
           ])
         ]),
@@ -623,10 +640,10 @@
       ]) : null,
       finished
         ? el("div", { class: "btn-row" }, [el("span", { class: "spacer" }), el("button", {
-          class: "btn primary", type: "button", text: state.raidIdx + 1 < RAIDS ? "Next raid →" : "Finish: see my Raid Reports →",
+          class: "btn primary", type: "button", text: state.raidIdx + 1 < total() ? "Next raid →" : "Finish: see my Raid Reports →",
           onclick: function () {
             state.raidIdx++;
-            if (state.raidIdx < RAIDS) { state.raids.push(newRaid()); go("raid"); } else go("report");
+            if (state.raidIdx < total()) { state.raids.push(newRaid()); go("raid"); } else go("report");
           }
         })])
         : (!b.raf.length ? el("div", { class: "btn-row" }, el("button", { class: "btn", type: "button", text: "← Back to Sector Station", onclick: function () { setStage("sector"); } })) : null)
@@ -729,7 +746,7 @@
 
   /* ---------- reports ---------- */
   function raidTables(r, i) {
-    var card = r.card ? cardByN(r.card) : null;
+    var card = r.card;
     var dash = "—";
     var at = function (stage) { return ["card", "filter", "group", "sector", "battle"].indexOf(r.stage) > ["card", "filter", "group", "sector", "battle"].indexOf(stage) || r.battle.winner; };
     if (!card) return null;
@@ -743,7 +760,7 @@
       return t;
     }
     return {
-      title: "Raid " + (i + 1) + " Report (Raid Information Card #" + card.n + ")",
+      title: "Raid " + (i + 1) + " Report (" + card.label + ")",
       tables: [
         { caption: "RAF Fighter Command HQ – Filter Room", rows: [
           ["Information Received", "Chain Home Radar: " + card.radar + " Observer Corps: " + (r.obsShown ? card.observer : dash)],
@@ -793,7 +810,7 @@
       el("div", { class: "kicker", text: "Battle of Britain Simulation" }),
       el("h1", { text: "Raid Reports" }),
       el("div", { class: "scoreboard" }, [
-        el("div", { class: "score" }, [el("b", { text: done.length + " / " + RAIDS }), "raids fought"]),
+        el("div", { class: "score" }, [el("b", { text: done.length + " / " + total() }), "raids fought"]),
         el("div", { class: "score" }, [el("b", { text: String(rafW) }), "RAF victories"]),
         el("div", { class: "score" }, [el("b", { text: String(done.length - rafW) }), "Luftwaffe victories"])
       ]),
@@ -807,7 +824,7 @@
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () { fallbackCopy(txt); ok(); });
           else { fallbackCopy(txt); ok(); }
         } }),
-        state.raidIdx < RAIDS ? el("button", { class: "btn", type: "button", text: "Back to operations", onclick: function () { go("raid"); } }) : null,
+        state.raidIdx < total() ? el("button", { class: "btn", type: "button", text: "Back to operations", onclick: function () { go("raid"); } }) : null,
         el("span", { class: "spacer" }),
         el("button", { class: "btn", type: "button", text: "Start over", onclick: function () {
           if (window.confirm("Start over? This clears all of your raid reports.")) {

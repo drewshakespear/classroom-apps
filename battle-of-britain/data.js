@@ -31,7 +31,8 @@ window.BOB = {
   },
   places: [
     ["Castle Camps", 398, 316], ["Rochford", 482, 458], ["Beachy Head", 390, 702], ["Walton on Naze", 560, 375],
-    ["Thames Estuary", 560, 470]
+    ["Thames Estuary", 560, 470],
+    ["Selsey Bill", 175, 700], ["Rye", 512, 630], ["Dover", 600, 560], ["Bawdsey", 600, 292]
   ],
   radarStations: [[280, 693], [420, 684], [510, 631], [598, 556], [500, 452], [600, 290], [630, 180], [560, 118], [462, 22], [150, 694]],
   // From the RAF Fighter Command Squadron Table handout (12–16 aircraft per squadron)

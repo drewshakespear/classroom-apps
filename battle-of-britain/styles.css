@@ -249,6 +249,7 @@ details.tote-box > summary { cursor: pointer; font-weight: 700; padding: 6px 0; 
 @media (max-width: 900px) {
   .hero, .ops { grid-template-columns: 1fr; }
   .mapcol { position: static; order: -1; }
+  .ops-card .mapcol { order: 1; }
 }
 @media (max-width: 520px) {
   main { padding: 12px 16px; }
@@ -265,3 +266,8 @@ details.tote-box > summary { cursor: pointer; font-weight: 700; padding: 6px 0; 
   main { max-width: none; padding: 0; }
   .rtable th, .rtable td, .rtable caption { border-color: #888; }
 }
+
+/* raid count stepper */
+.stepper { display: inline-flex; align-items: center; gap: 10px; }
+.stepper .btn { width: 46px; padding: 0; font-size: 22px; }
+.stepper .count { min-width: 40px; text-align: center; font-size: 28px; font-weight: 800; font-family: Georgia, serif; }
