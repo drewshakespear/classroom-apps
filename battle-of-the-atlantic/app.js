@@ -1,4 +1,4 @@
-/* Battle of the Atlantic — convoy escort simulation (user interface).
+/* Battle of the Atlantic — convoy simulation, Allied side (user interface).
    Runs entirely in the browser: no database, no storage, no network requests, no cookies.
    All text is added with textContent (never innerHTML). */
 (function () {
@@ -7,7 +7,7 @@
   var main = document.getElementById("main");
   var SVGNS = "http://www.w3.org/2000/svg";
 
-  var app = { view: "briefing", scnId: null, st: null, step: "none", formation: "broad", airTask: "close", orders: {}, refuel: [], results: [] };
+  var app = { view: "briefing", side: "allied", scnId: null, st: null, step: "none", formation: "broad", airTask: "close", orders: {}, refuel: [], results: [] };
 
   /* ---------- helpers ---------- */
   function el(tag, attrs, kids) { var e = document.createElement(tag); setAttrs(e, attrs); add(e, kids); return e; }
@@ -65,7 +65,7 @@
   function render() {
     clear(main);
     if (app.view === "briefing") renderBriefing();
-    else if (app.view === "ops") renderOps();
+    else if (app.view === "ops") { if (app.side === "axis") window.BOTA_UB_UI.renderOps(); else renderOps(); }
     else if (app.view === "log") renderLogbook();
     else if (app.view === "tech") renderTech();
     else if (app.view === "big") renderBig();
@@ -101,19 +101,27 @@
      ====================================================================== */
   function renderBriefing() {
     main.appendChild(el("section", { class: "hero card" }, [
-      el("p", { class: "eyebrow", text: "Interactive simulation · 1940–1943" }),
+      el("p", { class: "eyebrow", text: "Interactive simulation · 1940–1944" }),
       el("h1", { text: "Battle of the Atlantic" }),
-      el("p", { class: "lead", text: "For almost six years German U-boats tried to starve Britain by sinking the merchant ships that carried its food, fuel and weapons across the Atlantic. You command the escorts of ten real convoys, from 1940 to the end of 1944. Each one shows a stage in how the Allies learned to beat the U-boats." }),
-      el("div", { class: "how" }, [
+      el("p", { class: "lead", text: "For almost six years German U-boats tried to starve Britain by sinking the merchant ships that carried its food, fuel and weapons across the Atlantic. Play ten real convoys, from 1940 to the end of 1944, as the Allied escort commander or as a U-boat commander. Each one shows a stage in how the Allies learned to beat the U-boats." }),
+      app.side === "axis" ? el("div", { class: "how" }, [
+        howStep("1", "Dawn", "Wait on your patrol line, search for the convoy, or race to join the pack."),
+        howStep("2", "Day", "Shadow the convoy and radio reports to bring in the pack. But escorts with HF/DF can trace your signals."),
+        howStep("3", "Night", "Choose where and how to attack, then pick your targets and fire."),
+        howStep("4", "Hunted", "If an escort finds you, go deep, turn, run silent, and try to survive her depth charges.")
+      ]) : el("div", { class: "how" }, [
         howStep("1", "Dawn", "Read the intelligence report. Hold course or try an evasive diversion."),
         howStep("2", "Day", "Send aircraft and use HF/DF to find the U-boats shadowing you, then run them down."),
         howStep("3", "Dusk", "Station your escorts around the convoy. Gaps let U-boats in."),
         howStep("4", "Night", "The wolf pack attacks on the surface. When an escort gets a sonar contact, you run the hunt.")
       ])
     ]));
+    main.appendChild(sideChooser());
+    var axis = app.side === "axis";
     var grid = el("div", { class: "scn-grid" });
     B.SCENARIOS.forEach(function (sc, i) {
-      var done = app.results.filter(function (r) { return r.id === sc.id; }).pop();
+      var done = app.results.filter(function (r) { return r.id === sc.id && (r.side || "allied") === app.side; }).pop();
+      if (axis) { grid.appendChild(window.BOTA_UB_UI.scenarioCard(sc, i, done)); return; }
       grid.appendChild(el("article", { class: "card scn" }, [
         el("div", { class: "scn-top" }, [el("span", { class: "scn-num", text: String(i + 1) }), el("span", { class: "scn-era", text: sc.era })]),
         el("h2", { text: "Convoy " + sc.code }),
@@ -135,10 +143,24 @@
       codes
     ]));
   }
+  function sideChooser() {
+    var card = el("section", { class: "card side-pick" }, [el("h2", { text: "Choose your side" })]);
+    var row = el("div", { class: "side-row", role: "group", "aria-label": "Choose your side" });
+    [["allied", "⚓ Allied escort commander", "Protect a convoy of merchant ships with your escorts, aircraft and code-breakers."],
+     ["axis", "◒ U-boat commander", "Command one U-boat of a German wolf pack. The computer runs the Allied escorts, with the technology of each year."]].forEach(function (o) {
+      row.appendChild(el("button", { class: "side-btn" + (app.side === o[0] ? " on" : ""), type: "button", "aria-pressed": app.side === o[0] ? "true" : "false", onclick: function () { app.side = o[0]; render(); } }, [
+        el("strong", { text: o[1] }), el("span", { class: "small", text: o[2] })
+      ]));
+    });
+    card.appendChild(row);
+    if (app.side === "axis") card.appendChild(el("p", { class: "notice small", text: "Seeing the battle from the U-boat side shows why the Allies' new weapons and tactics worked. It is not a celebration of Nazi Germany, whose war this was. The human cost was terrible on both sides: more than 36,000 Allied merchant seamen and about 30,000 U-boat men died, roughly three out of every four men who served in U-boats." }));
+    return card;
+  }
   function howStep(n, t, d) { return el("div", { class: "how-step" }, [el("span", { class: "how-n", text: n }), el("div", null, [el("strong", { text: t }), el("p", { class: "small", text: d })])]); }
 
   function startScenario(id) {
     app.scnId = id;
+    if (app.side === "axis") { app.st = null; app.ubStep = "setup"; go("ops"); return; }
     app.st = null; app.step = "setup"; app.orders = {}; app.refuel = []; app.airTask = "close";
     go("ops");
   }
@@ -949,14 +971,17 @@
   function renderLogbook() {
     main.appendChild(el("h1", { text: "Logbook" }));
     main.appendChild(el("p", { class: "muted", text: "Every convoy you finish in this tab is recorded here. Nothing is saved: the logbook disappears when you close or reload the page, so print it if you need it." }));
-    if (!app.results.length) {
+    var allied = app.results.filter(function (r) { return (r.side || "allied") === "allied"; });
+    var ub = window.BOTA_UB_UI.logbookCard();
+    if (!allied.length && ub) { main.appendChild(ub); return; }
+    if (!allied.length) {
       main.appendChild(el("div", { class: "card" }, [el("p", { text: "No convoys completed yet." }), el("button", { class: "btn primary", type: "button", text: "Choose a convoy", onclick: function () { go("briefing"); } })]));
       return;
     }
     var tot = { s: 0, g: 0, u: 0, hs: 0, hg: 0, hu: 0 };
     var tbl = el("table", { class: "tbl" }, [el("thead", null, el("tr", null, [th("Convoy"), th("Year"), th("Ships sunk (you / history)"), th("GRT sunk (you / history)"), th("U-boats sunk (you / history)"), th("Ships per U-boat"), th("Result")]))]);
     var tb = el("tbody");
-    app.results.forEach(function (r) {
+    allied.forEach(function (r) {
       tot.s += r.tally.sunk; tot.g += r.tally.grt; tot.u += r.tally.uboatsSunk; tot.hs += r.history.sunk; tot.hg += r.history.grt; tot.hu += r.history.uboatsSunk;
       tb.appendChild(el("tr", null, [el("td", { text: r.code }), el("td", { text: String(r.year) }),
         el("td", { class: "num", text: r.tally.sunk + " / " + r.history.sunk }), el("td", { class: "num", text: fmt(r.tally.grt) + " / " + fmt(r.history.grt) }),
@@ -971,6 +996,7 @@
       el("p", { class: "small muted", text: "The “exchange rate” (merchant ships lost for each U-boat sunk) is the best single measure of who was winning. Watch it fall as the years go by." }),
       el("div", { class: "btn-row noprint" }, [el("button", { class: "btn", type: "button", text: "Print / save as PDF", onclick: function () { window.print(); } })])
     ]));
+    if (ub) main.appendChild(ub);
   }
 
   /* ======================================================================
@@ -1066,5 +1092,7 @@
     return el("section", { class: "card chart-card" }, [el("h2", { text: title }), el("div", { class: "chart-wrap" }, [svg, tipEl]), el("p", { class: "small muted", text: "Hover or tab to a bar for its value." })]);
   }
 
-  render();
+  window.BOTA_APP = { app: app, el: el, s: s, add: add, clear: clear, chip: chip, plural: plural, fmt: fmt, render: render, go: go, scn: scn, main: main,
+    statusBar: statusBar, mapSvg: mapSvg, logCard: logCard, th: th, stat: stat, startScenario: startScenario, techChips: techChips };
+  window.BOTA_RENDER = render;
 })();

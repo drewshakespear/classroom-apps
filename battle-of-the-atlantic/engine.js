@@ -108,6 +108,10 @@
       intel: null, divertedThisLeg: false,
       interactiveSonar: !!opts.interactiveSonar, sonarQueue: [], sonarSeq: 0
     };
+    if (opts.playerBoat) {
+      st.boats.forEach(function (b) { if (b.name === opts.playerBoat) { b.player = true; st.player = b; } });
+      st.playerShadow = false;
+    }
     defaultStations(st);
     return st;
   }
@@ -119,6 +123,17 @@
     st.escorts.forEach(function (e) {
       if (e.kind === "carrier" || e.kind === "mac") { e.station = "inside"; return; }
       if (e.group && /support/i.test(e.group)) { e.station = "hunt"; return; }
+      e.station = order[n % order.length]; n++;
+    });
+  }
+
+  // Computer-run escorts (U-boat side): close the screen with whoever is on hand, bows and beams first.
+  function autoStations(st) {
+    var order = ["ahead", "sbow", "pbow", "sbeam", "pbeam", "astern", "sqtr", "pqtr"], n = 0;
+    activeEscorts(st).forEach(function (e) {
+      if (e.kind === "carrier" || e.kind === "mac") { e.station = "inside"; return; }
+      if (e.station === "hunt" || e.station === "straggler") return;
+      if (e.away) return;
       e.station = order[n % order.length]; n++;
     });
   }
@@ -263,8 +278,8 @@
   function daySearch(st, airTask) {
     st.airTask = airTask || st.airTask;
     var P = st.scn.params, airUp = st.air.length && flyable(st) && st.airTask !== "none";
-    var shadowers = st.boats.filter(function (b) { return b.status === "contact"; });
-    var approaching = st.boats.filter(function (b) { return b.status === "approaching"; });
+    var shadowers = st.boats.filter(function (b) { return b.status === "contact" && !b.player; });
+    var approaching = st.boats.filter(function (b) { return b.status === "approaching" && !b.player; });
     if (airUp) {
       var spot = P.airSpot + (st.air.length > 1 ? 0.08 : 0);
       if (st.weather === "rough") spot *= 0.75;
@@ -302,7 +317,7 @@
     var es = activeEscorts(st), df = es.filter(function (e) { return e.hfdf; }).length;
     var r271 = es.some(function (e) { return e.radar === 2; });
     st.bearings = [];
-    st.boats.filter(function (b) { return b.status === "contact"; }).forEach(function (b) {
+    st.boats.filter(function (b) { return b.status === "contact" && !b.player; }).forEach(function (b) {
       var p = 0, how = "";
       // Snorkel boats keep radio silence, so HF/DF has little to hear.
       if (df) { p = P.snorkel ? 0.1 : df > 1 ? 0.85 : 0.7; how = "hfdf"; }
@@ -367,7 +382,7 @@
     // Submerged daylight attacks: a U-boat in contact may creep in at periscope depth.
     // Aircraft overhead make this much harder; only Asdic can find a submerged boat.
     var airClose = st.air.length && flyable(st) && st.airTask === "close";
-    st.boats.filter(function (b) { return b.status === "contact" && b.attacks > 0; }).forEach(function (b) {
+    st.boats.filter(function (b) { return b.status === "contact" && b.attacks > 0 && !b.player; }).forEach(function (b) {
       if (!chance(st, (airClose ? 0.08 : 0.22) * (st.weather === "gale" ? 0.4 : 1))) return;
       var cov = coverage(st), si = chooseSector(st, b, cov), miss = 1, best = null, bestP = 0;
       cov[si].forEach(function (x) {
@@ -389,9 +404,11 @@
     });
     // Homing: BdU (U-boat headquarters) uses the shadowers' reports to bring in the pack.
     var slow = !st.scn.fast;
-    var shadow = st.boats.filter(function (b) { return b.status === "contact"; }).length;
+    // The player's own U-boat (U-boat side) only counts as a shadower while she is radioing reports.
+    var shadow = st.boats.filter(function (b) { return b.status === "contact" && (!b.player || st.playerShadow); }).length;
     var homed = 0, lostTouch = 0;
     st.boats.forEach(function (b) {
+      if (b.player) return;
       if (b.status === "approaching") {
         if (shadow) { b.eta -= 1; if (b.eta <= 0) { b.status = "contact"; homed++; } }
         else if (chance(st, slow ? 0.35 : 0.22)) { b.status = "contact"; homed++; }
@@ -1087,8 +1104,8 @@
   function runNight(st) {
     st.phase = "night";
     var P = st.scn.params, attacks = 0, sunkTonight = 0;
-    var attackers = shuffle(st, st.boats.filter(function (b) { return b.status === "contact" && b.attacks > 0; }));
-    if (!attackers.length) log(st, "night", "A quiet night. No U-boat attacks the convoy.");
+    var attackers = shuffle(st, st.boats.filter(function (b) { return b.status === "contact" && b.attacks > 0 && !b.player; }));
+    if (!attackers.length && !st.player) log(st, "night", "A quiet night. No U-boat attacks the convoy.");
     // Night air patrols with Leigh Lights or carrier aircraft are rare; only where the scenario allows.
     attackers.forEach(function (b) {
       if (b.status !== "contact") return;
@@ -1194,7 +1211,7 @@
       var p = (anyNear ? 0.35 : 0.1) * (guard ? 0.3 : 1);
       if (chance(st, p)) {
         m.status = "sunk"; st.tally.sunk++; st.tally.grt += m.grt;
-        var bb = st.boats.filter(function (b) { return b.status === "contact" || b.status === "lost" || b.status === "approaching"; });
+        var bb = st.boats.filter(function (b) { return !b.player && (b.status === "contact" || b.status === "lost" || b.status === "approaching"); });
         var killer = bb.length ? pick(st, bb) : null;
         if (killer) { killer.hits++; killer.grt += m.grt; m.by = killer.name; }
         var gunTxt = st.scn.year <= 1941 && chance(st, 0.4) ? " by torpedo and gunfire from the U-boat's deck gun" : "";
@@ -1232,7 +1249,8 @@
     DEPTHS: DEPTHS, sonarOptions: sonarOptions, sonarAction: sonarAction, sonarAuto: sonarAuto, huntParts: huntParts,
     engageOptions: engageOptions, engageAction: engageAction, engageAuto: engageAuto, radarMax: radarMax, gunOf: gunOf, grade: grade, coverage: coverage, covScore: covScore,
     isSector: isSector, stationIndex: stationIndex, distNm: distNm, along: along, legPos: legPos, routeLength: routeLength,
-    activeEscorts: activeEscorts, afloat: afloat, fmt: fmt, flyable: flyable
+    activeEscorts: activeEscorts, afloat: afloat, fmt: fmt, flyable: flyable,
+    autoStations: autoStations, log: log, sinkBoat: sinkBoat, chooseSector: chooseSector, upcoming: upcoming
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.BOTA_ENGINE = api;
