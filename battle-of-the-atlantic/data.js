@@ -305,7 +305,7 @@
      ====================================================================== */
   var TECH = [
     { year: "1939", side: "Allied", name: "The convoy system", text: "Merchant ships sail in groups of 30–60 in broad columns, guarded by escorts. A convoy is hard to find in a huge ocean, and when U-boats do find it, the escorts are there.", sim: "Every scenario is a historical convoy. Choose a broad or narrow formation at the start." },
-    { year: "1939", side: "Allied", name: "Asdic (sonar)", text: "Sends out a “ping” and listens for the echo off a submerged U-boat, out to about 1½ miles. It cannot detect a U-boat on the surface.", sim: "Escorts use Asdic when they counter-attack a U-boat that has been forced to dive." },
+    { year: "1939", side: "Allied", name: "Asdic (sonar)", text: "Sends out a “ping” and listens for the echo off a submerged U-boat, out to about 2,500 yards in good conditions. It gives range and bearing but not depth, loses contact in the last few hundred yards of an attack run, and cannot detect a U-boat on the surface.", sim: "When an escort gains sonar contact, you run the hunt yourself on the Asdic plot: ping, close the range, guess the depth and attack." },
     { year: "1940", side: "German", name: "Night surface attacks and wolf packs", text: "Dönitz's tactic: a line of U-boats waits across the convoy route. The first to sight it shadows and radios headquarters, which sends the others. They attack together at night, on the surface, where Asdic is useless.", sim: "Shadowers home in the pack. Aces slip into gaps in your screen." },
     { year: "1940", side: "German", name: "French bases", text: "After the fall of France (June 1940), U-boats sail from Lorient, Brest, St Nazaire and La Rochelle, hundreds of miles closer to the convoy routes.", sim: "Early scenarios have more U-boats than escorts." },
     { year: "1941", side: "Allied", name: "Escort groups", text: "Ships that train and fight together under one leader — Macintyre, Walker, Gretton — and use rehearsed tactics developed at the Western Approaches Tactical Unit in Liverpool.", sim: "Later scenarios have better kill chances for escorts." },
@@ -316,6 +316,7 @@
     { year: "1942", side: "German", name: "“Shark” Enigma and B-Dienst", text: "In February 1942 the U-boats switch to a four-rotor Enigma. Bletchley Park is blind until December 1942. German code-breakers read Allied convoy signals.", sim: "Intelligence is a “blackout” in 1942 and early 1943: diversions rarely work." },
     { year: "1942", side: "German", name: "Operation Drumbeat", text: "U-boats strike the U.S. east coast, where ships still sail alone with city lights behind them. Hundreds of ships are lost before the U.S. adopts convoys.", sim: "Shows why the convoy system matters — see the Big Picture." },
     { year: "1942", side: "Allied", name: "HF/DF (“Huff-Duff”)", text: "Shipborne high-frequency direction-finding takes a bearing on a U-boat's radio signal. Escorts run down the bearing and force the shadower to dive, so the pack loses the convoy.", sim: "Escorts with HF/DF reveal shadowers in the day phase; send escorts to run them down." },
+    { year: "1942", side: "German", name: "Pillenwerfer (sonar decoy)", text: "A canister released by a diving U-boat that fizzes out a cloud of hydrogen bubbles. The bubbles echo like a submarine, hoping to lure the escort away.", sim: "From 1942 a sonar hunt may show two echoes. Use Doppler and echo quality to tell the real U-boat from the decoy." },
     { year: "1942", side: "Allied", name: "Hedgehog", text: "A mortar that throws 24 small bombs ahead of the escort, so it can attack while still in Asdic contact. Bombs only explode on a hit.", sim: "Escorts with Hedgehog have a higher chance of a kill." },
     { year: "1942", side: "Allied", name: "Leigh Light and better air weapons", text: "Searchlights for night attacks, Torpex-filled depth charges set to explode shallow, and ASV radar make aircraft U-boat killers instead of just scarecrows.", sim: "Aircraft kill chances rise sharply after 1942." },
     { year: "1942", side: "Allied", name: "Rescue ships and oilers", text: "Rescue ships pick up survivors so escorts stay on station. Oilers let escorts refuel at sea.", sim: "Some convoys carry an oiler: refuel escorts in calm weather." },
@@ -328,7 +329,11 @@
   ];
 
   var GLOSSARY = [
-    ["Asdic", "British name for sonar. Detects a submerged submarine by echo, out to about 1½ miles."],
+    ["Asdic", "British name for sonar. Detects a submerged submarine by the echo of a sound “ping”, out to about 2,500 yards. Gives range and bearing, but not depth."],
+    ["Sonar", "The American name for Asdic, now used everywhere: SOund Navigation And Ranging."],
+    ["Doppler", "The change in pitch of an echo from a moving target. A U-boat moving toward you echoes higher; a stationary decoy shows no change."],
+    ["Depth charge", "An underwater bomb rolled off an escort’s stern or fired from throwers, set to explode at a chosen depth."],
+    ["Pillenwerfer", "German sonar decoy (from 1942): a cloud of bubbles that echoes like a U-boat."],
     ["B-Dienst", "The German Navy's code-breaking service. It read Allied Naval Cypher No. 3 until June 1943."],
     ["BdU", "Befehlshaber der U-Boote: U-boat Command, led by Admiral Karl Dönitz, which directed the packs by radio."],
     ["Commodore", "A senior officer (often a retired admiral) who sailed in a merchant ship and kept the convoy in order."],

@@ -80,7 +80,7 @@
     });
     var intel = { good: "ULTRA: good", limited: "Intelligence: limited", blackout: "Enigma blackout", none: "No intelligence" }[sc.params.intel];
     return [
-      chip("Asdic", "on", "Sonar for submerged U-boats"),
+      chip("Asdic (sonar)", "on", "Sonar: finds submerged U-boats by echo"),
       chip(best === 2 ? "Radar 271" : best === 1 ? "Radar 286" : "No radar", best ? "on" : "off"),
       chip(df ? "HF/DF" : "No HF/DF", df ? "on" : "off"),
       hh ? chip("Hedgehog", "on") : null,
@@ -103,7 +103,7 @@
         howStep("1", "Dawn", "Read the intelligence report. Hold course or try an evasive diversion."),
         howStep("2", "Day", "Send aircraft and use HF/DF to find the U-boats shadowing you, then run them down."),
         howStep("3", "Dusk", "Station your escorts around the convoy. Gaps let U-boats in."),
-        howStep("4", "Night", "The wolf pack attacks on the surface. Read the dawn report and go again.")
+        howStep("4", "Night", "The wolf pack attacks on the surface. When an escort gets a sonar contact, you run the hunt.")
       ])
     ]));
     var grid = el("div", { class: "scn-grid" });
@@ -235,7 +235,7 @@
         el("button", { class: "btn", type: "button", text: "← Back", onclick: function () { go("briefing"); } }),
         el("span", { class: "spacer" }),
         el("button", { class: "btn primary", type: "button", text: "Sail →", onclick: function () {
-          app.st = E.create(sc, Math.random, { formation: app.formation });
+          app.st = E.create(sc, Math.random, { formation: app.formation, interactiveSonar: true });
           E.startLeg(app.st); app.step = "intel"; render();
         } })
       ])
@@ -252,6 +252,8 @@
     var idx = steps.map(function (x) { return x[0]; }).indexOf(app.step);
     steps.forEach(function (x, i) { bar.appendChild(el("li", { class: i === idx ? "now" : i < idx ? "past" : "", text: x[1] })); });
     card.appendChild(bar);
+    if (st.sonarQueue.length) { sonarStep(card, sc, st); return card; }
+    if (app.lastHunt) { card.appendChild(huntResult(app.lastHunt)); app.lastHunt = null; }
     if (app.step === "intel") intelStep(card, sc, st);
     else if (app.step === "day") dayStep(card, sc, st);
     else if (app.step === "dusk") duskStep(card, sc, st);
@@ -359,7 +361,7 @@
 
   function duskStep(card, sc, st) {
     card.appendChild(el("h2", { text: "Dusk: set the night screen" }));
-    add(card, newsList(st, ["hunt", "fuel", "day", "loss", "kill", "bdu"]));
+    add(card, newsList(st, ["hunt", "fuel", "day", "loss", "kill", "bdu", "sonar"]));
     card.appendChild(el("p", { text: "Use the station menus under the convoy diagram to place your escorts. Red sectors have no escort nearby. U-boats, especially the aces, look for gaps." }));
     var fs = el("fieldset", { class: "choice" }, [el("legend", { text: "Orders when an escort finds a U-boat tonight" })]);
     [["return", "Attack, then return to station", "Keeps the screen closed, but the U-boat usually escapes."],
@@ -393,6 +395,107 @@
     app.step = "done"; render(); window.scrollTo(0, 0);
   }
 
+  /* ---------- Asdic (sonar) hunt ---------- */
+  app.depthGuess = 1;
+  function sonarStep(card, sc, st) {
+    var h = st.sonarQueue[0], p = E.huntParts(st, h), n = st.sonarQueue.length;
+    if (app.lastHunt) { card.appendChild(huntResult(app.lastHunt)); app.lastHunt = null; }
+    card.appendChild(el("h2", { class: "sonar-h", text: "◎ Sonar contact" + (n > 1 ? " (" + n + " hunts waiting)" : "") }));
+    card.appendChild(el("p", { text: p.e.name + " (" + p.e.cls + ") has a submerged U-boat on her Asdic. " +
+      (h.hunting ? "You are hunting to exhaustion: up to " + h.maxRounds + " pings." : "Your orders are to get back to your station, so there is only time for about " + h.maxRounds + " pings.") }));
+    var sonar = el("div", { class: "sonar" });
+    sonar.appendChild(sonarPlot(h));
+    var ro = el("dl", { class: "readout" });
+    function rd(k, v, cls) { ro.appendChild(el("dt", { text: k })); ro.appendChild(el("dd", { class: cls || "", text: v })); }
+    rd("Contact", h.decoy ? "Two echoes!" : h.contact ? "Holding" : "Lost", h.contact && !h.decoy ? "ok" : "bad");
+    rd("Range", h.contact && !h.decoy ? E.fmt(h.range) + " yds" : "—");
+    rd("Bearing", h.contact && !h.decoy ? (h.bearing === 0 ? "dead ahead" : (h.bearing < 0 ? "red " + (-h.bearing) : "green " + h.bearing) + "°") : "—");
+    rd("Doppler", h.contact && !h.decoy && h.doppler ? h.doppler : "—");
+    rd("Depth", "Unknown: Asdic cannot measure depth");
+    rd("Asdic", h.deaf ? "Deafened by explosions" : "Clear", h.deaf ? "bad" : "");
+    rd("Ping", (h.round + 1) + " of " + h.maxRounds);
+    sonar.appendChild(ro);
+    card.appendChild(sonar);
+    if (h.lines.length) card.appendChild(el("ol", { class: "pings small" }, h.lines.slice(-5).map(function (x) { return el("li", { class: x.kind, text: x.text }); })));
+    var opts = E.sonarOptions(st, h);
+    var row = el("div", { class: "btn-row" });
+    function act(id, arg) { E.sonarAction(st, h, id, arg); if (h.done) app.lastHunt = h; render(); }
+    if (h.decoy) {
+      row.appendChild(el("button", { class: "btn primary", type: "button", text: "Echo A is the U-boat", onclick: function () { act("classify", "A"); } }));
+      row.appendChild(el("button", { class: "btn primary", type: "button", text: "Echo B is the U-boat", onclick: function () { act("classify", "B"); } }));
+      card.appendChild(el("p", { class: "notice warn small", text: "The U-boat may have fired a Pillenwerfer: a canister that fizzes out a cloud of bubbles which echoes like a submarine. A real U-boat is moving, so its echo shows Doppler (a change in pitch). Bubbles just hang in the water and give a woolly echo." }));
+    } else {
+      if (opts.some(function (o) { return o.id === "dc"; })) {
+        var fs = el("fieldset", { class: "choice depth" }, [el("legend", { text: "Depth-charge setting (your best guess)" })]);
+        E.DEPTHS.forEach(function (d, i) {
+          fs.appendChild(el("label", { class: "check" }, [el("input", { type: "radio", name: "depth", checked: app.depthGuess === i, onchange: function () { app.depthGuess = i; } }), el("span", { text: d.label })]));
+        });
+        card.appendChild(fs);
+      }
+      opts.forEach(function (o) {
+        row.appendChild(el("button", { class: "btn" + (o.id === "dc" || o.id === "hh" ? " primary" : ""), type: "button", text: o.label, disabled: o.ok === false, title: o.ok === false ? o.why : null,
+          onclick: function () { act(o.id, o.id === "dc" ? app.depthGuess : null); } }));
+      });
+    }
+    card.appendChild(row);
+    var why = opts.filter(function (o) { return o.ok === false; }).map(function (o) { return o.label + ": " + o.why.toLowerCase() + "."; });
+    if (why.length) card.appendChild(el("p", { class: "small muted", text: why.join(" ") }));
+    card.appendChild(el("div", { class: "btn-row" }, [
+      el("button", { class: "btn small-btn", type: "button", text: "Let the captain decide", onclick: function () { E.sonarAuto(st, h); app.lastHunt = h; render(); } }),
+      n > 1 ? el("button", { class: "btn small-btn", type: "button", text: "Let captains decide all " + n, onclick: function () { while (st.sonarQueue.length) E.sonarAuto(st, st.sonarQueue[0]); app.lastHunt = null; render(); } }) : null
+    ]));
+    card.appendChild(el("details", { class: "howsonar" }, [
+      el("summary", { text: "How sonar (Asdic) worked" }),
+      el("ul", { class: "small" }, [
+        el("li", { text: "The escort sends out a “ping” of sound and listens for an echo off the U-boat's hull. The time for the echo to return gives the range; the direction the set is pointing gives the bearing." }),
+        el("li", { text: "Asdic only works underwater. A U-boat on the surface, the way they attacked at night, is invisible to it. That is why radar mattered so much." }),
+        el("li", { text: "It cannot tell depth. Captains had to guess what depth to set their depth charges for. U-boats usually dived deep to escape." }),
+        el("li", { text: "Depth charges are dropped from the stern, so the escort has to pass right over the U-boat. Contact is lost in the last 200–300 yards, and the U-boat can dodge during that blind minute." }),
+        el("li", { text: "Explosions churn the water and deafen Asdic for several minutes. Rough seas, cold and warm water layers, and the escort's own speed all make it worse." }),
+        el("li", { text: "Hedgehog (1942) throws 24 bombs ahead of the ship while Asdic still holds contact. They only explode on a hit, so a miss does not deafen the set." }),
+        el("li", { text: "Later in the war, escorts worked in pairs: one held contact from a distance and guided another into a silent “creeping attack” (Captain Walker's method)." })
+      ])
+    ]));
+  }
+
+  function huntResult(h) {
+    var last = h.lines.length ? h.lines[h.lines.length - 1].text : "";
+    var cls = h.outcome === "kill" ? "ok" : h.outcome === "damaged" ? "ok" : "warn";
+    return el("div", { class: "notice " + cls }, [el("strong", { text: h.outcome === "kill" ? "U-boat destroyed. " : h.outcome === "damaged" ? "U-boat damaged. " : "U-boat escaped. " }), last]);
+  }
+
+  function sonarPlot(h) {
+    var W = 320, Hh = 190, ox = W / 2, oy = 178, R = 160, MAXR = 2500;
+    var svg = s("svg", { class: "sonar-plot", viewBox: "0 0 " + W + " " + Hh, role: "img", "aria-label": "Asdic plot. The escort is at the bottom; ahead is up. " + (h.contact && !h.decoy ? "Echo at " + h.range + " yards." : "No steady echo.") });
+    function pt(brg, rng) { var a = brg * Math.PI / 180, r = R * Math.min(rng, MAXR) / MAXR; return [ox + r * Math.sin(a), oy - r * Math.cos(a)]; }
+    svg.appendChild(s("path", { class: "sp-bg", d: "M" + (ox - R) + " " + oy + "A" + R + " " + R + " 0 0 1 " + (ox + R) + " " + oy + "Z" }));
+    [500, 1000, 1500, 2000, 2500].forEach(function (r) {
+      var rr = R * r / MAXR;
+      svg.appendChild(s("path", { class: "sp-ring", d: "M" + (ox - rr) + " " + oy + "A" + rr + " " + rr + " 0 0 1 " + (ox + rr) + " " + oy }));
+      svg.appendChild(s("text", { class: "sp-lbl", x: ox + 3, y: oy - rr + 10, text: r === 2500 ? "2,500 yds" : E.fmt(r) }));
+    });
+    [-60, -30, 30, 60].forEach(function (b) { var q = pt(b, MAXR); svg.appendChild(s("line", { class: "sp-ring", x1: ox, y1: oy, x2: q[0], y2: q[1] })); });
+    // the blind zone right next to the ship
+    svg.appendChild(s("path", { class: "sp-blind", d: "M" + (ox - R * 250 / MAXR) + " " + oy + "A" + (R * 250 / MAXR) + " " + (R * 250 / MAXR) + " 0 0 1 " + (ox + R * 250 / MAXR) + " " + oy + "Z" }, s("title", { text: "Blind zone: contact is lost this close" })));
+    if (h.decoy) {
+      ["A", "B"].forEach(function (k) {
+        var q = pt(h.decoy.bearings[k], h.range);
+        svg.appendChild(s("line", { class: "sp-beam", x1: ox, y1: oy, x2: q[0], y2: q[1] }));
+        svg.appendChild(s("circle", { class: "sp-echo", cx: q[0], cy: q[1], r: 6 }));
+        svg.appendChild(s("text", { class: "sp-tag", x: q[0] + 9, y: q[1] + 4, text: k }));
+      });
+    } else if (h.contact) {
+      var q = pt(h.bearing, h.range);
+      svg.appendChild(s("line", { class: "sp-beam", x1: ox, y1: oy, x2: q[0], y2: q[1] }));
+      svg.appendChild(s("circle", { class: "sp-echo" + (h.deaf ? " faint" : ""), cx: q[0], cy: q[1], r: 6 }));
+    } else {
+      var q2 = pt(h.bearing, h.range);
+      svg.appendChild(s("text", { class: "sp-lost", x: q2[0], y: q2[1] + 6, "text-anchor": "middle", text: "?" }));
+    }
+    svg.appendChild(s("path", { class: "sp-ship", d: "M" + ox + " " + (oy - 12) + "l6 12h-12z" }));
+    return svg;
+  }
+
   /* ---------- tally / contacts / log ---------- */
   function tallyCard(sc, st) {
     var t = st.tally, h = sc.history;
@@ -409,7 +512,7 @@
   }
   function stat(n, label, sub, cls) { return el("div", { class: "stat " + cls }, [el("span", { class: "stat-n", text: n }), el("span", { class: "stat-l", text: label }), el("span", { class: "stat-s", text: sub })]); }
 
-  var STATUS_TXT = { contact: "in contact", approaching: "closing in", lost: "lost contact", returning: "damaged, heading home", sunk: "SUNK", gone: "left the battle", waiting: "", evaded: "" };
+  var STATUS_TXT = { pinned: "held down by sonar", contact: "in contact", approaching: "closing in", lost: "lost contact", returning: "damaged, heading home", sunk: "SUNK", gone: "left the battle", waiting: "", evaded: "" };
   function contactsCard(st) {
     var known = st.boats.filter(function (b) { return b.known; });
     var card = el("section", { class: "card" }, [el("h2", { text: "Known U-boats" })]);
@@ -583,7 +686,7 @@
       var sens = [e.radar === 2 ? "271" : e.radar === 1 ? "286" : null, e.hfdf ? "HF/DF" : null, e.hh ? "Hedgehog" : null].filter(Boolean);
       row.appendChild(el("div", { class: "sname" }, [
         el("strong", { text: e.name }),
-        el("span", { class: "muted small", text: " " + e.cls + (sens.length ? " · " + sens.join(" · ") : " · Asdic only") })
+        el("span", { class: "muted small", text: " " + e.cls + (sens.length ? " · " + sens.join(" · ") : " · sonar only") })
       ]));
       if (e.status !== "active") {
         row.appendChild(el("span", { class: "chip off", text: e.status === "sunk" ? "Sunk" : "Detached" }));
