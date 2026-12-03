@@ -73,18 +73,23 @@
 
   /* ---------- tech summary for a scenario ---------- */
   function techChips(sc) {
-    var best = 0, df = false, hh = false, carrier = false, support = false;
+    var best = 0, df = false, hh = false, carrier = false, support = false, squid = false, d147 = false, mac = false;
     sc.escorts.forEach(function (e) {
-      best = Math.max(best, e.radar || 0); df = df || e.hfdf; hh = hh || e.hh;
-      carrier = carrier || e.k === "carrier"; support = support || /support/i.test(e.group || "");
+      best = Math.max(best, e.radar || 0); df = df || e.hfdf; hh = hh || e.hh; squid = squid || e.squid; d147 = d147 || e.sonar === "147";
+      carrier = carrier || e.k === "carrier"; mac = mac || e.k === "mac"; support = support || /support/i.test(e.group || "");
     });
     var intel = { good: "ULTRA: good", limited: "Intelligence: limited", blackout: "Enigma blackout", none: "No intelligence" }[sc.params.intel];
     return [
-      chip("Asdic (sonar)", "on", "Sonar: finds submerged U-boats by echo"),
-      chip(best === 2 ? "Radar 271" : best === 1 ? "Radar 286" : "No radar", best ? "on" : "off"),
+      chip(d147 ? "Depth-finding Asdic (147B)" : "Asdic (sonar)", "on", "Sonar: finds submerged U-boats by echo"),
+      chip(best ? "Radar " + E.RADAR[best].short : "No radar", best ? "on" : "off"),
       chip(df ? "HF/DF" : "No HF/DF", df ? "on" : "off"),
       hh ? chip("Hedgehog", "on") : null,
+      squid ? chip("Squid", "on") : null,
       carrier ? chip("Escort carrier", "on") : null,
+      mac ? chip("MAC ship", "on") : null,
+      sc.raider ? chip("Surface raider", "off", "A German warship will attack the convoy") : null,
+      sc.params.gnat ? chip("Gnat torpedoes", "off", "U-boats carry acoustic homing torpedoes") : null,
+      sc.params.snorkel ? chip("Snorkel U-boats", "off", "U-boats stay submerged") : null,
       support ? chip("Support group", "on") : null,
       sc.oiler ? chip("Oiler", "on") : null,
       chip(intel, sc.params.intel === "good" ? "on" : "off")
@@ -98,7 +103,7 @@
     main.appendChild(el("section", { class: "hero card" }, [
       el("p", { class: "eyebrow", text: "Interactive simulation · 1940–1943" }),
       el("h1", { text: "Battle of the Atlantic" }),
-      el("p", { class: "lead", text: "For almost six years German U-boats tried to starve Britain by sinking the merchant ships that carried its food, fuel and weapons across the Atlantic. You command the escorts of six real convoys. Each one shows a stage in how the Allies learned to beat the U-boats." }),
+      el("p", { class: "lead", text: "For almost six years German U-boats tried to starve Britain by sinking the merchant ships that carried its food, fuel and weapons across the Atlantic. You command the escorts of ten real convoys, from 1940 to the end of 1944. Each one shows a stage in how the Allies learned to beat the U-boats." }),
       el("div", { class: "how" }, [
         howStep("1", "Dawn", "Read the intelligence report. Hold course or try an evasive diversion."),
         howStep("2", "Day", "Send aircraft and use HF/DF to find the U-boats shadowing you, then run them down."),
@@ -208,8 +213,8 @@
     sc.escorts.forEach(function (e) {
       tb.appendChild(el("tr", null, [
         el("td", null, [el("strong", { text: e.n }), e.note ? el("div", { class: "muted small", text: e.note }) : null]),
-        el("td", { text: e.c + (e.hh ? " · Hedgehog" : "") }),
-        el("td", { text: e.radar === 2 ? "Type 271" : e.radar === 1 ? "Type 286" : "None" }),
+        el("td", { text: e.c + (e.hh ? " · Hedgehog" : "") + (e.squid ? " · Squid" : "") + (e.sonar === "147" ? " · Type 147B Asdic" : "") }),
+        el("td", { text: e.radar ? "Type " + E.RADAR[e.radar].short : "None" }),
         el("td", { text: e.hfdf ? "Yes" : "—" }),
         el("td", { text: (e.join || 0) ? "Day " + (e.join + 1) : "Start" })
       ]));
@@ -252,7 +257,11 @@
     var idx = steps.map(function (x) { return x[0]; }).indexOf(app.step);
     steps.forEach(function (x, i) { bar.appendChild(el("li", { class: i === idx ? "now" : i < idx ? "past" : "", text: x[1] })); });
     card.appendChild(bar);
-    if (st.sonarQueue.length) { sonarStep(card, sc, st); return card; }
+    if (st.sonarQueue.length) {
+      var q = st.sonarQueue[0];
+      if (q.kind === "gun") gunStep(card, sc, st); else if (q.kind === "radar") radarStep(card, sc, st); else if (q.kind === "raider") raiderStep(card, sc, st); else sonarStep(card, sc, st);
+      return card;
+    }
     if (app.lastHunt) { card.appendChild(huntResult(app.lastHunt)); app.lastHunt = null; }
     if (app.step === "intel") intelStep(card, sc, st);
     else if (app.step === "day") dayStep(card, sc, st);
@@ -317,7 +326,7 @@
       card.appendChild(el("h3", { text: "Contacts to run down" }));
       card.appendChild(el("p", { class: "small muted", text: "Send one or more escorts after each contact. A destroyer is fast enough to catch a surfaced U-boat; a corvette (16 knots) is slower than one (17 knots). Ships sent away may not be back on station by nightfall." }));
       st.bearings.forEach(function (b) {
-        var box = el("fieldset", { class: "bearing" }, [el("legend", { text: (b.how === "hfdf" ? "HF/DF bearing " + b.bearing + "° · " + b.dist : "Lookout sighting · " + b.dist) })]);
+        var box = el("fieldset", { class: "bearing" }, [el("legend", { text: (b.how === "hfdf" ? "HF/DF bearing " + b.bearing + "° · " + b.dist : b.how === "asdic" ? "Asdic contact, bearing " + b.bearing + "° · " + b.dist : "Lookout sighting · " + b.dist) })]);
         var list = el("div", { class: "checks" });
         esc.forEach(function (e) {
           list.appendChild(el("label", { class: "check" }, [
@@ -361,7 +370,7 @@
 
   function duskStep(card, sc, st) {
     card.appendChild(el("h2", { text: "Dusk: set the night screen" }));
-    add(card, newsList(st, ["hunt", "fuel", "day", "loss", "kill", "bdu", "sonar"]));
+    add(card, newsList(st, ["hunt", "fuel", "day", "loss", "kill", "bdu", "sonar", "gun", "raider"]));
     card.appendChild(el("p", { text: "Use the station menus under the convoy diagram to place your escorts. Red sectors have no escort nearby. U-boats, especially the aces, look for gaps." }));
     var fs = el("fieldset", { class: "choice" }, [el("legend", { text: "Orders when an escort finds a U-boat tonight" })]);
     [["return", "Attack, then return to station", "Keeps the screen closed, but the U-boat usually escapes."],
@@ -372,6 +381,12 @@
       ]));
     });
     card.appendChild(fs);
+    if (sc.params.foxer) {
+      card.appendChild(el("label", { class: "check foxer" }, [
+        el("input", { type: "checkbox", checked: st.foxer, onchange: function (ev) { st.foxer = ev.target.checked; } }),
+        el("span", { text: "Stream Foxer noisemakers tonight. They decoy Gnat acoustic torpedoes away from your escorts, but their racket also makes Asdic less effective." })
+      ]));
+    }
     var away = st.escorts.filter(function (e) { return e.status === "active" && e.away; });
     if (away.length) card.appendChild(el("p", { class: "notice warn", text: away.map(function (e) { return e.name; }).join(", ") + (away.length > 1 ? " are" : " is") + " still away chasing a contact and will not be on station tonight." }));
     card.appendChild(el("div", { class: "btn-row" }, [el("button", { class: "btn primary", type: "button", text: "Face the night →", onclick: function () {
@@ -411,7 +426,7 @@
     rd("Range", h.contact && !h.decoy ? E.fmt(h.range) + " yds" : "—");
     rd("Bearing", h.contact && !h.decoy ? (h.bearing === 0 ? "dead ahead" : (h.bearing < 0 ? "red " + (-h.bearing) : "green " + h.bearing) + "°") : "—");
     rd("Doppler", h.contact && !h.decoy && h.doppler ? h.doppler : "—");
-    rd("Depth", "Unknown: Asdic cannot measure depth");
+    rd("Depth", h.depthFind ? (h.contact && !h.decoy ? E.DEPTHS[h.depth].label + " (Type 147B)" : "—") : "Unknown: this Asdic cannot measure depth", h.depthFind && h.contact ? "ok" : "");
     rd("Asdic", h.deaf ? "Deafened by explosions" : "Clear", h.deaf ? "bad" : "");
     rd("Ping", (h.round + 1) + " of " + h.maxRounds);
     sonar.appendChild(ro);
@@ -423,9 +438,11 @@
     if (h.decoy) {
       row.appendChild(el("button", { class: "btn primary", type: "button", text: "Echo A is the U-boat", onclick: function () { act("classify", "A"); } }));
       row.appendChild(el("button", { class: "btn primary", type: "button", text: "Echo B is the U-boat", onclick: function () { act("classify", "B"); } }));
-      card.appendChild(el("p", { class: "notice warn small", text: "The U-boat may have fired a Pillenwerfer: a canister that fizzes out a cloud of bubbles which echoes like a submarine. A real U-boat is moving, so its echo shows Doppler (a change in pitch). Bubbles just hang in the water and give a woolly echo." }));
+      card.appendChild(el("p", { class: "notice warn small", text: h.decoy.kind === "wreck"
+        ? "In shallow coastal water, old wrecks on the sea bed echo just like a U-boat, and a U-boat lying still on the bottom shows no Doppler either. Check each echo against the chart: a contact that is not a charted wreck may be your U-boat."
+        : "The U-boat may have fired a Pillenwerfer: a canister that fizzes out a cloud of bubbles which echoes like a submarine. A real U-boat is moving, so its echo shows Doppler (a change in pitch). Bubbles just hang in the water and give a woolly echo." }));
     } else {
-      if (opts.some(function (o) { return o.id === "dc"; })) {
+      if (opts.some(function (o) { return o.id === "dc" || o.id === "creep"; }) && !h.depthFind) {
         var fs = el("fieldset", { class: "choice depth" }, [el("legend", { text: "Depth-charge setting (your best guess)" })]);
         E.DEPTHS.forEach(function (d, i) {
           fs.appendChild(el("label", { class: "check" }, [el("input", { type: "radio", name: "depth", checked: app.depthGuess === i, onchange: function () { app.depthGuess = i; } }), el("span", { text: d.label })]));
@@ -433,23 +450,20 @@
         card.appendChild(fs);
       }
       opts.forEach(function (o) {
-        row.appendChild(el("button", { class: "btn" + (o.id === "dc" || o.id === "hh" ? " primary" : ""), type: "button", text: o.label, disabled: o.ok === false, title: o.ok === false ? o.why : null,
-          onclick: function () { act(o.id, o.id === "dc" ? app.depthGuess : null); } }));
+        row.appendChild(el("button", { class: "btn" + (o.id === "dc" || o.id === "hh" || o.id === "squid" || o.id === "creep" ? " primary" : ""), type: "button", text: o.label, disabled: o.ok === false, title: o.ok === false ? o.why : null,
+          onclick: function () { act(o.id, o.id === "dc" || o.id === "creep" ? app.depthGuess : null); } }));
       });
     }
     card.appendChild(row);
     var why = opts.filter(function (o) { return o.ok === false; }).map(function (o) { return o.label + ": " + o.why.toLowerCase() + "."; });
     if (why.length) card.appendChild(el("p", { class: "small muted", text: why.join(" ") }));
-    card.appendChild(el("div", { class: "btn-row" }, [
-      el("button", { class: "btn small-btn", type: "button", text: "Let the captain decide", onclick: function () { E.sonarAuto(st, h); app.lastHunt = h; render(); } }),
-      n > 1 ? el("button", { class: "btn small-btn", type: "button", text: "Let captains decide all " + n, onclick: function () { while (st.sonarQueue.length) E.sonarAuto(st, st.sonarQueue[0]); app.lastHunt = null; render(); } }) : null
-    ]));
+    card.appendChild(autoRow(st, h));
     card.appendChild(el("details", { class: "howsonar" }, [
       el("summary", { text: "How sonar (Asdic) worked" }),
       el("ul", { class: "small" }, [
         el("li", { text: "The escort sends out a “ping” of sound and listens for an echo off the U-boat's hull. The time for the echo to return gives the range; the direction the set is pointing gives the bearing." }),
         el("li", { text: "Asdic only works underwater. A U-boat on the surface, the way they attacked at night, is invisible to it. That is why radar mattered so much." }),
-        el("li", { text: "It cannot tell depth. Captains had to guess what depth to set their depth charges for. U-boats usually dived deep to escape." }),
+        el("li", { text: "Until 1944 it could not tell depth. Captains had to guess what depth to set their depth charges for, and U-boats usually dived deep to escape. The Type 147B set (1944) measured depth, and Squid's bombs were set from it automatically." }),
         el("li", { text: "Depth charges are dropped from the stern, so the escort has to pass right over the U-boat. Contact is lost in the last 200–300 yards, and the U-boat can dodge during that blind minute." }),
         el("li", { text: "Explosions churn the water and deafen Asdic for several minutes. Rough seas, cold and warm water layers, and the escort's own speed all make it worse." }),
         el("li", { text: "Hedgehog (1942) throws 24 bombs ahead of the ship while Asdic still holds contact. They only explode on a hit, so a miss does not deafen the set." }),
@@ -458,10 +472,162 @@
     ]));
   }
 
+  var OUTCOME = { kill: ["ok", "U-boat destroyed. "], captured: ["ok", "U-boat captured! "], damaged: ["ok", "U-boat damaged. "], escaped: ["warn", "U-boat escaped. "],
+    slipped: ["bad", "The U-boat got through. "], survived: ["warn", "The raider breaks off. "] };
   function huntResult(h) {
     var last = h.lines.length ? h.lines[h.lines.length - 1].text : "";
-    var cls = h.outcome === "kill" ? "ok" : h.outcome === "damaged" ? "ok" : "warn";
-    return el("div", { class: "notice " + cls }, [el("strong", { text: h.outcome === "kill" ? "U-boat destroyed. " : h.outcome === "damaged" ? "U-boat damaged. " : "U-boat escaped. " }), last]);
+    var o = OUTCOME[h.outcome] || OUTCOME.escaped;
+    return el("div", { class: "notice " + o[0] }, [el("strong", { text: o[1] }), last]);
+  }
+  function autoRow(st, h) {
+    var n = st.sonarQueue.length;
+    return el("div", { class: "btn-row" }, [
+      el("button", { class: "btn small-btn", type: "button", text: h.kind === "raider" ? "Let the commodore decide" : "Let the captain decide", onclick: function () { E.engageAuto(st, h); app.lastHunt = h.kind === "radar" ? null : h; render(); } }),
+      n > 1 ? el("button", { class: "btn small-btn", type: "button", text: "Let captains decide all " + n, onclick: function () { while (st.sonarQueue.length) E.engageAuto(st, st.sonarQueue[0]); app.lastHunt = null; render(); } }) : null
+    ]);
+  }
+  function pingLog(card, h) {
+    if (h.lines.length) card.appendChild(el("ol", { class: "pings small" }, h.lines.slice(-5).map(function (x) { return el("li", { class: x.kind, text: x.text }); })));
+  }
+  function actButtons(card, st, h, primaryIds) {
+    var opts = E.engageOptions(st, h), row = el("div", { class: "btn-row" });
+    opts.forEach(function (o) {
+      row.appendChild(el("button", { class: "btn" + (primaryIds.indexOf(o.id) >= 0 ? " primary" : ""), type: "button", text: o.label, disabled: o.ok === false, title: o.ok === false ? o.why : null,
+        onclick: function () { E.engageAction(st, h, o.id, o.arg); if (h.done) app.lastHunt = h; render(); } }));
+    });
+    card.appendChild(row);
+    var why = opts.filter(function (o) { return o.ok === false; }).map(function (o) { return o.label + ": " + o.why.toLowerCase() + "."; });
+    if (why.length) card.appendChild(el("p", { class: "small muted", text: why.join(" ") }));
+  }
+  function queueNote(st) { var n = st.sonarQueue.length; return n > 1 ? " (" + n + " actions waiting)" : ""; }
+
+  /* ---------- gun action: a U-boat on the surface ---------- */
+  function gunStep(card, sc, st) {
+    var h = st.sonarQueue[0], p = E.huntParts(st, h), g = h.g;
+    if (app.lastHunt) { card.appendChild(huntResult(app.lastHunt)); app.lastHunt = null; }
+    card.appendChild(el("h2", { class: "sonar-h", text: "⚓ Surface action" + queueNote(st) }));
+    card.appendChild(el("p", { text: p.b.name + " has been forced to the surface. " + p.e.name + " (" + p.e.cls + ") must finish her before she dives again or her crew scuttle her." }));
+    var box = el("div", { class: "sonar" });
+    box.appendChild(gunPlot(h));
+    var ro = el("dl", { class: "readout" });
+    function rd(k, v, cls) { ro.appendChild(el("dt", { text: k })); ro.appendChild(el("dd", { class: cls || "", text: v })); }
+    rd("Range", E.fmt(g.range) + " yds");
+    rd("Light", !h.night ? "Daylight" : g.lit > 0 ? "Starshell burning" : "Dark", h.night && g.lit <= 0 ? "bad" : "ok");
+    rd("U-boat", g.crew === "abandoning" ? "Crew abandoning ship" : g.uDmg >= 2 ? "Badly damaged" : "Damaged", g.crew === "abandoning" ? "ok" : "");
+    rd("Her guns", g.suppressed ? "Silenced" : g.deckGun ? "88 mm deck gun and flak" : "Flak guns only (deck gun removed)", g.suppressed ? "ok" : "bad");
+    rd("Your ship", g.eDmg >= 2 ? "Badly damaged" : g.eDmg ? "Hit" : "Undamaged", g.eDmg ? "bad" : "ok");
+    rd("Main gun", E.gunOf(p.e));
+    rd("Turn", (h.round + 1) + " of " + h.maxRounds);
+    box.appendChild(ro);
+    card.appendChild(box);
+    pingLog(card, h);
+    actButtons(card, st, h, ["star", "main", "ram", "shallow", "board"]);
+    card.appendChild(autoRow(st, h));
+    card.appendChild(el("details", { class: "howsonar" }, [
+      el("summary", { text: "How surface actions worked" }),
+      el("ul", { class: "small" }, [
+        el("li", { text: "A U-boat on the surface is thin-skinned. One shell through her pressure hull means she can never dive again." }),
+        el("li", { text: "At night gunners cannot hit what they cannot see. Escorts fired starshell: shells that burst high and release flares on parachutes." }),
+        el("li", { text: "Close-range guns (pom-poms and Oerlikons) swept the U-boat's deck so her crew could not man their own guns." }),
+        el("li", { text: "Ramming usually sank the U-boat but could wreck the escort. USS Borie rammed U-405 in November 1943 and sank herself the next day, so the Admiralty discouraged it." }),
+        el("li", { text: "Crews often abandoned ship and scuttled. A fast boarding party could seize code books and the Enigma machine, as HMS Bulldog's did from U-110 in May 1941." })
+      ])
+    ]));
+  }
+  function gunPlot(h) {
+    var g = h.g, W = 320, Hh = 130, dark = h.night && g.lit <= 0;
+    var svg = s("svg", { class: "gun-plot" + (dark ? " dark" : ""), viewBox: "0 0 " + W + " " + Hh, role: "img", "aria-label": "Side view: your escort on the left, the U-boat " + g.range + " yards away on the right." + (dark ? " It is dark." : "") });
+    svg.appendChild(s("rect", { class: "gp-sky", x: 0, y: 0, width: W, height: 80 }));
+    svg.appendChild(s("rect", { class: "gp-sea", x: 0, y: 80, width: W, height: Hh - 80 }));
+    if (h.night && g.lit > 0) svg.appendChild(s("circle", { class: "gp-flare", cx: 250, cy: 22, r: 6 }));
+    svg.appendChild(s("path", { class: "gp-ship", d: "M10 80 l8 -12 h50 l6 -10 h10 l4 10 h20 l-6 12 z" }));
+    var ux = 110 + 190 * Math.min(1, g.range / 3000);
+    svg.appendChild(s("path", { class: "gp-uboat" + (dark ? " faint" : ""), d: "M" + (ux - 26) + " 80 q26 -9 52 0 z M" + (ux - 4) + " 74 h10 v-10 h-10 z" }));
+    if (g.crew === "abandoning") svg.appendChild(s("text", { class: "gp-lbl", x: ux, y: 100, "text-anchor": "middle", text: "crew in the water" }));
+    svg.appendChild(s("text", { class: "gp-lbl", x: (60 + ux) / 2, y: 118, "text-anchor": "middle", text: E.fmt(g.range) + " yards" }));
+    return svg;
+  }
+
+  /* ---------- radar plot at night ---------- */
+  function radarStep(card, sc, st) {
+    var h = st.sonarQueue[0], p = E.huntParts(st, h);
+    if (app.lastHunt) { card.appendChild(huntResult(app.lastHunt)); app.lastHunt = null; }
+    card.appendChild(el("h2", { class: "sonar-h", text: "◉ Radar contact" + queueNote(st) }));
+    card.appendChild(el("p", { text: h.stage === "search"
+      ? p.e.name + "'s " + E.RADAR[h.type].name + " shows several echoes. Which one is the U-boat? Merchant ships hold their places in the convoy, wave echoes come and go, and a U-boat is a small blip that keeps coming back and moves on her own toward the convoy."
+      : "You are chasing blip " + h.target + ". Close in quietly in the dark and hope she doesn't see you, or light her up with starshell now." }));
+    var box = el("div", { class: "sonar" });
+    box.appendChild(radarPlot(h));
+    var ro = el("dl", { class: "readout" });
+    function rd(k, v, cls) { ro.appendChild(el("dt", { text: k })); ro.appendChild(el("dd", { class: cls || "", text: v })); }
+    rd("Radar", "Type " + E.RADAR[h.type].short + (h.type === 1 ? " (metric, rough bearings)" : " (centimetric)"));
+    rd("Range scale", E.fmt(h.maxR) + " yds");
+    rd("Echoes", String(h.blips.length));
+    if (h.stage === "chase") { var tb = h.blips.filter(function (b) { return b.L === h.target; })[0]; rd("Target", tb ? E.fmt(tb.r) + " yds, bearing " + tb.b + "°" : "Lost this sweep", tb ? "ok" : "bad"); }
+    if (sc.params.metox && h.type === 1) rd("Warning", "U-boats carry Metox: they can hear Type 286", "bad");
+    rd("Sweep", (h.round + 1) + " of " + h.maxRounds);
+    box.appendChild(ro);
+    card.appendChild(box);
+    pingLog(card, h);
+    actButtons(card, st, h, ["close", "star"]);
+    card.appendChild(autoRow(st, h));
+    card.appendChild(el("details", { class: "howsonar" }, [
+      el("summary", { text: "How escort radar worked" }),
+      el("ul", { class: "small" }, [
+        el("li", { text: "Radar sends out pulses of radio waves and shows the echoes on a screen. Unlike Asdic, it sees ships on the surface: the only way to find a U-boat attacking on the surface at night." }),
+        el("li", { text: "The screen shows everything: the convoy's own ships, other escorts, and “clutter” from waves near your own ship. A surfaced U-boat is a small echo, sometimes lost in the waves." }),
+        el("li", { text: "The early Type 286 used a 1.5-metre wavelength and a fixed aerial, so bearings were rough. From late 1942 U-boats carried Metox, which could hear it." }),
+        el("li", { text: "Type 271 (from 1941) used a 10-centimetre wavelength: sharper, longer-ranged, and Metox could not hear it. Type 277 (1943) was more powerful still and could even see a snorkel." }),
+        el("li", { text: "Once she knew she had been seen, a U-boat dived. Then the hunt switched to Asdic." })
+      ])
+    ]));
+  }
+  function radarPlot(h) {
+    var W = 300, R = 140, c = 150, MAXR = h.maxR;
+    var svg = s("svg", { class: "radar-plot", viewBox: "0 0 " + W + " " + W, role: "img", "aria-label": "Radar screen centred on your ship; the convoy's course is up. Echoes: " + h.blips.map(function (b) { return b.L + " at " + b.r + " yards bearing " + b.b; }).join("; ") });
+    function pt(brg, rng) { var a = brg * Math.PI / 180, r = R * Math.min(rng, MAXR) / MAXR; return [c + r * Math.sin(a), c - r * Math.cos(a)]; }
+    svg.appendChild(s("circle", { class: "rp-bg", cx: c, cy: c, r: R }));
+    [0.25, 0.5, 0.75, 1].forEach(function (f) { svg.appendChild(s("circle", { class: "rp-ring", cx: c, cy: c, r: R * f })); });
+    svg.appendChild(s("text", { class: "rp-lbl", x: c + R * 0.72, y: c - R * 0.72 - 4, text: E.fmt(MAXR) + " yds" }));
+    svg.appendChild(s("line", { class: "rp-ring", x1: c, y1: c - R, x2: c, y2: c + R }));
+    svg.appendChild(s("line", { class: "rp-ring", x1: c - R, y1: c, x2: c + R, y2: c }));
+    h.prev.forEach(function (b) { var q = pt(b.b, b.r); svg.appendChild(s("circle", { class: "rp-old", cx: q[0], cy: q[1], r: 3 })); });
+    h.blips.forEach(function (b) {
+      var q = pt(b.b, b.r);
+      svg.appendChild(s("circle", { class: "rp-blip" + (h.target === b.L ? " target" : ""), cx: q[0], cy: q[1], r: b.size === 2 ? 5 : 3.5 }));
+      svg.appendChild(s("text", { class: "rp-tag", x: q[0] + 7, y: q[1] + 4, text: b.L }));
+    });
+    svg.appendChild(s("path", { class: "sp-ship", d: "M" + c + " " + (c - 8) + "l5 10h-10z" }));
+    svg.appendChild(s("text", { class: "rp-lbl", x: 4, y: 12, text: "Convoy course ↑" }));
+    return svg;
+  }
+
+  /* ---------- surface raider ---------- */
+  function raiderStep(card, sc, st) {
+    var h = st.sonarQueue[0], r = h.rd, R = sc.raider;
+    card.appendChild(el("h2", { class: "sonar-h", text: "☠ Surface raider: " + R.name }));
+    card.appendChild(el("p", { text: "You give the orders as convoy commodore. Each turn is about ten minutes. Darkness is your friend: hold out until the light fails." }));
+    var ro = el("dl", { class: "readout raider" });
+    function rd(k, v, cls) { ro.appendChild(el("dt", { text: k })); ro.appendChild(el("dd", { class: cls || "", text: v })); }
+    var jbName = h.escort ? E.huntParts(st, h).e.name : "Escort";
+    rd("Light left", (h.maxRounds - h.round) + " turn" + (h.maxRounds - h.round === 1 ? "" : "s"), "");
+    rd("Raider range", E.fmt(r.range) + " yds");
+    rd(jbName, r.jb === "screen" ? "With the convoy" : r.jb === "engaging" ? "Fighting the raider (" + r.jbHits + " hit" + (r.jbHits === 1 ? "" : "s") + ")" : r.jb === "sunk" ? "Sunk" : "—", r.jb === "sunk" ? "bad" : r.jb === "engaging" ? "ok" : "");
+    rd("Convoy", r.scattered ? "Scattered" : "In formation", r.scattered ? "ok" : "");
+    rd("Smoke", r.smoke > 0 ? "Smoke screen up" : "Smoke floats for " + (2 - r.smokeUsed) + " more screen" + (2 - r.smokeUsed === 1 ? "" : "s"));
+    rd("Ships lost", String(st.tally.sunk), st.tally.sunk ? "bad" : "");
+    card.appendChild(ro);
+    pingLog(card, h);
+    actButtons(card, st, h, ["engage", "scatter", "smoke"]);
+    card.appendChild(autoRow(st, h));
+    card.appendChild(el("details", { class: "howsonar" }, [
+      el("summary", { text: "Convoys against surface raiders" }),
+      el("ul", { class: "small" }, [
+        el("li", { text: "A pocket battleship's 11-inch guns could hit ships more than ten miles away, far beyond the range of an armed merchant cruiser's old 6-inch guns." }),
+        el("li", { text: "An escort that turns to fight draws the raider's fire away from the merchant ships, for as long as she stays afloat." }),
+        el("li", { text: "Scattering makes the raider chase ships one at a time. Smoke hides ships from her gunners. Darkness ends the gun battle." })
+      ])
+    ]));
   }
 
   function sonarPlot(h) {
@@ -507,7 +673,8 @@
         stat(String(t.uboatsSunk), "U-boats sunk", "history: " + h.uboatsSunk, t.uboatsSunk ? "good" : ""),
         stat(String(t.uboatsDamaged), "U-boats damaged", "sent home for repairs", "")
       ]),
-      el("p", { class: "small muted", text: plural(t.damaged, "ship") + " damaged · " + plural(t.forcedDown, "U-boat") + " forced to dive by day · " + plural(t.escortsLost, "escort") + " lost" + (t.escortsLostNames.length ? " (" + t.escortsLostNames.join(", ") + ")" : "") })
+      el("p", { class: "small muted", text: plural(t.damaged, "ship") + " damaged · " + plural(t.forcedDown, "U-boat") + " forced to dive by day · " + plural(t.escortsLost, "escort") + " lost" + (t.escortsLostNames.length ? " (" + t.escortsLostNames.join(", ") + ")" : "") +
+        (t.gunKills ? " · " + plural(t.gunKills, "U-boat") + " finished on the surface" : "") + (t.captured ? " · " + t.captured + " captured with code books" : "") })
     ]);
   }
   function stat(n, label, sub, cls) { return el("div", { class: "stat " + cls }, [el("span", { class: "stat-n", text: n }), el("span", { class: "stat-l", text: label }), el("span", { class: "stat-s", text: sub })]); }
@@ -683,7 +850,7 @@
     st.escorts.forEach(function (e) {
       if (e.status === "notyet") return;
       var row = el("div", { class: "srow" + (e.status !== "active" ? " gone" : "") });
-      var sens = [e.radar === 2 ? "271" : e.radar === 1 ? "286" : null, e.hfdf ? "HF/DF" : null, e.hh ? "Hedgehog" : null].filter(Boolean);
+      var sens = [e.radar ? E.RADAR[e.radar].short : null, e.hfdf ? "HF/DF" : null, e.hh ? "Hedgehog" : null, e.squid ? "Squid" : null, e.sonar === "147" ? "147B" : null].filter(Boolean);
       row.appendChild(el("div", { class: "sname" }, [
         el("strong", { text: e.name }),
         el("span", { class: "muted small", text: " " + e.cls + (sens.length ? " · " + sens.join(" · ") : " · sonar only") })
@@ -839,7 +1006,7 @@
   function renderBig() {
     var Y = B.YEARLY;
     main.appendChild(el("h1", { text: "The big picture, 1939–1945" }));
-    main.appendChild(el("p", { class: "lead", text: "Your convoys were six of the thousands that crossed the Atlantic. These charts show the whole war: in 1942 the U-boats sank more ships than ever, yet from mid-1943 they were dying faster than Germany could build them." }));
+    main.appendChild(el("p", { class: "lead", text: "Your convoys were ten of the thousands that crossed the Atlantic. These charts show the whole war: in 1942 the U-boats sank more ships than ever, yet from mid-1943 they were dying faster than Germany could build them." }));
     var row = el("div", { class: "two" });
     row.appendChild(barChart("Merchant ships sunk by U-boats", Y, "ships", "c-ships", function (d) { return fmt(d.ships) + " ships · " + fmt(d.grt) + " GRT"; }));
     row.appendChild(barChart("U-boats lost", Y, "uboats", "c-uboats", function (d) { return fmt(d.uboats) + " U-boats lost"; }));
