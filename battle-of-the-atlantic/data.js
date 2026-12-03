@@ -274,7 +274,7 @@
       { name: "Iceland", lon: -21.9, lat: 64.1, nm: 820, aircraft: "very-long-range Liberators of No. 120 Squadron RAF" },
       { name: "Northern Ireland and Scotland", lon: -6.2, lat: 54.65, nm: 520, aircraft: "Coastal Command Catalinas, Fortresses and Wellingtons with ASV radar" }
     ] },
-    params: { intel: "blackout", dcKill: 0.15, airSpot: 0.55, airKill: 0.13, snowflake: true, raspberry: true },
+    params: { intel: "blackout", dcKill: 0.15, airSpot: 0.55, airKill: 0.13, snowflake: true, raspberry: true, metox: true },
     merchants: ships([
       "Jeypore|British|5318|Commodore's ship; sunk by U-89", "Empire Sunrise|British|7459|Sunk by U-402 (and U-84)",
       "Rinos|Greek|4649|Sunk by U-402", "Dalcroy|British|4558|Sunk by U-402", "Empire Antelope|British|4945|Sunk by U-402",

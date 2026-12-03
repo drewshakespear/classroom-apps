@@ -25,7 +25,8 @@
   var RADAR = [
     { name: "No radar", short: "None", night: 0.10, day: 0.10 },
     { name: "Type 286 (1.5 m wavelength)", short: "286", night: 0.22, day: 0.14 },
-    { name: "Type 271 (10 cm centimetric)", short: "271", night: 0.36, day: 0.22 }
+    { name: "Type 271 (10 cm centimetric)", short: "271", night: 0.36, day: 0.22 },
+    { name: "Type 277 (10 cm, high power)", short: "277", night: 0.42, day: 0.26 }
   ];
   var FUEL_USE = { long: 5, medium: 7, short: 10 };
   var WEATHER = {
@@ -90,7 +91,8 @@
           id: "e" + i, name: e.n, cls: e.c, kind: e.k, radar: e.radar || 0, hfdf: !!e.hfdf, hh: !!e.hh,
           range: e.range || "medium", fast: !!e.fast, join: e.join || 0, leave: e.leave == null ? null : e.leave,
           station: e.station || "ahead", fuel: 100, status: (e.join || 0) > 0 ? "notyet" : "active", away: false,
-          group: e.group || "", note: e.note || "", air: e.air || null, kills: 0
+          group: e.group || "", note: e.note || "", air: e.air || null, kills: 0,
+          sonar: e.sonar || "", squid: !!e.squid
         };
       }),
       boats: scn.uboats.map(function (u, i) {
@@ -100,7 +102,8 @@
         };
       }),
       contacts: scn.contacts.map(function (c) { return { leg: c.leg, kind: c.kind, pack: c.pack || "", boats: c.boats.slice(), text: c.text || "", done: false }; }),
-      tally: { sunk: 0, grt: 0, damaged: 0, uboatsSunk: 0, uboatsDamaged: 0, escortsLost: 0, escortsLostNames: [], forcedDown: 0, airKills: 0 },
+      tally: { sunk: 0, grt: 0, damaged: 0, uboatsSunk: 0, uboatsDamaged: 0, escortsLost: 0, escortsLostNames: [], forcedDown: 0, airKills: 0, captured: 0, gunKills: 0 },
+      foxer: false, scattered: false, captureIntel: false,
       log: [], legLog: [], bearings: [], dayDone: false, nightDone: false,
       intel: null, divertedThisLeg: false,
       interactiveSonar: !!opts.interactiveSonar, sonarQueue: [], sonarSeq: 0
@@ -180,6 +183,16 @@
       }
     });
     st.air = airCover(st);
+    // Long-range German bombers (Focke-Wulf Fw 200 Condors) hunting ships near Britain.
+    var cd = scn.condor;
+    if (cd && cd.legs.indexOf(st.leg) >= 0 && flyable(st)) {
+      var tg = afloat(st);
+      if (tg.length && chance(st, st.scattered ? 0.65 : 0.3)) {
+        var m0 = pick(st, tg);
+        m0.status = "sunk"; m0.by = cd.by; m0.leg = st.leg; st.tally.sunk++; st.tally.grt += m0.grt;
+        log(st, "loss", (st.scattered ? "Sailing alone after the scatter, " : "") + m0.name + " (" + fmt(m0.grt) + " tons) is bombed and sunk by a " + cd.aircraft + ".", { bad: true });
+      } else if (tg.length) log(st, "air", "A " + cd.aircraft + " circles at a distance" + (st.scattered ? ", but the scattered ships are hard to find." : ". The convoy's guns keep it from attacking."));
+    }
     // Contacts scheduled for this leg.
     st.contacts.forEach(function (c) {
       if (c.done || c.leg !== st.leg) return;
@@ -231,7 +244,7 @@
     st.divertedThisLeg = true;
     activeEscorts(st).forEach(function (e) { e.fuel -= 3; });
     var up = upcoming(st, 2);
-    var ok = up.length && chance(st, DIVERT_SUCCESS[st.scn.params.intel] || 0);
+    var ok = up.length && chance(st, (DIVERT_SUCCESS[st.scn.params.intel] || 0) + (st.captureIntel ? 0.2 : 0));
     if (ok) {
       var c = up[0], keep = Math.max(1, Math.ceil(c.boats.length * 0.6));
       var dropped = c.boats.slice(keep);
@@ -291,10 +304,13 @@
     st.bearings = [];
     st.boats.filter(function (b) { return b.status === "contact"; }).forEach(function (b) {
       var p = 0, how = "";
-      if (df) { p = df > 1 ? 0.85 : 0.7; how = "hfdf"; }
+      // Snorkel boats keep radio silence, so HF/DF has little to hear.
+      if (df) { p = P.snorkel ? 0.1 : df > 1 ? 0.85 : 0.7; how = "hfdf"; }
+      // ...but the screen's Asdic may pick up a snorkel boat lying in wait ahead of the convoy.
+      if (P.snorkel && !chance(st, p)) { if (!chance(st, 0.45)) return; b.known = true; st.bearings.push({ boat: b.id, how: "asdic", bearing: Math.round(st.rng() * 359), dist: "an Asdic echo about 2,000 yards from the screen" }); return; }
       if (!chance(st, p)) {
         how = "visual";
-        if (!chance(st, 0.12 + (r271 ? 0.1 : 0))) return;
+        if (!chance(st, P.snorkel ? 0.05 : 0.12 + (r271 ? 0.1 : 0))) return;
       }
       b.known = true;
       st.bearings.push({ boat: b.id, how: how, bearing: Math.round(st.rng() * 359), dist: how === "hfdf" ? (df > 1 ? "fixed by two sets: about 15 miles" : "within about 20 miles") : "on the horizon" });
@@ -327,7 +343,7 @@
       var names = es.map(function (e) { return e.name; }).join(" and ");
       es.forEach(function (e) { e.fuel -= FUEL_USE[e.range] + 3; });
       var pForce = 1;
-      es.forEach(function (e) { pForce *= 1 - (e.fast ? 0.8 : 0.62); });
+      es.forEach(function (e) { pForce *= 1 - (P.snorkel ? 0.85 : e.fast ? 0.8 : 0.62); });
       pForce = 1 - pForce;
       if (chance(st, pForce)) {
         st.tally.forcedDown++;
@@ -390,7 +406,419 @@
     if (lostTouch) log(st, "bdu", lostTouch + " U-boat(s) lose the convoy altogether and are sent to a new patrol line.", { good: true });
     st.escorts.forEach(function (e) { if (e.status === "active") e.fuel -= FUEL_USE[e.range]; });
     st.dayDone = true; st.phase = "dusk";
+    if (st.scn.raider && st.scn.raider.leg === st.leg) { var rh = queueRaider(st); if (!st.interactiveSonar) raiderAuto(st, rh); }
     return { homed: homed };
+  }
+
+  /* ---------- Surface actions: a U-boat forced to the surface ----------
+     What the gun fight teaches:
+     - A U-boat on the surface is a fragile target: one shell through the pressure hull and she can no longer dive.
+     - At night the gunners need starshell (parachute flares) to see her; radar helps aim but not much.
+     - Close-range guns (pom-pom and Oerlikon) sweep her deck so nobody can man her guns.
+     - Until late 1942 a Type VII carried an 88 mm deck gun; after that it was removed and she had only flak guns.
+     - Ramming usually sank the U-boat but could cripple the escort (USS Borie sank after ramming U-405 in 1943),
+       so the Admiralty discouraged it.
+     - Crews often abandoned ship and scuttled. A quick boarding party could seize code books (U-110 in 1941, U-505 in 1944). */
+  function gunOf(e) {
+    if (/Captain|Buckley|Evarts|Edsall/i.test(e.cls)) return "3-inch guns";
+    if (e.kind === "amc") return "6-inch guns";
+    if (/destroyer/i.test(e.cls)) return "4-inch guns";
+    return "4-inch gun";
+  }
+  function toGun(st, h, text, range, lit) {
+    var p = huntParts(st, h);
+    line(h, text, "warn");
+    h.sonarMax = h.maxRounds;
+    h.kind = "gun"; h.round = 0; h.maxRounds = 6; h.decoy = null;
+    h.g = { range: range || 900 + Math.round(st.rng() * 1300), lit: lit != null ? lit : h.night ? 0 : 99, uDmg: 1, eDmg: 0, crew: "fighting", scuttle: 0, suppressed: 0, boarded: false, deckGun: st.scn.year <= 1942 };
+    line(h, p.b.name + " is on the surface " + fmt(h.g.range) + " yards away! " + (h.night ? "It is dark: you can only make out her shape against the sea." : "Her crew are scrambling out of the conning tower hatch."), "warn");
+    log(st, "gun", p.b.name + " is forced to the surface by " + p.e.name + ".", { good: true, hidden: true });
+    return h;
+  }
+  function gunOptions(st, h) {
+    var g = h.g, o = [];
+    if (h.done) return o;
+    if (h.night && g.lit <= 0) o.push({ id: "star", label: "Fire starshell to light her up" });
+    o.push({ id: "main", label: "Open fire with the main gun" });
+    o.push({ id: "rake", label: "Rake her deck with close-range guns", ok: g.range <= 1500, why: "Close to 1,500 yards or less first" });
+    if (g.range > 200) o.push({ id: "close", label: "Close the range at full speed" });
+    o.push({ id: "ram", label: "Ram her", ok: g.range <= 500, why: "Close to 500 yards or less first" });
+    o.push({ id: "shallow", label: "Drop shallow-set depth charges alongside", ok: g.range <= 300, why: "Close to 300 yards or less first" });
+    if (g.crew === "abandoning" && !g.boarded) o.push({ id: "board", label: "Send a boarding party", ok: g.range <= 800, why: "Close to 800 yards or less first" });
+    o.push({ id: "break", label: "Break off and rejoin the convoy" });
+    return o;
+  }
+  function abandon(st, h) {
+    h.g.crew = "abandoning"; h.g.scuttle = 2;
+    line(h, "The U-boat's crew are jumping into the sea! Her commander has opened the vents and set scuttling charges. She will sink in a few minutes unless someone gets aboard.", "warn");
+  }
+  function gunAction(st, h, act) {
+    var p = huntParts(st, h), g = h.g, e = p.e;
+    if (h.done) return h;
+    h.round++;
+    if (act === "break") return endHunt(st, h, "damaged", e.name + " breaks off. The damaged U-boat struggles under again and limps away for home.");
+    var dark = h.night && g.lit <= 0;
+    var seaF = st.weather === "gale" ? 0.5 : st.weather === "rough" ? 0.8 : 1;
+    if (act === "star") {
+      g.lit = 3;
+      line(h, "Starshell bursts high overhead. Parachute flares drift down and the U-boat stands out, black and dripping, in the white glare.", "good");
+    } else if (act === "main") {
+      var ph = (g.range <= 1000 ? 0.45 : g.range <= 2500 ? 0.32 : 0.18) * seaF * (dark ? (e.radar >= 2 ? 0.45 : 0.2) : 1) * (g.eDmg ? 0.8 : 1);
+      if (chance(st, ph)) {
+        g.uDmg++;
+        line(h, "The " + gunOf(e) + " fire" + (/s$/.test(gunOf(e)) ? "" : "s") + ". Hit! A shell bursts on her " + pick(st, ["conning tower", "casing forward of the tower", "pressure hull aft"]) + ".", "good");
+      } else line(h, "The " + gunOf(e) + " fire" + (/s$/.test(gunOf(e)) ? "" : "s") + (dark ? " blind into the dark" : "") + ". Splashes all around her, but no hit." + (dark ? " Gunners cannot hit what they cannot see." : ""));
+    } else if (act === "rake") {
+      g.suppressed = 2;
+      line(h, "Pom-pom and Oerlikon tracer sweeps her deck. Nobody can stay at the U-boat's guns.", "good");
+      if (chance(st, 0.2 * seaF)) { g.uDmg++; line(h, "Shells punch holes in her conning tower.", "good"); }
+      if (g.crew === "fighting" && chance(st, 0.3)) abandon(st, h);
+    } else if (act === "close") {
+      g.range = Math.max(150, g.range - (600 + Math.round(st.rng() * 400)));
+      line(h, e.name + " charges in at full speed. Range now " + fmt(g.range) + " yards.");
+    } else if (act === "ram") {
+      line(h, e.name + " turns straight for the U-boat and rams her at full speed.");
+      var hurt = chance(st, 0.7);
+      if (hurt) { g.eDmg += 2; g.rammed = true; }
+      if (chance(st, 0.7 * seaF + 0.15)) return endHunt(st, h, "kill", "Steel tears on steel. The U-boat rolls over and sinks." + (hurt ? " But " + e.name + "'s bow is crushed and she is taking in water." : ""));
+      g.uDmg++; line(h, "A glancing blow: the U-boat scrapes down the side, badly damaged." + (hurt ? " " + e.name + " is holed too." : ""), "warn");
+    } else if (act === "shallow") {
+      line(h, e.name + " passes close alongside and drops depth charges set to explode just below the surface.");
+      if (chance(st, 0.55)) return endHunt(st, h, "kill", "The charges lift the U-boat out of the water. She breaks her back and sinks.");
+      g.uDmg++; line(h, "The explosions shake her badly, but she is still afloat.", "warn");
+    } else if (act === "board") {
+      g.boarded = true;
+      line(h, "A boat pulls across with an armed boarding party. They scramble down the conning tower hatch, racing the scuttling charges.");
+      if (chance(st, 0.4)) return endHunt(st, h, "captured", "Captured! The boarding party closes the flooding valves and carries out code books, charts and the Enigma cipher machine. The capture must stay secret, or the Germans will change their codes.");
+      if (chance(st, 0.6)) return endHunt(st, h, "kill", "The scuttling charges go off. The boarding party scrambles clear as the U-boat goes down, bringing back a few papers. Her crew are picked up as prisoners.");
+      line(h, "The hatch is jammed. The boarding party cannot get inside in time.", "bad");
+    }
+    if (g.uDmg >= 3) return endHunt(st, h, "kill", "Holed again and again, the U-boat settles by the stern and sinks. Survivors are pulled from the water.");
+    uboatTurn(st, h, dark);
+    if (!h.done && h.kind === "gun") {
+      if (g.lit > 0 && g.lit < 99) g.lit--;
+      if (g.suppressed) g.suppressed--;
+      if (h.round >= h.maxRounds) endHunt(st, h, "damaged", "In the confusion the U-boat manages to dive. Badly damaged, she slips away and limps for home.");
+    }
+    return h;
+  }
+  function uboatTurn(st, h, dark) {
+    var g = h.g, e = huntParts(st, h).e;
+    if (g.crew === "abandoning") {
+      g.scuttle--;
+      if (g.scuttle <= 0) endHunt(st, h, "kill", "The scuttling charges explode and the U-boat goes down. Her crew are picked up as prisoners.");
+      else line(h, "The U-boat is settling lower in the water.", "warn");
+      return;
+    }
+    if (g.uDmg >= 2 || chance(st, 0.15 + (g.suppressed ? 0.25 : 0))) { abandon(st, h); return; }
+    if (g.uDmg <= 1 && g.range > 600 && chance(st, 0.22)) {
+      line(h, "Her hatch slams shut and she slides under again! She is damaged and cannot go deep.", "warn");
+      h.kind = "sonar"; h.contact = chance(st, 0.65); h.range = Math.max(500, Math.min(2000, g.range)); h.bearing = Math.round(st.rng() * 40 - 20);
+      h.depth = 0; h.deaf = 0; h.round = 0; h.maxRounds = 3;
+      if (h.contact) echoReport(st, h); else line(h, "Contact lost as she dives.", "bad");
+      return;
+    }
+    if (g.suppressed) { line(h, "No one on the U-boat can reach her guns."); return; }
+    if (g.deckGun) {
+      if (chance(st, dark ? 0.08 : 0.18)) { g.eDmg++; line(h, "Her 88 mm deck gun fires back. A shell hits " + e.name + "!", "bad"); }
+      else line(h, "Her 88 mm deck gun fires back, but the shells go wide.");
+    } else if (chance(st, dark ? 0.1 : 0.2)) { g.eDmg++; line(h, "Her 20 mm flak guns rake " + e.name + "'s bridge. There are casualties.", "bad"); }
+    else line(h, "Her flak gunners open fire, but the tracer flies high.");
+  }
+  // After a gun fight: an escort that rammed or was badly hit must go home for repairs.
+  function escortAfterGun(st, h, e) {
+    var g = h.g;
+    if (g.rammed && chance(st, 0.08)) {
+      e.status = "sunk"; st.tally.escortsLost++; st.tally.escortsLostNames.push(e.name);
+      log(st, "loss", e.name + " was too badly damaged by ramming. Flooding gets out of control and her crew must abandon her, as happened to USS Borie after she rammed U-405 in 1943.", { bad: true, big: true });
+    } else if (g.eDmg >= 2) {
+      e.status = "detached";
+      log(st, "gun", e.name + (g.rammed ? " has a crushed bow from ramming" : " was badly hit in the gun fight") + " and must leave the convoy for repairs." + (g.rammed ? " This is why the Admiralty discouraged ramming: a sunk U-boat was worth less than an escort out of action for months." : ""), { bad: true });
+    } else if (g.eDmg) log(st, "gun", e.name + " has some damage and casualties from the gun fight but stays with the convoy.");
+  }
+  function gunAuto(st, h) {
+    var p = huntParts(st, h), r = st.rng();
+    if (r < 0.03) { endHunt(st, h, "captured", p.e.name + "'s captain sends a boarding party and captures the U-boat."); return h; }
+    if (r < 0.55) { endHunt(st, h, "kill", p.e.name + "'s captain opens fire. Hit repeatedly, the U-boat is scuttled by her crew and sinks."); return h; }
+    endHunt(st, h, "damaged", p.e.name + "'s gunners score hits, but the U-boat dives and limps away for home.");
+    return h;
+  }
+
+  /* ---------- Radar contacts at night ----------
+     What the radar plot teaches:
+     - Radar is the only way to see a U-boat on the surface at night. Asdic cannot.
+     - The screen is cluttered: the convoy's own ships, other escorts and wave echoes ("sea clutter") all show up.
+       A U-boat shows as a small blip that keeps coming back and moves on its own, closing the convoy.
+     - Type 286 (metric) had a fixed aerial and rough bearings. From late 1942 U-boats carried Metox, which
+       heard Type 286 (and air radar) and warned them to dive. Centimetric Type 271 and 277 could not be heard. */
+  var LETTERS = "ABCDEFGHJKLMNPRSTUVWXY".split("");
+  function vec(brg, r) { var a = toRad(brg); return [r * Math.sin(a), r * Math.cos(a)]; }
+  function brgOf(x, y) { var b = Math.atan2(x, y) * 180 / Math.PI; return Math.round((b + 360) % 360); }
+  function rangeOf(x, y) { return Math.round(Math.sqrt(x * x + y * y)); }
+  function radarMax(type) { return type === 1 ? 5000 : type === 2 ? 7000 : 10000; }
+
+  function queueRadar(st, b, e, si) {
+    b.status = "pinned"; b.known = true;
+    var type = e.radar, maxR = radarMax(type);
+    var ei = stationIndex(e.station), eAng = ei >= 0 ? STATIONS[ei].angle : STATIONS[si].angle;
+    // Plot is centred on the escort, with the convoy's course straight up.
+    var me = vec(eAng, 5500), letters = shuffle(st, LETTERS.slice()), objs = [];
+    function obj(kind, x, y, name) { objs.push({ L: letters.pop(), kind: kind, x: x, y: y, name: name || "" }); }
+    var ships = shuffle(st, afloat(st).slice()).slice(0, 6);
+    ships.forEach(function (m, i) {
+      var col = (i % 3) - 1, row = Math.floor(i / 3);
+      var cx = vec(eAng, 2400)[0] + col * 1500, cy = vec(eAng, 2400)[1] - row * 1100;
+      obj("ship", cx - me[0], cy - me[1], m.name);
+    });
+    var mate = activeEscorts(st).filter(function (x) { return x !== e && !x.away && stationIndex(x.station) >= 0; })[0];
+    if (mate) { var mp = vec(STATIONS[stationIndex(mate.station)].angle, 5500); obj("escort", mp[0] - me[0], mp[1] - me[1], mate.name); }
+    var uAng = STATIONS[si].angle + (st.rng() * 50 - 25), up = vec(uAng, 9000);
+    var ux = up[0] - me[0], uy = up[1] - me[1], ur = rangeOf(ux, uy);
+    if (ur > maxR * 0.85) { ux *= maxR * 0.8 / ur; uy *= maxR * 0.8 / ur; }
+    obj("uboat", ux, uy);
+    var h = {
+      id: "h" + (++st.sonarSeq), kind: "radar", boat: b.id, escort: e.id, leg: st.leg, night: true,
+      type: type, maxR: maxR, objs: objs, blips: [], prev: [], round: 0, maxRounds: 7, stage: "search",
+      sector: STATIONS[si].label.toLowerCase(), lines: [], done: false, outcome: null, hunting: st.doctrine === "hunt"
+    };
+    line(h, e.name + "'s " + RADAR[type].name + " has a contact somewhere off the " + h.sector + ". The operator calls out the echoes on the screen.");
+    sweep(st, h, true);
+    st.sonarQueue.push(h);
+    return h;
+  }
+  function uObj(h) { return h.objs.filter(function (o) { return o.kind === "uboat"; })[0]; }
+  function sweep(st, h, first) {
+    var wx = st.weather, rough = wx === "gale" ? 2 : wx === "rough" ? 1 : 0;
+    var u = uObj(h);
+    if (!first) {
+      // The U-boat runs in toward the nearest ship at about 15 knots.
+      var tgt = null, best = 1e9;
+      h.objs.forEach(function (o) { if (o.kind === "ship") { var d = rangeOf(o.x - u.x, o.y - u.y); if (d < best) { best = d; tgt = o; } } });
+      if (tgt) { var d0 = rangeOf(tgt.x - u.x, tgt.y - u.y) || 1, step = Math.min(d0, 650 + st.rng() * 250); u.x += (tgt.x - u.x) / d0 * step; u.y += (tgt.y - u.y) / d0 * step; }
+      if (h.stage === "chase") { // the escort runs toward the U-boat, so everything shifts on the plot
+        var dr = rangeOf(u.x, u.y) || 1, mv = Math.max(0, Math.min(dr - 200, 1500)), dx = u.x / dr * mv, dy = u.y / dr * mv;
+        h.objs.forEach(function (o) { o.x -= dx; o.y -= dy; });
+      }
+    }
+    h.prev = h.blips.filter(function (bl) { return bl.kind !== "clutter"; }).map(function (bl) { return { L: bl.L, b: bl.b, r: bl.r }; });
+    var blips = [], jit = h.type === 1 ? 12 : 3;
+    var pSee = { uboat: (h.type === 1 ? 0.7 : h.type === 2 ? 0.88 : 0.95) - rough * 0.12, ship: 0.97, escort: 0.95 };
+    h.objs.forEach(function (o) {
+      var r = rangeOf(o.x, o.y);
+      if (r > h.maxR) return;
+      if (!first && !chance(st, pSee[o.kind])) return;
+      blips.push({ L: o.L, kind: o.kind, b: (brgOf(o.x, o.y) + Math.round(st.rng() * 2 * jit - jit) + 360) % 360, r: r, size: o.kind === "uboat" ? 1 : 2 });
+    });
+    // Sea clutter: wave echoes close to the ship, new ones every sweep.
+    var used = h.objs.map(function (o) { return o.L; }), free = LETTERS.filter(function (L) { return used.indexOf(L) < 0; });
+    shuffle(st, free);
+    var nClut = 1 + rough + (h.type === 1 ? 1 : 0) + Math.floor(st.rng() * 2);
+    for (var i = 0; i < nClut && free.length; i++) blips.push({ L: free.pop(), kind: "clutter", b: Math.round(st.rng() * 359), r: 500 + Math.round(st.rng() * 1600), size: 1 });
+    blips.sort(function (a, c) { return a.L < c.L ? -1 : 1; });
+    h.blips = blips;
+  }
+  function uDist(h) { // U-boat's distance to the nearest merchant ship
+    var u = uObj(h), best = 1e9;
+    h.objs.forEach(function (o) { if (o.kind === "ship") best = Math.min(best, rangeOf(o.x - u.x, o.y - u.y)); });
+    return best;
+  }
+  function radarOptions(st, h) {
+    if (h.done) return [];
+    var o = [];
+    if (h.stage === "search") {
+      o.push({ id: "sweep", label: "Watch another sweep" });
+      h.blips.forEach(function (bl) { o.push({ id: "track", arg: bl.L, label: "Steer for blip " + bl.L }); });
+    } else {
+      o.push({ id: "close", label: "Close in quietly in the dark" });
+      o.push({ id: "star", label: "Fire starshell and open fire now", ok: rangeOf(uObj(h).x, uObj(h).y) <= 4000, why: "Starshell only reaches about 4,000 yards" });
+    }
+    o.push({ id: "break", label: "Return to station" });
+    return o;
+  }
+  // The U-boat reaches a firing position and attacks before she is caught.
+  function radarSlip(st, h, text) {
+    var p = huntParts(st, h), b = p.b;
+    line(h, text, "bad");
+    var r = st.rng(), hits = r < 0.3 ? 0 : r < 0.8 ? 1 : 2;
+    b.attacks--; b.status = b.attacks > 0 ? "contact" : "gone";
+    if (hits) log(st, "loss", "The U-boat " + b.name + " gets past " + p.e.name + " and fires into the convoy. " + torpedo(st, b, hits).join("; ") + ".", { bad: true, by: b.name });
+    else log(st, "night", b.name + " gets past " + p.e.name + " and fires into the convoy, but every torpedo misses.");
+    h.done = true; h.outcome = "slipped";
+    st.sonarQueue = st.sonarQueue.filter(function (x) { return x !== h; });
+    return h;
+  }
+  function radarToSonar(st, h, text, pContact) {
+    var p = huntParts(st, h);
+    line(h, text, "warn");
+    if (!chance(st, pContact)) return endHunt(st, h, "escaped", "Her hatch slams shut and she dives. " + p.e.name + " sweeps with Asdic but finds nothing. The U-boat has lost the convoy, but she survives.");
+    h.kind = "sonar"; h.contact = true; h.range = 700 + Math.round(st.rng() * 700); h.bearing = Math.round(st.rng() * 40 - 20);
+    var r = st.rng(); h.depth = r < 0.5 ? 0 : r < 0.85 ? 1 : 2;
+    h.deaf = 0; h.round = 0; h.maxRounds = h.hunting ? 7 : 3; h.decoy = null; h.attacks = 0;
+    h.depthFind = p.e.sonar === "147"; h.coastal = !!st.scn.params.coastal; h.partner = null;
+    line(h, "She has dived, but " + p.e.name + " gets her on Asdic as she goes down. The hunt is on.", "good");
+    echoReport(st, h);
+    return h;
+  }
+  function radarAction(st, h, act, arg) {
+    var p = huntParts(st, h), P = st.scn.params;
+    if (h.done) return h;
+    h.round++;
+    if (act === "break") return radarSlip(st, h, p.e.name + " turns back to her station. The contact was never identified.");
+    if (act === "track") {
+      var bl = h.blips.filter(function (x) { return x.L === arg; })[0];
+      if (!bl) return h;
+      if (bl.kind === "uboat") {
+        h.stage = "chase"; h.target = arg;
+        line(h, "Blip " + arg + " is small, steady and moving fast across the convoy's course: a surfaced U-boat! " + p.e.name + " swings toward her at full speed.", "good");
+      } else if (bl.kind === "ship") {
+        var o = h.objs.filter(function (x) { return x.L === arg; })[0];
+        line(h, "Blip " + arg + " is a big, steady echo. It is the merchant ship " + o.name + ", keeping station in the convoy. Precious minutes are lost.", "bad");
+      } else if (bl.kind === "escort") {
+        var o2 = h.objs.filter(function (x) { return x.L === arg; })[0];
+        line(h, "Blip " + arg + " flashes the night's recognition signal: it is " + o2.name + ", another escort on her station.", "bad");
+      } else line(h, "Blip " + arg + " has vanished. It was only a wave echo: sea clutter.", "bad");
+    } else if (act === "sweep") {
+      line(h, "Another sweep of the aerial. The operator watches which echoes are still there and which have moved.");
+    } else if (act === "close") {
+      var u = uObj(h), d = rangeOf(u.x, u.y);
+      if (P.gnat && chance(st, st.foxer ? 0.03 : 0.12)) {
+        var lost = chance(st, 0.6);
+        line(h, "A torpedo is heading for " + p.e.name + "! It is a Gnat, an acoustic torpedo that homes on the noise of her propellers.", "bad");
+        if (lost) { p.e.status = "sunk"; st.tally.escortsLost++; st.tally.escortsLostNames.push(p.e.name); log(st, "loss", p.e.name + " is hit by a Gnat acoustic torpedo while chasing " + p.b.name + " and sinks.", { bad: true, big: true }); }
+        else { p.e.status = "detached"; log(st, "loss", p.e.name + "'s stern is blown off by a Gnat acoustic torpedo. She is towed home.", { bad: true }); }
+        p.b.status = "contact";
+        h.done = true; h.outcome = "slipped";
+        st.sonarQueue = st.sonarQueue.filter(function (x) { return x !== h; });
+        return h;
+      }
+      if (d <= 2600) {
+        var pDive = 0.45 + (P.metox && h.type === 1 ? 0.3 : 0) - (h.type >= 2 ? 0.1 : 0);
+        if (chance(st, pDive)) return radarToSonar(st, h, "The U-boat's lookouts see " + p.e.name + "'s bow wave coming at them. She crash-dives.", 0.75);
+        return toGun(st, h, "The U-boat has not seen you. " + p.e.name + " creeps up on her in the dark. Guns ready!", Math.max(700, d - 1300), 0);
+      }
+      line(h, p.e.name + " closes at full speed, following the radar ranges.");
+    } else if (act === "star") {
+      var u2 = uObj(h), d2 = rangeOf(u2.x, u2.y);
+      line(h, "Starshell lights up the sea. There she is, a U-boat on the surface!", "good");
+      if (chance(st, 0.45)) return radarToSonar(st, h, "Caught in the glare, the U-boat crash-dives at once.", 0.6);
+      return toGun(st, h, "She is too slow to dive.", d2, 3);
+    }
+    if (h.done) return h;
+    if (P.metox && h.type === 1 && h.stage === "search" && chance(st, 0.25))
+      return radarToSonar(st, h, "The blip vanishes. The U-boat's Metox receiver heard " + p.e.name + "'s Type 286 radar and warned her to dive.", 0.35);
+    sweep(st, h, false);
+    if (uDist(h) <= 1800) return radarSlip(st, h, "Too late! The U-boat has reached a firing position inside the screen.");
+    if (h.round >= h.maxRounds) return radarSlip(st, h, "Time has run out. The U-boat slips into the convoy in the dark.");
+    return h;
+  }
+  function radarAuto(st, h) {
+    var p = huntParts(st, h), save = st.interactiveSonar;
+    st.sonarQueue = st.sonarQueue.filter(function (x) { return x !== h; });
+    st.interactiveSonar = false;
+    var res = counterAttack(st, p.b, p.e, 1);
+    st.interactiveSonar = save;
+    if (p.b.status !== "sunk") log(st, "night", p.e.name + "'s captain chases the radar contact. The U-boat (" + p.b.name + ") is forced to dive before she can fire. " + p.e.name + " attacks " + res + ".", { good: true });
+    h.done = true; h.outcome = p.b.status === "sunk" ? "kill" : p.b.status === "returning" ? "damaged" : "escaped";
+    return h;
+  }
+
+  /* ---------- Surface raider (HX 84, 1940) ----------
+     The convoy's only escort is an armed merchant cruiser: an old liner with old 6-inch guns. A pocket battleship
+     can sink her from beyond the range of those guns. What can she do? Buy time until dark. */
+  function queueRaider(st) {
+    var R = st.scn.raider;
+    var jb = activeEscorts(st).filter(function (e) { return e.kind === "amc"; })[0];
+    var h = { id: "h" + (++st.sonarSeq), kind: "raider", boat: null, escort: jb ? jb.id : null, leg: st.leg, lines: [], done: false, outcome: null,
+      round: 0, maxRounds: R.light || 5, rd: { range: 17000, scattered: false, smoke: 0, smokeUsed: 0, jb: jb ? "screen" : "none", jbHits: 0, sunk: 0, damaged: 0, turned: false } };
+    line(h, R.sighting);
+    st.sonarQueue.push(h);
+    log(st, "raider", "A German warship attacks the convoy: " + R.name + ".", { bad: true, hidden: true });
+    return h;
+  }
+  function raiderOptions(st, h) {
+    var r = h.rd, o = [];
+    if (h.done) return o;
+    if (r.jb === "screen") o.push({ id: "engage", label: "Order " + huntParts(st, h).e.name + " to turn and fight" });
+    if (!r.scattered) o.push({ id: "scatter", label: "Order the convoy to scatter" });
+    if (!r.turned && !r.scattered) o.push({ id: "turn", label: "Turn the whole convoy away together" });
+    o.push({ id: "smoke", label: "Make smoke (drop smoke floats)", ok: r.smokeUsed < 2, why: "The smoke floats are all used" });
+    o.push({ id: "hold", label: "Hold course and wait for dark" });
+    return o;
+  }
+  function shell(st, R) {
+    var t = afloat(st);
+    if (!t.length) return null;
+    var m = pick(st, t);
+    m.by = R.name; m.leg = st.leg;
+    if (chance(st, 0.75)) { m.status = "sunk"; st.tally.sunk++; st.tally.grt += m.grt; return m.name + " (" + fmt(m.grt) + " tons) is hit by heavy shells, catches fire and sinks"; }
+    m.status = "damaged"; st.tally.damaged++;
+    return m.name + " is hit and set on fire, but her crew fight the flames and she survives";
+  }
+  function raiderAction(st, h, act) {
+    var R = st.scn.raider, r = h.rd, jb = huntParts(st, h).e;
+    if (h.done) return h;
+    h.round++;
+    if (act === "engage") {
+      r.jb = "engaging";
+      line(h, jb.name + " turns toward the enemy, fires a rocket and opens fire with her old 6-inch guns, drawing the raider's fire away from the merchant ships.", "good");
+    } else if (act === "scatter") {
+      r.scattered = true; st.scattered = true;
+      line(h, "The commodore hoists the signal to scatter. The merchant ships turn away and spread out in every direction at their best speed. The raider can only chase one at a time.", "good");
+    } else if (act === "turn") {
+      r.turned = true; r.range += 2000;
+      line(h, "The whole convoy turns away together. It gains a little distance, but the raider is three times faster.");
+    } else if (act === "smoke") {
+      r.smoke = 2; r.smokeUsed++;
+      line(h, "Ships drop smoke floats. A grey wall of smoke spreads behind the convoy and hides the ships from the raider's gunners.", "good");
+    } else line(h, "The convoy holds its course. The light is fading, slowly.");
+    r.range = Math.max(8000, r.range - 3000);
+    var out = [];
+    if (r.jb === "engaging") {
+      r.jbHits++;
+      line(h, R.name + " turns her " + R.guns + " on " + jb.name + ". " + (r.jbHits === 1 ? "Her first salvo smashes the bridge and wireless. " : "More heavy shells hit. ") + jb.name + "'s guns fire back, but her shells fall short: the raider is out of range.", "bad");
+      if (r.jbHits >= 3) {
+        r.jb = "sunk"; jb.status = "sunk"; st.tally.escortsLost++; st.tally.escortsLostNames.push(jb.name);
+        line(h, "Ablaze from end to end, her flag still flying, " + jb.name + " sinks. She has bought the convoy precious time.", "bad");
+        log(st, "loss", jb.name + " is sunk fighting " + R.name + ", drawing her fire away from the convoy.", { bad: true, big: true });
+      }
+      if (chance(st, r.scattered ? 0.2 : 0.35)) out.push(shell(st, R));
+    } else {
+      var shots = r.scattered ? 1 : 2;
+      for (var i = 0; i < shots; i++) if (chance(st, (r.smoke > 0 ? 0.35 : 0.7) * (r.range > 13000 ? 0.6 : 1))) out.push(shell(st, R));
+    }
+    out = out.filter(Boolean);
+    out.forEach(function (t) { line(h, t + ".", "bad"); log(st, "loss", t + " (" + R.name + ").", { bad: true }); });
+    if (r.smoke > 0) r.smoke--;
+    if (h.round >= h.maxRounds) {
+      line(h, "Darkness falls. " + R.name + " keeps hunting by the light of burning ships.", "warn");
+      var late = r.scattered ? (chance(st, 0.5) ? 1 : 0) + (chance(st, 0.4) ? 1 : 0) : 2 + (chance(st, 0.5) ? 1 : 0);
+      for (var k = 0; k < late; k++) { var t2 = shell(st, R); if (t2) { line(h, t2 + ".", "bad"); log(st, "loss", t2 + " after dark (" + R.name + ").", { bad: true }); } }
+      h.done = true; h.outcome = "survived";
+      line(h, R.name + " breaks off and disappears into the Atlantic. " + (r.scattered ? "The scattered ships head for port on their own." : "The convoy re-forms in the dark."), "warn");
+      log(st, "raider", R.name + " breaks off. " + (r.scattered ? "The scattered ships carry on alone." : "The convoy re-forms."), {});
+      st.sonarQueue = st.sonarQueue.filter(function (x) { return x !== h; });
+    }
+    return h;
+  }
+  function raiderAuto(st, h) {
+    var plan = ["engage", "scatter", "smoke", "hold", "smoke", "hold", "hold", "hold"];
+    while (!h.done) {
+      var opts = raiderOptions(st, h).filter(function (o) { return o.ok !== false; }).map(function (o) { return o.id; });
+      var a = plan[Math.min(h.round, plan.length - 1)];
+      raiderAction(st, h, opts.indexOf(a) >= 0 ? a : "hold");
+    }
+    return h;
+  }
+
+  /* ---------- one queue for every kind of engagement ---------- */
+  function engageOptions(st, h) {
+    return h.kind === "gun" ? gunOptions(st, h) : h.kind === "radar" ? radarOptions(st, h) : h.kind === "raider" ? raiderOptions(st, h) : sonarOptions(st, h);
+  }
+  function engageAction(st, h, act, arg) {
+    return h.kind === "gun" ? gunAction(st, h, act) : h.kind === "radar" ? radarAction(st, h, act, arg) : h.kind === "raider" ? raiderAction(st, h, act) : sonarAction(st, h, act, arg);
+  }
+  function engageAuto(st, h) {
+    return h.kind === "gun" ? gunAuto(st, h) : h.kind === "radar" ? radarAuto(st, h) : h.kind === "raider" ? raiderAuto(st, h) : sonarAuto(st, h);
   }
 
   /* ---------- night ---------- */
@@ -447,7 +875,7 @@
 
   function counterAttack(st, b, e, firstContactChance) {
     var P = st.scn.params;
-    var asdic = (st.weather === "gale" ? 0.45 : 0.7) * firstContactChance;
+    var asdic = (st.weather === "gale" ? 0.45 : 0.7) * firstContactChance * (st.foxer ? 0.85 : 1);
     if (!chance(st, asdic)) {
       b.status = chance(st, 0.5) ? "lost" : "contact"; b.lostDays = 0;
       return "but loses her in the dark before she can attack" + (b.status === "lost" ? ". The U-boat has lost touch with the convoy." : ".");
@@ -464,10 +892,16 @@
   // The original dice-roll resolution of an Asdic hunt (used by "let the captain decide" and by tests).
   function autoAttack(st, b, e, hunting) {
     var P = st.scn.params;
-    var k = P.dcKill * (e.hh ? 1.4 : 1);
+    var k = P.dcKill * (e.squid ? 1.8 : e.hh ? 1.4 : 1);
     if (hunting) k = 1 - Math.pow(1 - k, 2.4);
-    if (chance(st, k)) { sinkBoat(st, b, "escort", e.name + (e.hh ? " (depth charges and Hedgehog)" : " (depth charges)"), e); return null; }
-    if (chance(st, hunting ? 0.3 : 0.18)) { b.status = "returning"; st.tally.uboatsDamaged++; return "and her depth charges damage the U-boat, which limps away for home"; }
+    if (chance(st, k)) { sinkBoat(st, b, "escort", e.name + (e.squid ? " (Squid)" : e.hh ? " (depth charges and Hedgehog)" : " (depth charges)"), e); return null; }
+    if (chance(st, hunting ? 0.3 : 0.18)) {
+      if (chance(st, 0.3)) {
+        if (chance(st, 0.55)) { st.tally.gunKills++; sinkBoat(st, b, "escort", e.name + " (forced to the surface by depth charges, then finished off by gunfire)", e); return null; }
+        b.status = "returning"; st.tally.uboatsDamaged++; return "and her depth charges blow the U-boat to the surface. After a short gun battle she manages to dive and limps away for home";
+      }
+      b.status = "returning"; st.tally.uboatsDamaged++; return "and her depth charges damage the U-boat, which limps away for home";
+    }
     b.status = "lost"; b.lostDays = 0;
     return "and holds her down with depth charges" + (hunting ? " for hours" : "") + ". The U-boat survives but loses the convoy";
   }
@@ -491,12 +925,19 @@
     b.status = "pinned"; b.known = true;
     var early = st.scn.year <= 1941, r = st.rng();
     var depth = early ? (r < 0.35 ? 0 : r < 0.8 ? 1 : 2) : (r < 0.15 ? 0 : r < 0.6 ? 1 : 2);
-    st.sonarQueue.push({
-      id: "h" + (++st.sonarSeq), boat: b.id, escort: e.id, hunting: !!hunting, leg: st.leg,
+    var h = {
+      id: "h" + (++st.sonarSeq), kind: "sonar", boat: b.id, escort: e.id, hunting: !!hunting, leg: st.leg,
       range: 1300 + Math.round(st.rng() * 900), bearing: Math.round(st.rng() * 80 - 40), depth: depth,
       contact: true, round: 0, maxRounds: hunting ? 8 : 3, deaf: 0, decoy: null, attacks: 0,
-      lines: [], done: false, outcome: null
-    });
+      lines: [], done: false, outcome: null,
+      depthFind: e.sonar === "147", coastal: !!st.scn.params.coastal, night: st.phase === "night", partner: null
+    };
+    if (hunting && st.scn.year >= 1943) {
+      var mates = activeEscorts(st).filter(function (x) { return x !== e && !x.away && x.kind !== "carrier" && x.kind !== "mac" && x.kind !== "amc"; });
+      if (mates.length) h.partner = mates[0].name;
+    }
+    st.sonarQueue.push(h);
+    return h;
   }
   function huntParts(st, h) {
     var b = null, e = null;
@@ -522,6 +963,9 @@
       o.push({ id: "close", label: "Ping and close the range" });
       o.push({ id: "dc", label: "Depth-charge attack", ok: h.range <= 1000 && h.deaf === 0, why: h.deaf ? "Asdic is still deafened by explosions" : "Close to 1,000 yards or less first" });
       if (p.e.hh) o.push({ id: "hh", label: "Fire Hedgehog", ok: h.range <= 700 && h.deaf === 0, why: h.deaf ? "Asdic is still deafened by explosions" : "Close to 700 yards or less first" });
+      if (p.e.squid) o.push({ id: "squid", label: "Fire Squid", ok: h.range <= 1000 && h.deaf === 0, why: h.deaf ? "Asdic is still deafened by explosions" : "Close to 1,000 yards or less first" });
+      if (h.partner) o.push({ id: "creep", label: "Creeping attack with " + h.partner, ok: h.range <= 1500 && h.deaf === 0 && h.round + 2 <= h.maxRounds,
+        why: h.deaf ? "Asdic is still deafened by explosions" : h.range > 1500 ? "Close to 1,500 yards or less first" : "Not enough time left for a slow creeping attack" });
     }
     o.push({ id: "break", label: "Break off and rejoin the convoy" });
     return o;
@@ -534,8 +978,11 @@
     var noisy = (wx === "rough" ? 0.07 : wx === "gale" ? 0.18 : 0);
     if (act === "break") { return endHunt(st, h, "escaped", p.e.name + " breaks off. The U-boat was held down and has lost the convoy, but she survives."); }
     if (act === "classify") {
-      var real = h.decoy.real;
-      if (arg === real) { line(h, "Correct: echo " + arg + " shows Doppler and a firm echo. Echo " + (real === "A" ? "B" : "A") + " was a cloud of bubbles from a Pillenwerfer decoy.", "good"); h.decoy = null; }
+      var real = h.decoy.real, other = real === "A" ? "B" : "A";
+      if (h.decoy.kind === "wreck") {
+        if (arg === real) { line(h, "Correct: echo " + arg + " is not on the chart. It is the U-boat, lying silent on the sea bed. Echo " + other + " was the charted wreck.", "good"); h.decoy = null; h.bearing = h.decoy0; }
+        else { line(h, "Wrong echo! Echo " + arg + " was an old wreck marked on the chart. Depth charges on a wreck only bring up rusty debris, and the U-boat slips away.", "bad"); h.decoy = null; h.contact = false; h.range = 1800; }
+      } else if (arg === real) { line(h, "Correct: echo " + arg + " shows Doppler and a firm echo. Echo " + other + " was a cloud of bubbles from a Pillenwerfer decoy.", "good"); h.decoy = null; }
       else { line(h, "Wrong echo! Echo " + arg + " was a Pillenwerfer bubble decoy. While you attacked bubbles the U-boat crept away.", "bad"); h.decoy = null; h.contact = false; h.range = 1800; }
     } else if (act === "search") {
       if (chance(st, 0.45 - noisy)) {
@@ -547,7 +994,14 @@
       h.bearing = clamp(h.bearing + Math.round(st.rng() * 24 - 12), -80, 80);
       if (h.deaf > 0) h.deaf--;
       var pLose = 0.07 + noisy + (h.deaf ? 0.25 : 0) + (h.depth === 2 ? 0.05 : 0);
-      if (chance(st, pLose)) { h.contact = false; line(h, "Ping… the echo fades. Contact lost" + (h.deaf ? " in the disturbed water." : wx !== "fair" ? " in the heavy sea." : " — she may have gone deeper or turned."), "bad"); }
+      if (h.coastal && !h.wreckUsed && chance(st, 0.3)) {
+        h.wreckUsed = true;
+        var rw = chance(st, 0.5) ? "A" : "B";
+        h.decoy0 = h.bearing;
+        h.decoy = { kind: "wreck", real: rw, bearings: { A: h.bearing - 10, B: h.bearing + 10 } };
+        line(h, "Two echoes, both firm, neither showing Doppler: something is lying still on the bottom. Echo A bearing " + fmtBrg(h.bearing - 10) + (rw === "A" ? ": nothing marked on the chart." : ": a wreck is marked on the chart here.") +
+          " Echo B bearing " + fmtBrg(h.bearing + 10) + (rw === "B" ? ": nothing marked on the chart." : ": a wreck is marked on the chart here."), "warn");
+      } else if (chance(st, pLose)) { h.contact = false; line(h, "Ping… the echo fades. Contact lost" + (h.deaf ? " in the disturbed water." : wx !== "fair" ? " in the heavy sea." : " — she may have gone deeper or turned."), "bad"); }
       else if (st.scn.year >= 1942 && !h.decoyUsed && chance(st, 0.2)) {
         h.decoyUsed = true;
         var real2 = chance(st, 0.5) ? "A" : "B";
@@ -556,14 +1010,17 @@
       } else echoReport(st, h);
     } else if (act === "dc") {
       h.attacks++;
-      var guess = arg == null ? 1 : arg, off = Math.abs(guess - h.depth);
+      var guess = h.depthFind ? h.depth : arg == null ? 1 : arg, off = Math.abs(guess - h.depth);
       var depthF = off === 0 ? 1 : off === 1 ? 0.45 : 0.15;
       line(h, p.e.name + " runs in at speed. At about 250 yards the echo vanishes under the bow — Asdic cannot see straight down. For the last minute you are attacking blind.");
       var evade = chance(st, (st.scn.year <= 1941 ? 0.4 : 0.32) + (h.depth === 2 ? 0.08 : 0));
       var kill = evade ? 0 : clamp(P.dcKill * 3.2 * depthF, 0, 0.8);
-      line(h, "A pattern of depth charges set " + DEPTHS[guess].label.toLowerCase() + " rolls off the stern and flies from the throwers.");
+      line(h, "A pattern of depth charges set " + DEPTHS[guess].label.toLowerCase() + (h.depthFind ? " (the depth measured by the Type 147B)" : "") + " rolls off the stern and flies from the throwers.");
       if (chance(st, kill)) return endHunt(st, h, "kill", "The sea heaves. Oil, wreckage and debris come to the surface. The U-boat is destroyed!");
-      if (!evade && chance(st, 0.35 * depthF)) return endHunt(st, h, "damaged", "Near miss! The U-boat is badly shaken, leaking oil, and later limps away for home.");
+      if (!evade && chance(st, 0.35 * depthF)) {
+        if (chance(st, 0.5)) return toGun(st, h, "Near miss! The explosions crack her hull and jam her diving planes. She is blown to the surface.");
+        return endHunt(st, h, "damaged", "Near miss! The U-boat is badly shaken, leaking oil, and later limps away for home.");
+      }
       line(h, evade ? "During the blind run-in the U-boat turned hard. The charges explode well clear." : "The charges explode " + (guess < h.depth ? "above" : guess > h.depth ? "below" : "around") + " the U-boat but not close enough.", "bad");
       h.deaf = 2; h.range = 900 + Math.round(st.rng() * 500);
       if (chance(st, 0.45)) { h.contact = false; line(h, "The explosions have churned the water. Asdic is deafened and contact is lost.", "bad"); }
@@ -572,8 +1029,26 @@
       h.attacks++;
       line(h, p.e.name + " fires Hedgehog: 24 small bombs arc ahead of the ship while the Asdic still holds the U-boat.");
       if (chance(st, clamp(P.dcKill * 2.2, 0, 0.6))) return endHunt(st, h, "kill", "Two sharp explosions: Hedgehog bombs only explode when they hit. Then a deep rumble and wreckage. The U-boat is destroyed!");
+      if (chance(st, 0.12)) return toGun(st, h, "One bomb hits and explodes on her casing. Badly holed, the U-boat blows her tanks and comes to the surface.");
       line(h, "Silence: all 24 bombs missed. But no explosions means the Asdic is not deafened and you still have contact.", "warn");
       h.range = 500 + Math.round(st.rng() * 300);
+    } else if (act === "squid") {
+      h.attacks++;
+      line(h, p.e.name + " fires Squid: three heavy bombs fly over the bow and land ahead of the ship while the Asdic still holds the U-boat." + (h.depthFind ? " The Type 147B has measured her depth and sets the fuses automatically." : ""));
+      if (chance(st, clamp(P.dcKill * (h.depthFind ? 4 : 2.6), 0, 0.8))) return endHunt(st, h, "kill", "Three explosions in a triangle around the U-boat. The sea boils, then oil and wreckage come up. The U-boat is destroyed!");
+      if (chance(st, 0.3)) return toGun(st, h, "The Squid bombs burst close alongside. Crippled and flooding, the U-boat is forced to the surface.");
+      line(h, "The bombs explode close, but not close enough.", "warn");
+      h.deaf = 1; h.range = 700 + Math.round(st.rng() * 400);
+      if (chance(st, 0.25)) { h.contact = false; line(h, "The explosions disturb the water and contact is lost.", "bad"); }
+    } else if (act === "creep") {
+      h.attacks++; h.round++;
+      var g2 = h.depthFind ? h.depth : arg == null ? 1 : arg, off2 = Math.abs(g2 - h.depth), dF = off2 === 0 ? 1 : off2 === 1 ? 0.45 : 0.15;
+      line(h, p.e.name + " stands off at 1,500 yards, holding the U-boat on Asdic, and talks " + h.partner + " in at five knots. The U-boat hears the distant pings but not the slow, quiet ship creeping over her. On the signal, " + h.partner + " lays a long pattern of depth charges set " + DEPTHS[g2].label.toLowerCase() + ".");
+      if (chance(st, clamp(P.dcKill * 3.6 * dF, 0, 0.85))) return endHunt(st, h, "kill", "The U-boat never knew the attack was coming. The pattern explodes all around her, and wreckage comes up. The U-boat is destroyed!");
+      if (chance(st, 0.4 * dF)) return toGun(st, h, "The pattern rocks the U-boat. Flooding and out of control, she blows her tanks and surfaces.");
+      line(h, "The pattern explodes " + (g2 < h.depth ? "above" : g2 > h.depth ? "below" : "near") + " the U-boat but she is still moving.", "bad");
+      h.deaf = 1; h.range = 1100 + Math.round(st.rng() * 300);
+      if (chance(st, 0.3)) { h.contact = false; line(h, "Contact lost in the disturbed water.", "bad"); }
     }
     if (!h.done && h.round >= h.maxRounds) endHunt(st, h, "escaped", (h.hunting ? "After hours of hunting, " : "") + p.e.name + " must rejoin the convoy. The U-boat was held down and has lost touch, but she survives.");
     return h;
@@ -583,9 +1058,18 @@
     var p = huntParts(st, h), b = p.b, e = p.e;
     h.done = true; h.outcome = outcome;
     line(h, text, outcome === "escaped" ? "warn" : "good");
-    if (outcome === "kill") sinkBoat(st, b, "escort", e.name + " after an Asdic hunt", e);
+    if (outcome === "kill" || outcome === "captured") {
+      var how = h.kind === "gun" ? " after forcing her to the surface" : h.kind === "radar" ? " after a radar chase" : " after an Asdic hunt";
+      if (h.kind === "gun") st.tally.gunKills++;
+      sinkBoat(st, b, "escort", e.name + how, e);
+      if (outcome === "captured") {
+        st.tally.captured++; st.captureIntel = true;
+        log(st, "kill", e.name + "'s boarding party captures " + b.name + "'s code books and cipher machine. Bletchley Park will read U-boat signals more easily, and diversions will work better.", { good: true, big: true });
+      }
+    }
     else if (outcome === "damaged") { b.status = "returning"; st.tally.uboatsDamaged++; log(st, "sonar", e.name + "'s Asdic hunt damages " + b.name + ", which heads home for repairs.", { good: true }); }
     else { b.status = "lost"; b.lostDays = 0; log(st, "sonar", e.name + " held " + b.name + " down with Asdic. The U-boat survived but lost touch with the convoy.", { good: true }); }
+    if (h.g) escortAfterGun(st, h, e);
     st.sonarQueue = st.sonarQueue.filter(function (x) { return x !== h; });
     return h;
   }
@@ -626,13 +1110,19 @@
       var sector = STATIONS[si].label.toLowerCase();
       // Detection before the U-boat can fire.
       var miss = 1, best = null, bestP = 0;
+      var viaRadar = {};
       list.forEach(function (x) {
         var e = x[0], p = RADAR[e.radar].night;
+        // A snorkel boat attacks submerged: radar sees at most a snorkel head; Asdic does most of the work.
+        if (P.snorkel) p = 0.28 + (e.radar === 3 ? 0.1 : e.radar === 2 ? 0.04 : 0);
+        // Metox warns a U-boat of the metric Type 286, so she dives or keeps clear before she is found.
+        if (P.metox && e.radar === 1) p *= 0.75;
         if (st.weather === "gale") p *= 0.7;
         if (st.weather === "fog" && e.radar === 0) p *= 0.4;
-        if (st.weather === "fog" && e.radar === 2) p += 0.12;
+        if (st.weather === "fog" && e.radar >= 2) p += 0.12;
         if (P.snowflake && attacks > 0) p += 0.08;
         p *= x[1];
+        if (st.foxer) p *= 0.92;
         if (p > bestP) { bestP = p; best = e; }
         miss *= 1 - p;
       });
@@ -648,16 +1138,25 @@
       }
       if (best && !chance(st, miss)) {
         b.known = true;
-        var radarTxt = best.radar ? best.name + "'s radar picks up a surfaced U-boat off the " + sector : "A lookout on " + best.name + " spots a U-boat's wake off the " + sector;
-        if (chance(st, 0.035 + (P.gnat ? 0.08 : 0))) {
+        var radarTxt = P.snorkel ? best.name + "'s Asdic picks up a submerged U-boat creeping in on the " + sector
+          : best.radar ? best.name + "'s radar picks up a surfaced U-boat off the " + sector : "A lookout on " + best.name + " spots a U-boat's wake off the " + sector;
+        var gnatHit = P.gnat ? (st.foxer ? 0.03 : 0.13) : 0;
+        if (chance(st, 0.035 + gnatHit)) {
           best.status = "sunk"; st.tally.escortsLost++; st.tally.escortsLostNames.push(best.name);
-          log(st, "loss", radarTxt + ", but " + nameIfKnown(b) + " fires first: " + best.name + " is torpedoed and sinks.", { bad: true, big: true });
+          log(st, "loss", radarTxt + ", but " + nameIfKnown(b) + " fires first" + (P.gnat ? " with a Gnat acoustic homing torpedo" : "") + ": " + best.name + " is torpedoed and sinks.", { bad: true, big: true });
+          // With the escort gone, a Gnat-armed U-boat goes on to attack the convoy through the gap.
+          if (!P.gnat) return;
+        } else {
+        if (st.interactiveSonar && best.radar > 0 && !P.snorkel) {
+          queueRadar(st, b, best, si);
+          log(st, "night", best.name + "'s radar picks up a small contact off the " + sector + ". She goes to investigate.", { good: true });
           return;
         }
         var res = counterAttack(st, b, best, 1);
         if (b.status === "sunk") return;
-        log(st, "night", radarTxt + ". The U-boat (" + b.name + ") is forced to dive before she can fire. " + best.name + " attacks " + res + ".", { good: true });
+        log(st, "night", radarTxt + ". The U-boat (" + b.name + ") is " + (P.snorkel ? "found" : "forced to dive") + " before she can fire. " + best.name + " attacks " + res + ".", { good: true });
         return;
+        }
       }
       // Undetected: the attack goes in.
       attacks++; b.attacks--;
@@ -680,6 +1179,8 @@
         var r3 = counterAttack(st, b, e, 0.8);
         if (b.status !== "sunk") log(st, "night", e.name + (P.raspberry ? " carries out “Operation Raspberry”, fires starshell," : " fires starshell") + " and finds the attacker, " + b.name + ", " + r3 + ".", { good: true });
       }
+      // A snorkel boat is slow underwater: after one attack she cannot keep up with the convoy.
+      if (P.snorkel && b.status === "contact" && chance(st, 0.8)) { b.status = "gone"; log(st, "night", b.name + " is too slow submerged to follow the convoy.", { hidden: true }); }
       if (b.status === "contact" && b.attacks <= 0) {
         b.status = "gone";
         log(st, "night", "Out of torpedoes, " + b.name + " heads home to base.", { hidden: true });
@@ -696,7 +1197,8 @@
         var bb = st.boats.filter(function (b) { return b.status === "contact" || b.status === "lost" || b.status === "approaching"; });
         var killer = bb.length ? pick(st, bb) : null;
         if (killer) { killer.hits++; killer.grt += m.grt; m.by = killer.name; }
-        log(st, "loss", "The straggler " + m.name + " (" + fmt(m.grt) + " tons), alone behind the convoy, is found and sunk" + (killer ? " by " + killer.name : "") + ".", { bad: true });
+        var gunTxt = st.scn.year <= 1941 && chance(st, 0.4) ? " by torpedo and gunfire from the U-boat's deck gun" : "";
+        log(st, "loss", "The straggler " + m.name + " (" + fmt(m.grt) + " tons), alone behind the convoy, is found and sunk" + (killer ? " by " + killer.name : "") + gunTxt + ".", { bad: true });
       } else if (chance(st, guard ? 0.75 : 0.45)) {
         m.status = "damaged";
         log(st, "night", "The damaged " + m.name + " makes it out of danger" + (guard ? " with an escort standing by" : "") + " and limps toward port.", { good: true });
@@ -727,7 +1229,8 @@
     STATIONS: STATIONS, JOBS: JOBS, RADAR: RADAR, WEATHER: WEATHER, FUEL_USE: FUEL_USE,
     create: create, startLeg: startLeg, decideRoute: decideRoute, daySearch: daySearch, dayResolve: dayResolve,
     runNight: runNight, finished: finished, canRefuel: canRefuel,
-    DEPTHS: DEPTHS, sonarOptions: sonarOptions, sonarAction: sonarAction, sonarAuto: sonarAuto, huntParts: huntParts, grade: grade, coverage: coverage, covScore: covScore,
+    DEPTHS: DEPTHS, sonarOptions: sonarOptions, sonarAction: sonarAction, sonarAuto: sonarAuto, huntParts: huntParts,
+    engageOptions: engageOptions, engageAction: engageAction, engageAuto: engageAuto, radarMax: radarMax, gunOf: gunOf, grade: grade, coverage: coverage, covScore: covScore,
     isSector: isSector, stationIndex: stationIndex, distNm: distNm, along: along, legPos: legPos, routeLength: routeLength,
     activeEscorts: activeEscorts, afloat: afloat, fmt: fmt, flyable: flyable
   };

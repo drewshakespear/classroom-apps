@@ -301,3 +301,25 @@ details summary { cursor: pointer; font-weight: 600; }
 .small-btn { min-height: 36px; font-size: 14px; font-weight: 500; }
 .howsonar { margin-top: 10px; }
 @media (max-width: 560px) { .sonar { grid-template-columns: 1fr; } }
+
+/* radar plot (PPI), gun action, raider */
+.radar-plot, .gun-plot { width: 100%; height: auto; display: block; max-width: 340px; margin: 0 auto; }
+.rp-bg { fill: #0a2016; }
+.rp-ring { fill: none; stroke: rgba(255, 196, 90, .22); stroke-width: 1; }
+.rp-lbl { font-size: 9px; fill: rgba(255, 210, 130, .8); }
+.rp-old { fill: rgba(255, 196, 90, .25); }
+.rp-blip { fill: #ffc45a; stroke: #0a2016; stroke-width: 1.5; }
+.rp-blip.target { fill: #ff6f5e; }
+.rp-tag { font-size: 12px; font-weight: 700; fill: #ffd98f; }
+.gp-sky { fill: #b9d3ea; }
+.gp-sea { fill: #3d6f96; }
+.gun-plot.dark .gp-sky { fill: #0b1320; }
+.gun-plot.dark .gp-sea { fill: #102236; }
+.gp-ship { fill: #4a5563; }
+.gun-plot.dark .gp-ship { fill: #8a96a6; }
+.gp-uboat { fill: #222a33; }
+.gp-uboat.faint { fill: #1a2533; }
+.gp-flare { fill: #fff6c8; filter: drop-shadow(0 0 6px #fff6c8); }
+.gp-lbl { font-size: 10px; fill: #f2f5f8; font-weight: 600; }
+.readout.raider { margin: 8px 0; }
+.check.foxer { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }

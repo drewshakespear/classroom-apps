@@ -55,7 +55,7 @@
       { name: "Iceland", lon: -21.9, lat: 64.1, nm: 820, aircraft: "very-long-range Liberators of No. 120 Squadron RAF" },
       { name: "Northern Ireland and the Hebrides", lon: -6.6, lat: 55.5, nm: 700, aircraft: "Liberators of No. 86 Squadron and Fortresses of Nos. 206 and 220 Squadrons RAF" }
     ] },
-    params: { intel: "blackout", dcKill: 0.15, airSpot: 0.55, airKill: 0.12, snowflake: true, raspberry: true },
+    params: { intel: "blackout", dcKill: 0.15, airSpot: 0.55, airKill: 0.12, snowflake: true, raspberry: true, metox: true },
     merchants: ships([
       "Elin K|Norwegian|5214|Sunk by U-603, 16 Mar", "Zaanland|Dutch|6813|Sunk by U-758, 17 Mar",
       "Southern Princess|British|12156|Whale factory ship; sunk by U-600, 17 Mar", "Harry Luckenbach|American|6366|Sunk by U-91, 17 Mar",
@@ -148,7 +148,7 @@
       { name: "Hebrides (Benbecula)", lon: -7.36, lat: 57.48, nm: 650, aircraft: "Fortresses of No. 206 Squadron RAF" },
       { name: "Newfoundland", lon: -54.6, lat: 48.95, nm: 520, aircraft: "Cansos (Catalinas) of No. 5 Squadron RCAF" }
     ] },
-    params: { intel: "good", dcKill: 0.20, airSpot: 0.70, airKill: 0.20, snowflake: true, raspberry: true },
+    params: { intel: "good", dcKill: 0.20, airSpot: 0.70, airKill: 0.20, snowflake: true, raspberry: true, metox: true },
     merchants: ships([
       "McKeesport|American|6198|Sunk by U-258, 29 Apr", "Lorient|British|4737|Straggler; sunk by U-125, 4 May",
       "North Britain|British|4635|Straggler; sunk by U-707, 4/5 May", "Harbury|British|5081|Sunk by U-628, 5 May",
