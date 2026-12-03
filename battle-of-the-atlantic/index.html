@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Battle of the Atlantic</title>
+  <meta name="description" content="Command the escorts of six real WWII convoys and see how the Allies adapted to defeat the U-boats.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚓</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="badge" aria-hidden="true">⚓</span>
+      <span class="brand-text">Battle of the Atlantic <small>Convoy escort simulation · 1940–1943</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Main">
+      <button type="button" data-go="briefing" aria-current="page">Briefing</button>
+      <button type="button" data-go="ops">Operations</button>
+      <button type="button" data-go="log">Logbook</button>
+      <button type="button" data-go="tech">Tech &amp; Tactics</button>
+      <button type="button" data-go="big">Big Picture</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="foot">
+    <p>This page collects no information, needs no account and saves nothing. Your logbook disappears when you close or reload the tab,
+      so print or save reports as a PDF before you leave. Ships, escorts, U-boats and outcomes are from the historical record; the battle itself is a simplified model.
+      Map: Natural Earth (public domain).</p>
+  </footer>
+
+  <script src="map.js"></script>
+  <script src="data.js"></script>
+  <script src="data-1943.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
