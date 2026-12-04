@@ -25,3 +25,7 @@
 # Battle of the Atlantic Simulation: runs fully in the browser; no network access needed
 /battle-of-the-atlantic/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'
+
+# Balance of Terror (Cold War nuclear strategy simulation): runs fully in the browser; no network access needed
+/nuclear-deterrence/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'
