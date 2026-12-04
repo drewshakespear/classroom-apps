@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>War in the Mediterranean &amp; North Africa</title>
+  <meta name="description" content="Interactive map and timeline of World War II in the Mediterranean, North Africa and the Middle East, September 1939 – May 1945.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
+  <style>
+    :root {
+      --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eef0f3; --text: #191919; --muted: #5d6270; --border: #d9dce3;
+      --accent: #1b64be; --ocean: #d3e4f0; --ocean-text: #4d7393; --land-stroke: #6f6c63; --label: #2c2c2c; --label-halo: rgba(255,255,255,.85);
+      --path: #10243d; --path-halo: #ffffff; --ax-path: #c42b2c; --line-al: #1d4f91; --line-ax: #a51d1d; --route: #5b3f8f;
+      --g-uk: #c6daef; --g-fr: #ddd2f0; --g-it: #cfe5c2; --g-de: #e5c3bf; --g-es: #f3dcb0; --g-pt: #f2e6a6; --g-be: #f2cfe0; --g-su: #e3dfc3; --g-ot: #e5e3db;
+      --plain-land: #ebe7dc; --chg: #111;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b0b0b; --surface: #191919; --surface-2: #262626; --text: #efefef; --muted: #a3a3a3; --border: #333;
+        --accent: #6aabf1; --ocean: #0f1c28; --ocean-text: #7ea3c4; --land-stroke: #8a877e; --label: #ececec; --label-halo: rgba(10,14,20,.85);
+        --path: #f4f7fb; --path-halo: #0b0b0b; --ax-path: #ff7b7b; --line-al: #8fbaf3; --line-ax: #ff8a8a; --route: #c3a6f5;
+        --g-uk: #2b4561; --g-fr: #433a5a; --g-it: #33503a; --g-de: #5c3532; --g-es: #5a4327; --g-pt: #575029; --g-be: #5a3546; --g-su: #46452e; --g-ot: #3a3936;
+        --plain-land: #3a3934; --chg: #fff;
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b0b0b; --surface: #191919; --surface-2: #262626; --text: #efefef; --muted: #a3a3a3; --border: #333;
+      --accent: #6aabf1; --ocean: #0f1c28; --ocean-text: #7ea3c4; --land-stroke: #8a877e; --label: #ececec; --label-halo: rgba(10,14,20,.85);
+      --path: #f4f7fb; --path-halo: #0b0b0b; --ax-path: #ff7b7b; --line-al: #8fbaf3; --line-ax: #ff8a8a; --route: #c3a6f5;
+      --g-uk: #2b4561; --g-fr: #433a5a; --g-it: #33503a; --g-de: #5c3532; --g-es: #5a4327; --g-pt: #575029; --g-be: #5a3546; --g-su: #46452e; --g-ot: #3a3936;
+      --plain-land: #3a3934; --chg: #fff;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: grid; grid-template-rows: auto 1fr auto; height: 100dvh; overflow: hidden; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Header */
+    header { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); min-width: 0; }
+    header h1 { font-size: 17px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+    header h1 small { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+    .tbtn { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+    .tbtn[aria-pressed="true"], .tbtn[aria-expanded="true"] { background: var(--surface-2); border-color: var(--muted); }
+
+    /* Map */
+    #mapwrap { position: relative; overflow: hidden; min-height: 0; background: var(--ocean); touch-action: none; }
+    #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; user-select: none; -webkit-user-select: none; }
+    #map.dragging { cursor: grabbing; }
+    #fills path { stroke-width: .7px; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: fill .35s; }
+    #fills path.chg { stroke: var(--chg) !important; stroke-width: 1.6px; stroke-dasharray: 5 3; }
+    #fills.plain path { fill: var(--plain-land) !important; stroke: var(--plain-land) !important; }
+    #borders path { fill: none; stroke: var(--land-stroke); stroke-width: .8px; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { #fills path { transition: none; } }
+    .lbl { paint-order: stroke; stroke: var(--label-halo); stroke-width: 3px; stroke-linejoin: round; fill: var(--label); pointer-events: none; }
+    .lbl.country { font-size: 10.5px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+    .lbl.country.big { font-size: 12.5px; letter-spacing: .1em; }
+    .lbl.island { font-size: 11px; font-style: italic; fill: var(--muted); }
+    .lbl.region { font-size: 11px; font-style: italic; letter-spacing: .08em; fill: var(--muted); }
+    .lbl.sea { font-size: 12px; font-style: italic; letter-spacing: .12em; fill: var(--ocean-text); stroke: none; }
+    .lbl.sea.big { font-size: 14px; letter-spacing: .3em; }
+    .lbl.city { font-size: 10.5px; }
+    .citydot { fill: var(--label); pointer-events: none; }
+    .nocity .citylbl { display: none; }
+
+    .ln { fill: none; stroke-linecap: round; stroke-linejoin: round; cursor: pointer; }
+    .ln.hit { stroke: transparent; stroke-width: 14px; }
+    .ln.al { stroke: var(--line-al); stroke-width: 3.5px; }
+    .ln.ax { stroke: var(--line-ax); stroke-width: 3.5px; }
+    .ln.teeth { stroke-width: 2px; stroke-dasharray: 1.5 6; }
+    .ln.route { stroke: var(--route); stroke-width: 2.2px; stroke-dasharray: 8 5; opacity: .85; }
+    .ln.route.ax { stroke: var(--line-ax); }
+    .ln.sel { stroke-width: 4.5px; opacity: 1; }
+    .lnlbl { font-size: 11px; font-weight: 650; paint-order: stroke; stroke: var(--label-halo); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+    .lnlbl.al { fill: var(--line-al); } .lnlbl.ax { fill: var(--line-ax); } .lnlbl.route { fill: var(--route); }
+
+    .ev { cursor: pointer; }
+    .ev .hit { fill: transparent; }
+    .ev .mk { stroke: var(--surface); stroke-width: 2px; stroke-linejoin: round; }
+    .ev .ring { fill: none; display: none; }
+    .ev.now .ring { display: inline; stroke-width: 2px; opacity: .9; }
+    .ev.old .mk { opacity: .55; }
+    .ev.sel .mk { stroke: var(--text); stroke-width: 2.5px; opacity: 1; }
+    .ev.onpath .mk { opacity: 1; }
+    .ev:focus { outline: none; }
+    .ev:focus-visible .mk { stroke: var(--accent); stroke-width: 3px; }
+    .evlbl { font-size: 12px; font-weight: 650; paint-order: stroke; stroke: var(--label-halo); stroke-width: 3.5px; stroke-linejoin: round; fill: var(--text); pointer-events: none; }
+    .leader { stroke: var(--muted); stroke-width: 1px; }
+    .pathline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .pathline.halo { stroke: var(--path-halo); stroke-width: 6px; opacity: .8; }
+    .pathline.al { stroke: var(--path); stroke-width: 2.5px; }
+    .pathline.ax { stroke: var(--ax-path); stroke-width: 2.5px; stroke-dasharray: 7 5; }
+    .arrow-al { fill: var(--path); } .arrow-ax { fill: var(--ax-path); }
+    @media (prefers-reduced-motion: no-preference) {
+      .ev.now .ring { animation: pulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+      @keyframes pulse { 0% { transform: scale(.8); opacity: .9 } 100% { transform: scale(1.9); opacity: 0 } }
+    }
+
+    .zoom { position: absolute; right: 12px; top: 12px; display: grid; gap: 6px; }
+    .zoom button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 20px; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+    .zoom button.small { font-size: 13px; }
+    .hint { position: absolute; left: 12px; bottom: 44px; background: var(--surface); border: 1px solid var(--border); padding: 6px 10px; border-radius: 10px; font-size: 13px; color: var(--muted); max-width: calc(100% - 90px); box-shadow: 0 1px 3px rgba(0,0,0,.12); pointer-events: none; }
+    .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.2); max-width: 300px; width: max-content; transform: translate(-50%, calc(-100% - 14px)); z-index: 5; }
+    .tip b { display: block; } .tip span { color: var(--muted); font-size: 12px; display: block; }
+    .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--land-stroke); }
+
+    /* phase card */
+    #phase { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); max-width: min(520px, calc(100% - 130px)); background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.15); text-align: left; font-size: 13px; line-height: 1.35; }
+    #phase b { display: block; font-size: 13.5px; }
+    #phase span { color: var(--muted); }
+    /* map-colour legend chip */
+    #legend { position: absolute; left: 12px; top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 7px 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.15); font-size: 12.5px; width: 196px; text-align: left; }
+    #legend .lgh { font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px; display: inline; }
+    #legend .row { display: flex; gap: 6px; align-items: center; padding: 0; line-height: 1.35; }
+    #legend .rows { display: none; margin-top: 3px; }
+    #legend.open .rows { display: block; }
+    #legend .seg { display: flex; margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    #legend .seg button { flex: 1; border: 0; background: var(--surface); padding: 4px 6px; font-size: 12px; }
+    #legend .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+    #legend-toggle { border: 0; background: none; color: var(--accent); padding: 0 0 0 4px; font-size: 12px; text-decoration: underline; float: right; }
+    .scale { position: absolute; left: 12px; bottom: 12px; font-size: 11.5px; color: var(--text); pointer-events: none; }
+    .scale .bar { height: 6px; border: 1.5px solid var(--text); border-top: 0; margin-bottom: 1px; }
+    .scale span { paint-order: stroke; }
+
+    /* Panels */
+    .panel { position: absolute; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.22); overflow: auto; overscroll-behavior: contain; z-index: 4; }
+    #info { right: 12px; bottom: 12px; width: 390px; max-height: calc(100% - 24px); padding: 16px 18px 14px; }
+    #info h2 { margin: 6px 0 2px; font-size: 20px; line-height: 1.2; padding-right: 26px; }
+    #info .when { color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+    #info p { margin: 0 0 10px; }
+    .facts { margin: 0 0 10px; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 14px; }
+    .facts dt { font-weight: 700; color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; padding-top: 1px; }
+    .facts dd { margin: 0; }
+    .why { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; margin: 0 0 10px; font-size: 14px; }
+    .why b { display: block; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .chip { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); flex-wrap: wrap; padding-right: 30px; }
+    .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text); }
+    .tag.al { background: color-mix(in srgb, var(--line-al) 18%, var(--surface)); }
+    .tag.ax { background: color-mix(in srgb, var(--line-ax) 18%, var(--surface)); }
+    .close { position: absolute; right: 8px; top: 8px; border: 0; background: none; font-size: 22px; width: 36px; height: 36px; border-radius: 8px; color: var(--muted); }
+    .pathbox { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+    .pathbox h3 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .pathbox ol { margin: 0; padding-left: 22px; }
+    .linkish { vertical-align: top; border: 0; background: none; padding: 1px 0; text-align: left; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+    .pathbox li.cur { font-weight: 700; }
+    .navrow { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+    .navrow button { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 7px 12px; font-size: 14px; }
+
+    #key, #list, #learn { left: 12px; top: 12px; width: 340px; max-height: calc(100% - 24px); padding: 14px 16px; }
+    #learn { width: 420px; }
+    #key h2, #list h2, #learn h2 { font-size: 15px; margin: 0 0 6px; }
+    #key h3, #list h3 { font-size: 13px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .camp { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 14px; cursor: pointer; }
+    .camp input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
+    .camp svg { flex: none; }
+    .keyrow { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 2px 0; }
+    .sw { width: 16px; height: 12px; border-radius: 3px; border: 1px solid var(--land-stroke); flex: none; }
+    .linkbtns { display: flex; gap: 12px; margin-top: 4px; }
+    .linkbtns button { border: 0; background: none; color: var(--accent); padding: 2px 0; font-size: 13px; text-decoration: underline; }
+    #about { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(600px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 18px 20px; }
+    #about h2 { margin: 0 0 8px; font-size: 19px; }
+    #about h3 { font-size: 14px; margin: 14px 0 4px; }
+    #about p, #about li { font-size: 14.5px; }
+    #about ul { margin: 0 0 8px; padding-left: 20px; }
+    #list ol { list-style: none; margin: 0; padding: 0; }
+    #list li button { width: 100%; display: grid; grid-template-columns: 14px 1fr; gap: 2px 8px; align-items: center; text-align: left; border: 0; background: none; padding: 6px 4px; border-radius: 8px; }
+    #list li button:hover { background: var(--surface-2); }
+    #list li .d { grid-column: 2; font-size: 12px; color: var(--muted); }
+    #list .monthhead { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 8px 0 2px; }
+    #search { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; background: var(--surface); margin: 2px 0 6px; }
+    .listopts { display: flex; gap: 6px; font-size: 13px; color: var(--muted); align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
+    .chg-list { margin: 0; padding-left: 18px; font-size: 13.5px; }
+    .chg-list li { margin: 2px 0; }
+
+    /* Learn panel */
+    .tabs { display: flex; gap: 4px; margin: 4px 0 10px; flex-wrap: wrap; }
+    .tabs button { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; }
+    .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .phaseitem { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+    .phaseitem.cur { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+    .phaseitem h4 { margin: 0 0 2px; font-size: 14.5px; }
+    .phaseitem .d { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .phaseitem p { margin: 4px 0; font-size: 14px; }
+    .person { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .person h4 { margin: 0; font-size: 14.5px; }
+    .person .role { font-size: 12.5px; color: var(--muted); }
+    .person p { margin: 4px 0 0; font-size: 14px; }
+    .gloss dt { font-weight: 700; margin-top: 8px; }
+    .gloss dd { margin: 2px 0 0; font-size: 14px; }
+    .filterrow { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .filterrow button { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 2px 9px; font-size: 12.5px; }
+    .filterrow button[aria-pressed="true"] { background: var(--surface-2); border-color: var(--muted); font-weight: 600; }
+    .quiz .q { font-weight: 650; margin: 6px 0 8px; }
+    .quiz .opts { display: grid; gap: 6px; }
+    .quiz .opts button { text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 8px 10px; }
+    .quiz .opts button.right { border-color: #2b8a3e; background: color-mix(in srgb, #2b8a3e 16%, var(--surface)); }
+    .quiz .opts button.wrong { border-color: #c92a2a; background: color-mix(in srgb, #c92a2a 14%, var(--surface)); }
+    .quiz .fb { margin: 8px 0; font-size: 14px; }
+    .quiz .qnav { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 6px; }
+    .quiz .qnav button { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 6px 12px; }
+    .quiz .qnav .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .quiz .prog { font-size: 12.5px; color: var(--muted); }
+
+    /* Timeline */
+    footer { background: var(--surface); border-top: 1px solid var(--border); padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); }
+    .tlrow { display: flex; align-items: center; gap: 12px; }
+    #play { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 16px; flex: none; }
+    .stepbtn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); font-size: 13px; flex: none; padding: 0; }
+    .datebox { min-width: 150px; flex: none; }
+    #date { font-size: 20px; font-weight: 700; line-height: 1.1; }
+    #datesub { font-size: 12.5px; color: var(--muted); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .track { position: relative; flex: 1; min-width: 0; padding-top: 26px; }
+    #marks { position: absolute; left: 0; right: 0; top: 0; height: 26px; }
+    #marks button { position: absolute; bottom: 1px; transform: translateX(-50%); border: 0; padding: 0; background: none; width: 11px; display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 1px; }
+    #marks i { display: block; width: 5px; height: 5px; border-radius: 50%; }
+    #slider { width: 100%; margin: 0; height: 28px; accent-color: var(--accent); cursor: pointer; }
+    .years { position: relative; height: 16px; font-size: 12px; color: var(--muted); }
+    .years span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .years span::before { content: ""; position: absolute; left: 50%; top: -5px; height: 5px; border-left: 1px solid var(--muted); }
+    .modes { display: flex; gap: 6px; flex: none; }
+
+    @media (max-width: 860px) {
+      header h1 small { display: none; }
+      #learn { width: 380px; }
+    }
+    @media (max-width: 760px) {
+      header { padding: 6px 10px; gap: 6px; }
+      header h1 { font-size: 15px; }
+      .tbtn { padding: 5px 9px; font-size: 13px; }
+      #info, #key, #list, #learn { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 64%; border-radius: 16px 16px 0 0; }
+      .tlrow { flex-wrap: wrap; gap: 8px; }
+      .track { order: 3; flex-basis: 100%; }
+      .datebox { flex: 1; min-width: 0; }
+      #datesub { max-width: none; }
+      .hint { display: none; }
+      .modes .tbtn { padding: 6px 9px; font-size: 13px; }
+      .years .m { display: none; }
+      #phase { left: 12px; right: 64px; transform: none; max-width: none; top: auto; bottom: 40px; padding: 5px 10px; }
+      #phase span { display: none; }
+      #legend { width: 184px; padding: 6px 8px; }
+      #legend .seg { display: none; }
+      #legend.open .seg { display: flex; }
+      #mapwrap.info-open #legend, #mapwrap.info-open #phase { display: none; }
+      .scale { bottom: 8px; }
+    }
+    @media (max-width: 420px) { .stepbtn { display: none; } }
+    @media (forced-colors: active) { .ev .mk { stroke: CanvasText; } }
+    @media print {
+      body { height: auto; display: block; overflow: visible; }
+      header .tbtn, .zoom, .hint, footer .modes, #play, .stepbtn, .navrow, .close { display: none !important; }
+      #mapwrap { height: 70vh; }
+      .panel { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🗺️ War in the Mediterranean &amp; North Africa <small>September 1939 – May 1945</small></h1>
+    <button class="tbtn" id="btn-key" aria-expanded="false" aria-controls="key">Key</button>
+    <button class="tbtn" id="btn-list" aria-expanded="false" aria-controls="list">Events</button>
+    <button class="tbtn" id="btn-learn" aria-expanded="false" aria-controls="learn">Learn</button>
+    <button class="tbtn" id="btn-about" aria-expanded="false" aria-controls="about">About</button>
+  </header>
+
+  <div id="mapwrap">
+    <svg id="map" role="img" aria-label="Map of the Mediterranean, North Africa and the Middle East with 1939 borders, territory control and World War II events">
+      <defs>
+        <marker id="arr-al" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth"><path class="arrow-al" d="M0 0 L10 5 L0 10 z"/></marker>
+        <marker id="arr-ax" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth"><path class="arrow-ax" d="M0 0 L10 5 L0 10 z"/></marker>
+      </defs>
+      <g id="world"><g id="fills"></g><g id="borders"></g></g>
+      <g id="labels"></g>
+      <g id="lines"></g>
+      <g id="paths"></g>
+      <g id="events"></g>
+      <g id="evlabels"></g>
+    </svg>
+
+    <div id="legend" aria-live="polite">
+      <div class="lgh" id="legend-title">Who controlled the land</div>
+      <button id="legend-toggle" aria-expanded="false" aria-controls="legend-rows" aria-label="Show or hide the color key">Show</button>
+      <div class="rows" id="legend-rows"></div>
+      <div class="seg" role="group" aria-label="Color the map by">
+        <button id="color-ctl" aria-pressed="true">On this date</button>
+        <button id="color-1939" aria-pressed="false">1939 rulers</button>
+      </div>
+    </div>
+    <button id="phase" type="button" aria-label="Big picture for this date. Opens the Learn panel."><b id="phase-title"></b><span id="phase-text"></span></button>
+    <div class="hint" id="hint">Drag the timeline, then click a dot.</div>
+    <div class="zoom">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="zreset" class="small" aria-label="Show the whole Mediterranean">⤢</button>
+    </div>
+    <div class="scale" aria-hidden="true"><div class="bar" id="scalebar"></div><span id="scaletext"></span></div>
+    <div class="tip" id="tip" hidden></div>
+
+    <section id="info" class="panel" hidden aria-live="polite" aria-labelledby="info-title">
+      <button class="close" id="info-close" aria-label="Close">×</button>
+      <div class="chip" id="info-chip"></div>
+      <h2 id="info-title"></h2>
+      <p class="when" id="info-when"></p>
+      <p id="info-desc"></p>
+      <dl class="facts" id="info-facts"></dl>
+      <div class="why" id="info-why"></div>
+      <div class="pathbox" id="info-path"></div>
+      <div class="navrow" id="info-nav">
+        <button id="info-prev">◀ Earlier event</button>
+        <button id="info-next">Later event ▶</button>
+      </div>
+    </section>
+
+    <section id="key" class="panel" hidden aria-labelledby="key-title">
+      <button class="close" data-close="key" aria-label="Close">×</button>
+      <h2 id="key-title">Map key</h2>
+      <h3>Campaigns</h3>
+      <div id="camps"></div>
+      <div class="linkbtns"><button id="camp-all">Show all</button><button id="camp-none">Hide all</button></div>
+      <h3>Kind of event (dot shape)</h3>
+      <div id="types"></div>
+      <h3>Lines on the map</h3>
+      <label class="camp"><input type="checkbox" id="lay-lines" checked> Defensive lines (when in use)</label>
+      <label class="camp"><input type="checkbox" id="lay-routes" checked> Supply routes (when in use)</label>
+      <label class="camp"><input type="checkbox" id="lay-cities" checked> City names</label>
+      <div class="keyrow"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--line-al)" stroke-width="3.5" stroke-linecap="round"/></svg> Allied defensive line</div>
+      <div class="keyrow"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--line-ax)" stroke-width="3.5" stroke-linecap="round"/></svg> Axis defensive line</div>
+      <div class="keyrow"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--route)" stroke-width="2.2" stroke-dasharray="8 5"/></svg> Allied supply route</div>
+      <div class="keyrow"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--line-ax)" stroke-width="2.2" stroke-dasharray="8 5"/></svg> Axis supply route</div>
+      <div class="keyrow"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--path)" stroke-width="2.5"/></svg> Path of Allied forces to an event</div>
+      <div class="keyrow"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--ax-path)" stroke-width="2.5" stroke-dasharray="6 4"/></svg> Path of Axis forces to an event</div>
+      <div class="keyrow"><svg width="30" height="12" aria-hidden="true"><rect x="2" y="1" width="26" height="10" fill="none" stroke="var(--chg)" stroke-width="1.6" stroke-dasharray="5 3"/></svg> Changed hands this month</div>
+      <h3>Map colors</h3>
+      <label class="camp"><input type="radio" name="colormode" id="cm-ctl" checked> Who controlled the land on the chosen date</label>
+      <label class="camp"><input type="radio" name="colormode" id="cm-1939"> Who ruled the land in 1939</label>
+      <label class="camp"><input type="radio" name="colormode" id="cm-none"> No colors (borders only)</label>
+      <div id="powers"></div>
+      <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Borders and names are always shown as they were in 1939.</p>
+    </section>
+
+    <section id="list" class="panel" hidden aria-labelledby="list-title">
+      <button class="close" data-close="list" aria-label="Close">×</button>
+      <h2 id="list-title">Events so far</h2>
+      <input id="search" type="search" placeholder="Search events (e.g. Tobruk, Malta, air)" aria-label="Search events" maxlength="40" autocomplete="off">
+      <div class="listopts"><label class="camp" style="font-size:13px"><input type="checkbox" id="search-all"> Search the whole war, not just up to this date</label></div>
+      <div id="changes"></div>
+      <ol id="list-items"></ol>
+    </section>
+
+    <section id="learn" class="panel" hidden aria-labelledby="learn-title">
+      <button class="close" data-close="learn" aria-label="Close">×</button>
+      <h2 id="learn-title">Learn more</h2>
+      <div class="tabs" role="tablist" aria-label="Learn more">
+        <button role="tab" id="tab-phases" aria-selected="true" aria-controls="pane-phases">Big picture</button>
+        <button role="tab" id="tab-people" aria-selected="false" aria-controls="pane-people">People</button>
+        <button role="tab" id="tab-gloss" aria-selected="false" aria-controls="pane-gloss">Glossary</button>
+        <button role="tab" id="tab-quiz" aria-selected="false" aria-controls="pane-quiz">Quiz</button>
+      </div>
+      <div role="tabpanel" id="pane-phases" aria-labelledby="tab-phases"></div>
+      <div role="tabpanel" id="pane-people" aria-labelledby="tab-people" hidden></div>
+      <div role="tabpanel" id="pane-gloss" aria-labelledby="tab-gloss" hidden></div>
+      <div role="tabpanel" id="pane-quiz" aria-labelledby="tab-quiz" class="quiz" hidden></div>
+    </section>
+
+    <section id="about" class="panel" hidden aria-labelledby="about-title">
+      <button class="close" data-close="about" aria-label="Close">×</button>
+      <h2 id="about-title">About this map</h2>
+      <p>From June 1940 to May 1945, the Mediterranean was one of the main battlegrounds of World War II. Italy wanted to build a new Roman empire around the sea it called <i>mare nostrum</i> ("our sea"). Britain had to hold the <b>Suez Canal</b>, its shortcut to India and the oil of the Middle East. Germany came to Italy's rescue in 1941, and the United States joined the fight with the <b>Operation Torch</b> landings in November 1942.</p>
+      <p>The war here was fought on land, at sea and in the air: tank battles in the Libyan desert, convoys fighting their way to <b>Malta</b>, paratroopers on <b>Crete</b>, and a long, hard advance up the mountains of <b>Italy</b>.</p>
+      <h3>How to use it</h3>
+      <ul>
+        <li>Drag the <b>timeline</b>, use ◀ ▶, or press the play button. Each dot appears in the month its event began. Pulsing dots are happening that month.</li>
+        <li><b>Click a dot</b> for the event's dates, a description, the result, the commanders and why it matters. Lines show the path the same forces took to get there.</li>
+        <li>The <b>dot's shape</b> shows the kind of event (land, sea, air, landing, or politics/civilians) and its <b>color</b> shows the campaign. Use <b>Key</b> to show or hide them.</li>
+        <li>The <b>land colors</b> show who controlled each area on the chosen date. Areas outlined with dashes changed hands that month. Switch to <b>1939 rulers</b> to see the empires before the war.</li>
+        <li><b>Events</b> lists and searches every event. <b>Learn</b> has the big picture, key people, a glossary and a quiz.</li>
+        <li>Drag the map to move it. Scroll, pinch, or use + and − to zoom. On a keyboard, the ← and → keys change the month.</li>
+      </ul>
+      <h3>About the borders and colors</h3>
+      <p>Borders and names are from <b>1939</b>. Many places had different names or rulers then: Libya, Eritrea, Ethiopia and Italian Somaliland were Italian colonies; Algeria, Tunisia, most of Morocco, Syria and Lebanon were ruled by France; and Egypt, Palestine, Transjordan, Cyprus, Malta and Sudan were under British rule or protection. Italy had seized Albania in April 1939.</p>
+      <p>The control colors are simplified: each area is shown with whoever held most of it at the end of that month, and real front lines often ran through the middle of an area. The deserts of Libya and Egypt are split into strips to show how the front moved along the coast.</p>
+      <p style="font-size:13px;color:var(--muted)">Borders are based on Natural Earth data (public domain), regrouped to 1939 territories; some colonial and occupation borders are approximate. Dates, places and numbers come from standard histories; casualty and prisoner figures are rounded estimates, and sources often disagree. This page collects no information, stores nothing, and needs no sign-in.</p>
+    </section>
+  </div>
+
+  <footer>
+    <div class="tlrow">
+      <button id="play" aria-label="Play timeline">▶</button>
+      <button class="stepbtn" id="step-back" aria-label="Previous month">◀</button>
+      <div class="datebox"><div id="date" aria-live="polite"></div><div id="datesub"></div></div>
+      <button class="stepbtn" id="step-fwd" aria-label="Next month">▶</button>
+      <div class="track">
+        <div id="marks"></div>
+        <input type="range" id="slider" min="0" max="68" step="1" value="0" aria-label="Month of the war" aria-describedby="datesub">
+        <div class="years" id="years"></div>
+      </div>
+      <div class="modes" role="group" aria-label="Which events to show">
+        <button class="tbtn" id="mode-all" aria-pressed="true">All so far</button>
+        <button class="tbtn" id="mode-month" aria-pressed="false">This month</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="map-1939.js"></script>
+  <script src="control.js"></script>
+  <script src="events.js"></script>
+  <script src="learn.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
