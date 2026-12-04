@@ -33,3 +33,7 @@
 # War in the Mediterranean & North Africa map: runs fully in the browser; no network access needed
 /mediterranean-war-map/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'
+
+# World War II in Europe map: runs fully in the browser; no network access needed
+/europe-war-map/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'
