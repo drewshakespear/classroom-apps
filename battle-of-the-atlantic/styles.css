@@ -323,3 +323,29 @@ details summary { cursor: pointer; font-weight: 600; }
 .gp-lbl { font-size: 10px; fill: #f2f5f8; font-weight: 600; }
 .readout.raider { margin: 8px 0; }
 .check.foxer { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+
+/* ---------- choosing a side ---------- */
+.side-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.side-btn { display: grid; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
+.side-btn:hover { background: var(--surface-2); }
+.side-btn.on { border-color: var(--accent); background: var(--accent-soft); }
+.side-btn strong { font-size: 17px; }
+.side-btn span { font-size: 14px; color: var(--muted); }
+.side-pick .notice { margin-top: 10px; }
+
+/* ---------- U-boat side ---------- */
+.ub-choices { display: grid; gap: 8px; margin: 10px 0; }
+.ub-choice { display: grid; justify-items: start; gap: 2px; text-align: left; padding: 10px 14px; min-height: 48px; white-space: normal; }
+.ub-choice span { font-weight: 400; opacity: .85; }
+.ub-choice.primary span { opacity: .95; }
+.sectors { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; }
+.esc-seen { fill: var(--bad); }
+.ub-pick { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.depth-plot { width: 100%; height: auto; display: block; border-radius: 8px; }
+.dp-sky { fill: #2b3a4d; }
+.dp-sea { fill: #0b2236; }
+.dp-line { stroke: rgba(160, 200, 240, .2); stroke-dasharray: 4 4; }
+.dp-lbl { font-size: 9px; fill: rgba(180, 210, 240, .7); }
+.dp-ship { fill: #c9d2dc; }
+.dp-ping { fill: rgba(140, 255, 190, .18); }
+.dp-boat { fill: #9aa8b8; stroke: #0b2236; }
