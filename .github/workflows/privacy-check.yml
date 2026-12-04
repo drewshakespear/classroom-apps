@@ -1,0 +1,18 @@
+# Runs the Classroom Apps privacy gate on every push and pull request.
+# Cloudflare Pages runs the same script as its build command, so a change
+# that fails here is also refused by Cloudflare and never goes live.
+name: Privacy check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  privacy-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/privacy-check.mjs

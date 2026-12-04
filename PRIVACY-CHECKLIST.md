@@ -2,6 +2,8 @@
 
 Copy this list into the description of each new app, and don't share the link with students until every box is checked.
 
+Items marked **(automatic)** are enforced by the site itself: the site-wide security policy in `_headers` and the privacy gate `tools/privacy-check.mjs`, which Cloudflare runs before every deploy. An app that breaks them cannot be published. The other items still need your review.
+
 ## 1. No personal information required
 - [ ] The app never asks for a name, email, student ID, birthday, photo, or location.
 - [ ] There is no login or account for students. At most, a class code.
@@ -14,10 +16,12 @@ Copy this list into the description of each new app, and don't share the link wi
 - [ ] Free-text boxes are only used where truly needed, with a short character limit.
 - [ ] Prefer multiple choice, sliders, drag-and-drop, and rankings over free text.
 - [ ] Sessions have the shortest expiry that works (default 7 days, max 30).
-- [ ] No analytics or trackers (Google Analytics, Facebook pixel, and so on). Cloudflare Web Analytics is OK.
-- [ ] No embedded third-party content that tracks users (social media embeds, comment widgets). YouTube embeds use `youtube-nocookie.com`.
-- [ ] Only `sessionStorage` (cleared when the tab closes), and only for the participant token. No cookies.
-- [ ] No camera, microphone, location, or file uploads.
+- [ ] **(automatic)** No analytics or trackers of any kind (Google Analytics, Facebook pixel, Cloudflare Web Analytics, and so on).
+- [ ] **(automatic)** No embedded third-party content at all: no iframes, video players, social media embeds or comment widgets. Link to outside videos instead.
+- [ ] **(automatic)** Only `sessionStorage` (cleared when the tab closes), and only for the participant token. No cookies or localStorage.
+- [ ] **(automatic)** No camera, microphone, location, or file uploads.
+- [ ] **(automatic)** Everything (scripts, styles, images, fonts, libraries) is stored on this site; nothing loads from another server.
+- [ ] **(automatic)** `node tools/privacy-check.mjs` and `node tools/privacy-browser-test.mjs` both pass.
 
 ## 3. Appropriate for high school students
 - [ ] All text, images, and media in the app have been reviewed by me.

@@ -18,7 +18,17 @@ If a request would break a rule, stop and explain why instead of building it.
 
 ## Architecture
 
-- Plain HTML/CSS/JS, **no build step**. Hosted on Cloudflare Pages (output dir `/`).
+- Plain HTML/CSS/JS, nothing is compiled. Hosted on Cloudflare Pages (output dir `/`). The Pages **build command is
+  `node tools/privacy-check.mjs`**, the privacy gate: if it fails, nothing is published.
+- **Privacy enforcement (never weaken it):** the `/*` rule in `_headers` is the site-wide security policy (only this site
+  + the student Supabase project, no frames, no camera/mic/location). `tools/privacy-check.mjs` refuses to publish if
+  that rule changes or is overridden, and scans every app. Never edit the `/*` rule, the checker's rules, or the
+  vendor hashes to make an app pass. Change the app instead. If a change to the policy seems truly needed, stop and
+  ask the teacher, and explain the privacy impact. Other `_headers` rules may only add X-Robots-Tag,
+  X-Frame-Options or Cache-Control; per-app restrictions go in a `<meta http-equiv="Content-Security-Policy">` tag.
+- Code rules the gate enforces: all JS in `.js` files (no inline `<script>`, no `onclick=`); no `fetch`/XHR/WebSocket
+  (bundle data as `.js` files); no localStorage/cookies; no iframes or outside URLs for scripts, styles, images or
+  fonts; no `innerHTML` in student apps; no `window.open` or `location.href =`.
 - `config.js` (root): the **student** Supabase URL + anon key, and the `CLASSROOM_APPS` list.
   Never put a `service_role`/secret key anywhere. Never use the teacher's personal Supabase project.
 - `vendor/`: local copies of `supabase-js-2.45.4.js` and `qrcode-generator-1.4.4.js`.
@@ -49,8 +59,9 @@ If a request would break a rule, stop and explain why instead of building it.
 8. Do **not** change the database schema to store anything about students. If a schema change is
    truly needed, add a new file `supabase/NNN-description.sql` (never edit tables in place) and
    tell the teacher to run it in the **student** project's SQL Editor.
-9. Walk through `PRIVACY-CHECKLIST.md` and report the result.
-10. Test it (Playwright + Chromium are available in cloud sessions).
+9. Run `node tools/privacy-check.mjs` and `node tools/privacy-browser-test.mjs`; both must pass.
+10. Walk through `PRIVACY-CHECKLIST.md` and report the result.
+11. Test it (Playwright + Chromium are available in cloud sessions).
 
 ## When you finish
 
