@@ -66,7 +66,8 @@ Check every new app against [`PRIVACY-CHECKLIST.md`](PRIVACY-CHECKLIST.md) befor
 
 1. **Connect the student Supabase project.** Put the **student** project's Project URL and anon key into `config.js`. Don't include `/rest/v1/` at the end of the URL.
 2. **Cloudflare Pages:** go to **Workers & Pages → Create → Pages → Connect to Git** and choose `classroom-apps`.
-   - Framework preset: **None**. Build command: *(empty)*. Output directory: `/`.
+   - Framework preset: **None**. Build command: `node tools/privacy-check.mjs`. Output directory: `/`.
+   - The build command is the privacy gate: if any app breaks the privacy rules, the build fails and Cloudflare keeps the last good version live. **Don't remove it.**
    - Add your student domain under **Custom domains**, if you have one.
 3. **Lock only the teacher page** with Cloudflare Access, using the same steps as Teacher Hub:
    - Go to **Zero Trust → Access → Applications → Add → Self-hosted**.
@@ -102,18 +103,20 @@ insert into public.blocked_terms (term) values ('someword') on conflict do nothi
 
 ## Adding a new student app
 
-1. Create a folder, e.g. `timeline-sort/`, with an `index.html` that loads `../config.js` and `../vendor/supabase-js-2.45.4.js`. Use `quick-response/` as a starting point.
+1. Create a folder, e.g. `timeline-sort/`, with an `index.html` and an `app.js` (all code goes in `.js` files; inline `<script>` and `onclick=` are blocked). If it needs the database, load `../config.js` and `../vendor/supabase-js-2.45.4.js`. Use `quick-response/` as a starting point.
 2. Add it to the `CLASSROOM_APPS` list in `config.js` so it appears in the teacher page's **App** menu.
-3. Go through `PRIVACY-CHECKLIST.md` before students use it.
+3. Run `node tools/privacy-check.mjs` and `node tools/privacy-browser-test.mjs`. Both must pass.
+4. Go through `PRIVACY-CHECKLIST.md` before students use it.
 
 ## Calling the database from a student app
 
-```html
-<script src="vendor/supabase-js-2.45.4.js"></script>
-<script type="module">
-  // STUDENT project values only
-  const db = supabase.createClient("https://YOUR-STUDENT-PROJECT.supabase.co", "STUDENT-ANON-KEY", {
-    auth: { persistSession: false },            // students never sign in
+In `index.html`: `<script src="../config.js"></script>`, `<script src="../vendor/supabase-js-2.45.4.js"></script>`, `<script src="app.js"></script>`. Then in `app.js`:
+
+```js
+  // STUDENT project values only (from config.js)
+  const cfg = window.CLASSROOM_CONFIG;
+  const db = supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },  // students never sign in
   });
 
   // 1. Join with the code on the board
@@ -129,14 +132,34 @@ insert into public.blocked_terms (term) values ('someword') on conflict do nothi
 
   // 3. Show classmates' approved answers
   const shared = await db.rpc("approved_responses", { p_token: me.participant_token, p_prompt_key: "q1" });
-</script>
 ```
 
 Many activities (sorting, timelines, self-checking quizzes) **need no database at all**. That's the safest option, so use it whenever you can.
 
+## Privacy enforcement (automatic)
+
+Every app on this site is held to the privacy rules automatically. Nothing depends on remembering a checklist.
+
+1. **Site-wide security policy (`_headers`, the `/*` rule).** Every page, including apps not yet built, gets headers that make the student's browser:
+   - load scripts, styles, images and fonts **only from this site**
+   - connect **only to this site and the student Supabase project**
+   - block iframes, embeds, plug-ins and form submissions to other sites
+   - turn off camera, microphone, location, USB, payment and similar features, and send no referrer
+   A page can add restrictions of its own (the offline apps add `connect-src 'none'`) but can never remove these.
+2. **Privacy gate (`tools/privacy-check.mjs`)** runs as Cloudflare's build command and on every GitHub push. It refuses to publish the site if:
+   - the site-wide headers are missing, changed, removed, or overridden by another rule
+   - there is any server-side code (Pages Functions, workers, proxies) or an unapproved file type
+   - any page uses trackers, cookies, localStorage, outside scripts/styles/images/fonts, iframes, inline scripts, direct network calls, redirects from code, or `innerHTML`
+   - a student page asks for an email, phone number, password, file, camera, or personal-information autofill
+   - a student app touches the database other than through the four student functions, or keeps a login
+   - a `vendor/` library differs from the reviewed copy, a secret database key appears anywhere, or a database script gives students table access or adds a personal-information column
+3. **Browser test (`tools/privacy-browser-test.mjs`).** Serves the site with the real headers, opens every app in Chromium, and fails on any outside connection, policy violation, cookie, localStorage use or JavaScript error. It also proves on each page that an outside script, an outside data request and an iframe are blocked.
+
+When you add the Supabase URL to `config.js`, also add it to `connect-src` in `_headers`. The privacy gate prints the exact line.
+
 ## Hosting
 
 - Cloudflare Pages project connected to this repo, on its **own** domain (not a subdomain of your personal one, and without your name in it).
-- Don't add Google Analytics or similar trackers. If you want visit counts, use Cloudflare Web Analytics, which doesn't use cookies.
+- No analytics of any kind, including Cloudflare Web Analytics. Leave it **off** in the Cloudflare dashboard (the site-wide security policy would block its script anyway).
 - Ask your school's IT department to allow the domain on the student web filter **before** the first lesson.
 - Check with your district about any approval process for classroom web tools.
