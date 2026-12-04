@@ -11,8 +11,8 @@
 // =====================================================================
 
 window.CLASSROOM_CONFIG = {
-  supabaseUrl: "",       // e.g. "https://abcdefghijkl.supabase.co"
-  supabaseAnonKey: "",   // e.g. "eyJhbGciOi..."
+  supabaseUrl: "https://txuamesavxdjmuzbvmfr.supabase.co",
+  supabaseAnonKey: "sb_publishable_TfKexYe33VIkpc9EGgbMTQ_UGLxFI9V",
 };
 
 // The student apps that exist in this repo. The teacher page uses this list

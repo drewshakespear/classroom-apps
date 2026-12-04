@@ -61,6 +61,11 @@ const server = createServer((req, res) => {
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const ORIGIN = `http://127.0.0.1:${server.address().port}`;
 
+// The one outside address pages may contact: the student database in config.js.
+const cfgText = readFileSync(join(ROOT, "config.js"), "utf8");
+const DB = (/supabaseUrl:\s*"([^"]*)"/.exec(cfgText) || [])[1] || "";
+const allowed = url => url.startsWith(ORIGIN) || (DB && (url === DB || url.startsWith(DB + "/"))) || /^(data|blob|about):/.test(url);
+
 // Every top-level folder with an index.html is a page to test.
 const pages = readdirSync(ROOT).filter(d => !d.startsWith(".") && existsSync(join(ROOT, d, "index.html"))).map(d => `/${d}/`);
 
@@ -74,7 +79,7 @@ for (const path of pages) {
     window.__csp = [];
     document.addEventListener("securitypolicyviolation", e => window.__csp.push(`${e.violatedDirective} blocked ${e.blockedURI || "(inline)"}`));
   });
-  page.on("request", r => { if (!r.url().startsWith(ORIGIN) && !/^(data|blob|about):/.test(r.url())) issues.push(`contacted outside server: ${r.url()}`); });
+  page.on("request", r => { if (!allowed(r.url())) issues.push(`contacted outside server: ${r.url()}`); });
   page.on("pageerror", e => issues.push(`JavaScript error: ${e.message}`));
 
   await page.goto(ORIGIN + path, { waitUntil: "load" });
