@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Balance of Terror: Cold War Nuclear Strategy</title>
+  <meta name="description" content="A Cold War simulation of nuclear deterrence: asymmetry, Massive Retaliation, parity, first strike, the nuclear triad, second strike and Mutually Assured Destruction.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☢️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="badge" aria-hidden="true">☢</span>
+      <span class="brand-text">Balance of Terror <small>Cold War nuclear strategy · Simulation</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Main">
+      <button type="button" data-go="briefing">Briefing</button>
+      <button type="button" data-go="game"><span class="num">1</span> Deterrence Game</button>
+      <button type="button" data-go="crises"><span class="num">2</span> Massive Retaliation</button>
+      <button type="button" data-go="race"><span class="num">3</span> Arms Race</button>
+      <button type="button" data-go="strike"><span class="num">4</span> Strike Room</button>
+      <button type="button" data-go="fit"><span class="num">5</span> Putting It Together</button>
+      <button type="button" data-go="report">Report</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="foot">
+    <p>This page collects no information, needs no account and saves nothing. Your report disappears when you close or reload the tab,
+      so print it or save it as a PDF before you leave. The Strike Room map is a simplified game board, not to scale.
+      Warhead numbers are approximate historical estimates.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="strike.js"></script>
+</body>
+</html>
