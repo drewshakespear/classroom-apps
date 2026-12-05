@@ -49,6 +49,7 @@ Check every new app against [`PRIVACY-CHECKLIST.md`](PRIVACY-CHECKLIST.md) befor
 
 | Folder / file | What it is | Who uses it |
 |---|---|---|
+| `index.html` | **Student home page**: a plain list of links to every student app (no JavaScript, no sign-in, no link to the teacher page). Add each new student app here | Students |
 | `teacher/` | **Classroom Control**: create sessions, show join codes, review answers, manage blocked words | Only you (locked with Cloudflare Access) |
 | `quick-response/` | **Quick Response**: students join with a code and answer one question; approved answers appear for the class | Students |
 | `pacific-war-map/` | **Island Hopping in the Pacific**: interactive 1939-borders map with a Dec 1941 – Sep 1945 timeline of Pacific War battles. No database, no sign-in | Students |
