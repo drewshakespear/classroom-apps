@@ -38,6 +38,6 @@ window.CLASSROOM_APPS = [
     description: "A simulation of nuclear deterrence: Massive Retaliation, first and second strike, and Mutually Assured Destruction." },
   { slug: "presidents", name: "U.S. Presidents Reference", path: "/presidents/", group: "U.S. Government & History", icon: "🏛️",
     description: "Every president: elections, Congress, cabinet, Supreme Court picks, major events and laws." },
-  { slug: "quick-response", name: "Quick Response", path: "/quick-response/", group: "Class Activities", icon: "💬", usesSessions: true,
+  { slug: "quick-response", name: "Quick Response", path: "/quick-response/", group: "Class Activities", icon: "💬", usesSessions: true, hidden: true,
     description: "Answer a question during class. You'll need the class code from your teacher." },
 ];
