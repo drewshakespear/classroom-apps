@@ -66,8 +66,11 @@ const cfgText = readFileSync(join(ROOT, "config.js"), "utf8");
 const DB = (/supabaseUrl:\s*"([^"]*)"/.exec(cfgText) || [])[1] || "";
 const allowed = url => url.startsWith(ORIGIN) || (DB && (url === DB || url.startsWith(DB + "/"))) || /^(data|blob|about):/.test(url);
 
-// Every top-level folder with an index.html is a page to test.
-const pages = readdirSync(ROOT).filter(d => !d.startsWith(".") && existsSync(join(ROOT, d, "index.html"))).map(d => `/${d}/`);
+// The home page plus every top-level folder with an index.html.
+const pages = [
+  ...(existsSync(join(ROOT, "index.html")) ? ["/"] : []),
+  ...readdirSync(ROOT).filter(d => !d.startsWith(".") && existsSync(join(ROOT, d, "index.html"))).map(d => `/${d}/`),
+];
 
 const browser = await chromium.launch();
 let failures = 0;
