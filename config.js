@@ -34,6 +34,8 @@ window.CLASSROOM_APPS = [
     description: "Run the Dowding System: track incoming raids and scramble squadrons to defend Britain in 1940." },
   { slug: "battle-of-the-atlantic", name: "Battle of the Atlantic", path: "/battle-of-the-atlantic/", group: "World War II", icon: "⚓",
     description: "Command the escorts of real WWII convoys, or a U-boat attacking them." },
+  { slug: "great-depression", name: "Boom to Bust: Causes of the Great Depression", path: "/great-depression/", group: "The Great Depression", icon: "📉",
+    description: "Make 1920s decisions, live through the crash, and see how five causes fed each other into the Great Depression." },
   { slug: "nuclear-deterrence", name: "Balance of Terror", path: "/nuclear-deterrence/", group: "Cold War", icon: "☢️",
     description: "A simulation of nuclear deterrence: Massive Retaliation, first and second strike, and Mutually Assured Destruction." },
   { slug: "presidents", name: "U.S. Presidents Reference", path: "/presidents/", group: "U.S. Government & History", icon: "🏛️",
