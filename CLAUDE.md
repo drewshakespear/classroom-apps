@@ -51,8 +51,10 @@ If a request would break a rule, stop and explain why instead of building it.
    `createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })`.
    Store answers as small JSON in `p_payload`; use `p_prompt_key` (`^[a-z0-9_-]{1,40}$`) per question.
    Read `?code=` from the URL to prefill the join code (the teacher's QR code links there).
-4. Add the app to `window.CLASSROOM_APPS` in `config.js` (`slug`, `name`, `path`, `description`)
-   so the teacher can start sessions for it.
+4. Add the app to `window.CLASSROOM_APPS` in `config.js` (`slug`, `name`, `path`, `description`, `group`, `icon`).
+   That list drives the student home page (`index.html` + `home/home.js`), so the app appears there automatically.
+   Add `usesSessions: true` only if it uses class codes (then the teacher can start sessions for it); use
+   `hidden: true` to keep it off the home page. The privacy check fails if an app folder is missing from the list.
 5. Prefer multiple choice, sliders, drag-and-drop over free text; limit any free text length.
 6. Make it work on a phone-sized screen and a school Chromebook; support light and dark mode.
 7. Build all DOM from user/student data with `textContent` (never `innerHTML`).

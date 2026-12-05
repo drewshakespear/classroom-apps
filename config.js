@@ -15,9 +15,29 @@ window.CLASSROOM_CONFIG = {
   supabaseAnonKey: "sb_publishable_TfKexYe33VIkpc9EGgbMTQ_UGLxFI9V",
 };
 
-// The student apps that exist in this repo. The teacher page uses this list
-// for the "App" menu and to build the join link + QR code for students.
+// The student apps that exist in this repo. ONE list, used by:
+//   - the student home page (index.html): every app not marked hidden, grouped by `group`,
+//     in the order listed here
+//   - the teacher page: apps with usesSessions: true appear in its "App" menu for
+//     starting a class session (join code + QR code)
+// The privacy check refuses to publish if an app folder is missing from this list.
+// Fields: slug, name, path, description, group, icon (one emoji),
+//         usesSessions (true only if the app uses class codes), hidden (true = not on home page yet)
 window.CLASSROOM_APPS = [
-  { slug: "quick-response", name: "Quick Response", path: "/quick-response/",
-    description: "Students answer one question; you approve answers to share with the class." },
+  { slug: "europe-war-map", name: "World War II in Europe", path: "/europe-war-map/", group: "World War II", icon: "🗺️",
+    description: "Interactive map and timeline, August 1939 – May 1945: battles, bombing, occupation and the Holocaust." },
+  { slug: "mediterranean-war-map", name: "War in the Mediterranean & North Africa", path: "/mediterranean-war-map/", group: "World War II", icon: "🗺️",
+    description: "Interactive map and timeline of the war in the Mediterranean, North Africa and the Middle East, 1939 – 1945." },
+  { slug: "pacific-war-map", name: "Island Hopping in the Pacific", path: "/pacific-war-map/", group: "World War II", icon: "🗺️",
+    description: "Interactive map and timeline of the Pacific War, December 1941 – September 1945." },
+  { slug: "battle-of-britain", name: "Battle of Britain Simulation", path: "/battle-of-britain/", group: "World War II", icon: "✈️",
+    description: "Run the Dowding System: track incoming raids and scramble squadrons to defend Britain in 1940." },
+  { slug: "battle-of-the-atlantic", name: "Battle of the Atlantic", path: "/battle-of-the-atlantic/", group: "World War II", icon: "⚓",
+    description: "Command the escorts of real WWII convoys, or a U-boat attacking them." },
+  { slug: "nuclear-deterrence", name: "Balance of Terror", path: "/nuclear-deterrence/", group: "Cold War", icon: "☢️",
+    description: "A simulation of nuclear deterrence: Massive Retaliation, first and second strike, and Mutually Assured Destruction." },
+  { slug: "presidents", name: "U.S. Presidents Reference", path: "/presidents/", group: "U.S. Government & History", icon: "🏛️",
+    description: "Every president: elections, Congress, cabinet, Supreme Court picks, major events and laws." },
+  { slug: "quick-response", name: "Quick Response", path: "/quick-response/", group: "Class Activities", icon: "💬", usesSessions: true,
+    description: "Answer a question during class. You'll need the class code from your teacher." },
 ];

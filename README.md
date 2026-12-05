@@ -49,7 +49,7 @@ Check every new app against [`PRIVACY-CHECKLIST.md`](PRIVACY-CHECKLIST.md) befor
 
 | Folder / file | What it is | Who uses it |
 |---|---|---|
-| `index.html` | **Student home page**: a plain list of links to every student app (no JavaScript, no sign-in, no link to the teacher page). Add each new student app here | Students |
+| `index.html` | **Student home page**: lists every student app from `CLASSROOM_APPS` in `config.js`, grouped by topic (no sign-in, no network access, no link to the teacher page) | Students |
 | `teacher/` | **Classroom Control**: create sessions, show join codes, review answers, manage blocked words | Only you (locked with Cloudflare Access) |
 | `quick-response/` | **Quick Response**: students join with a code and answer one question; approved answers appear for the class | Students |
 | `pacific-war-map/` | **Island Hopping in the Pacific**: interactive 1939-borders map with a Dec 1941 – Sep 1945 timeline of Pacific War battles. No database, no sign-in | Students |
@@ -105,7 +105,7 @@ insert into public.blocked_terms (term) values ('someword') on conflict do nothi
 ## Adding a new student app
 
 1. Create a folder, e.g. `timeline-sort/`, with an `index.html` and an `app.js` (all code goes in `.js` files; inline `<script>` and `onclick=` are blocked). If it needs the database, load `../config.js` and `../vendor/supabase-js-2.45.4.js`. Use `quick-response/` as a starting point.
-2. Add it to the `CLASSROOM_APPS` list in `config.js` so it appears in the teacher page's **App** menu.
+2. Add it to the `CLASSROOM_APPS` list in `config.js` (`slug`, `name`, `path`, `description`, `group`, `icon`). It then appears on the student home page automatically. Add `usesSessions: true` only if it uses class codes, so it appears in the teacher page's **App** menu. Use `hidden: true` to keep it off the home page until it's ready. The privacy check refuses to publish if an app folder is missing from this list.
 3. Run `node tools/privacy-check.mjs` and `node tools/privacy-browser-test.mjs`. Both must pass.
 4. Go through `PRIVACY-CHECKLIST.md` before students use it.
 
