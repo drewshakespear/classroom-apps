@@ -155,7 +155,7 @@
   // ------------------------------------------------------------------
   async function renderSessions() {
     const seq = ++renderSeq;
-    const appSelect = h("select", { name: "app" }, APPS.map((a) => h("option", { value: a.slug }, a.name)));
+    const appSelect = h("select", { name: "app" }, APPS.filter((a) => a.usesSessions).map((a) => h("option", { value: a.slug }, a.name)));
     const label = h("input", { type: "text", name: "label", maxlength: "80", required: true,
       placeholder: "e.g. Period 3 – What caused WWI?" });
     const counter = h("span", { class: "hint" }, "0 / 80");

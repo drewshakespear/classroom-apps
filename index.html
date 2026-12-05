@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; script-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="description" content="History and social studies apps for class. No sign-in needed.">
@@ -41,33 +41,14 @@
     <p>Interactive history and social studies tools. No sign-in needed. Pick an app to start.</p>
   </header>
 
-  <h2>World War II</h2>
-  <ul class="grid">
-    <li><a href="/europe-war-map/"><span class="icon" aria-hidden="true">🗺️</span><span><span class="name">World War II in Europe</span><span class="desc">Interactive map and timeline, August 1939 – May 1945: battles, bombing, occupation and the Holocaust.</span></span></a></li>
-    <li><a href="/mediterranean-war-map/"><span class="icon" aria-hidden="true">🗺️</span><span><span class="name">War in the Mediterranean &amp; North Africa</span><span class="desc">Interactive map and timeline of the war in the Mediterranean, North Africa and the Middle East, 1939 – 1945.</span></span></a></li>
-    <li><a href="/pacific-war-map/"><span class="icon" aria-hidden="true">🗺️</span><span><span class="name">Island Hopping in the Pacific</span><span class="desc">Interactive map and timeline of the Pacific War, December 1941 – September 1945.</span></span></a></li>
-    <li><a href="/battle-of-britain/"><span class="icon" aria-hidden="true">✈️</span><span><span class="name">Battle of Britain Simulation</span><span class="desc">Run the Dowding System: track incoming raids and scramble squadrons to defend Britain in 1940.</span></span></a></li>
-    <li><a href="/battle-of-the-atlantic/"><span class="icon" aria-hidden="true">⚓</span><span><span class="name">Battle of the Atlantic</span><span class="desc">Command the escorts of real WWII convoys, or a U-boat attacking them.</span></span></a></li>
-  </ul>
-
-  <h2>Cold War</h2>
-  <ul class="grid">
-    <li><a href="/nuclear-deterrence/"><span class="icon" aria-hidden="true">☢️</span><span><span class="name">Balance of Terror</span><span class="desc">A simulation of nuclear deterrence: Massive Retaliation, first and second strike, and Mutually Assured Destruction.</span></span></a></li>
-  </ul>
-
-  <h2>U.S. Government &amp; History</h2>
-  <ul class="grid">
-    <li><a href="/presidents/"><span class="icon" aria-hidden="true">🏛️</span><span><span class="name">U.S. Presidents Reference</span><span class="desc">Every president: elections, Congress, cabinet, Supreme Court picks, major events and laws.</span></span></a></li>
-  </ul>
-
-  <h2>Class Activities</h2>
-  <ul class="grid">
-    <li><a href="/quick-response/"><span class="icon" aria-hidden="true">💬</span><span><span class="name">Quick Response</span><span class="desc">Answer a question during class. You'll need the class code from your teacher.</span></span></a></li>
-  </ul>
+  <div id="apps" aria-live="polite"></div>
+  <noscript><p>This page needs JavaScript to list the apps. Ask your teacher for the link to the app you need.</p></noscript>
 
   <footer>
     These apps never ask for your name or any personal information, and they don't use cookies or tracking.
   </footer>
 </main>
+<script src="config.js"></script>
+<script src="home/home.js"></script>
 </body>
 </html>

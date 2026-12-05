@@ -76,7 +76,7 @@ function readConfig() {
     vm.runInNewContext(readFileSync(join(ROOT, file), "utf8"), sandbox, { timeout: 1000 });
   } catch (e) {
     fail(file, 0, `config.js could not be read: ${e.message}`);
-    return { url: "", key: "" };
+    return { url: "", key: "", apps: [] };
   }
   const cfg = sandbox.window.CLASSROOM_CONFIG || {};
   const url = String(cfg.supabaseUrl || "").trim().replace(/\/+$/, "");
@@ -95,7 +95,7 @@ function readConfig() {
     }
   }
   if (Boolean(url) !== Boolean(key)) fail(file, 0, "Fill in both supabaseUrl and supabaseAnonKey, or neither.");
-  return { url, key };
+  return { url, key, apps: Array.isArray(sandbox.window.CLASSROOM_APPS) ? sandbox.window.CLASSROOM_APPS : [] };
 }
 
 function jwtRole(token) {
@@ -333,6 +333,27 @@ function checkCode(files) {
 }
 
 // ---------------------------------------------------------------------
+// The app list in config.js (drives the student home page)
+// ---------------------------------------------------------------------
+function checkAppList(apps) {
+  const file = "config.js";
+  const listed = new Map();
+  for (const a of apps) {
+    if (!a || typeof a.slug !== "string" || !/^[a-z0-9-]{1,40}$/.test(a.slug)) { fail(file, 0, `CLASSROOM_APPS has an entry with a missing or invalid slug.`); continue; }
+    if (a.path !== `/${a.slug}/`) fail(file, 0, `CLASSROOM_APPS "${a.slug}": path must be "/${a.slug}/".`);
+    if (!a.name || !a.description) fail(file, 0, `CLASSROOM_APPS "${a.slug}": add a name and a description.`);
+    if (listed.has(a.slug)) fail(file, 0, `CLASSROOM_APPS lists "${a.slug}" twice.`);
+    listed.set(a.slug, a);
+    if (!existsSync(join(ROOT, a.slug, "index.html"))) fail(file, 0, `CLASSROOM_APPS lists "${a.slug}", but ${a.slug}/index.html does not exist.`);
+  }
+  for (const d of readdirSync(ROOT)) {
+    if (d.startsWith(".") || d === TEACHER_DIR || NOT_SCANNED.has(d)) continue;
+    if (!existsSync(join(ROOT, d, "index.html")) || listed.has(d)) continue;
+    fail(file, 0, `The app folder "${d}/" is not in CLASSROOM_APPS. Add it (with group, icon and description) so it appears on the student home page, or add it with hidden: true.`);
+  }
+}
+
+// ---------------------------------------------------------------------
 // Secrets and database scripts
 // ---------------------------------------------------------------------
 function checkSecrets(files) {
@@ -383,6 +404,7 @@ checkStructure(files);
 checkCode(files);
 checkSecrets(files);
 checkSql(files);
+checkAppList(cfg.apps);
 
 if (problems.length) {
   console.error(`\n✖ Classroom Apps privacy check FAILED (${problems.length} problem${problems.length === 1 ? "" : "s"}).`);
