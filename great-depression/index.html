@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Boom to Bust: Causes of the Great Depression</title>
+  <meta name="description" content="A simulation of how consumerism, overproduction, buying on credit, stock market speculation and poor banking policies fed each other and caused the Great Depression.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📉</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="badge" aria-hidden="true">📉</span>
+      <span class="brand-text">Boom to Bust <small>Causes of the Great Depression</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Main">
+      <button type="button" data-go="start">Start</button>
+      <button type="button" data-go="sim">Simulation</button>
+      <button type="button" data-go="chain">Chain Reaction</button>
+      <button type="button" data-go="lab">What-If Lab</button>
+      <button type="button" data-go="terms">Key Terms</button>
+      <button type="button" data-go="quiz">Check Yourself</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="foot">
+    <p>This page collects no information, needs no account and saves nothing. The simulation is a simplified model made for learning;
+      historical figures (Dow 381 → 41, about 25% unemployment, over 9,000 bank failures) are approximate.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
