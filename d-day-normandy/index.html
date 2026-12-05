@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>D-Day &amp; the Battle for Normandy</title>
+  <meta name="description" content="Interactive map of D-Day and the Battle for Normandy: beaches, airborne drops, the Allied and German plans, and Omaha Beach's layered defenses.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪖</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-text">D-Day &amp; the Battle for Normandy <small>June 6 – August 25, 1944 · Interactive map</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Sections">
+      <button type="button" data-tab="overview" aria-current="page">Map</button>
+      <button type="button" data-tab="allied">Allied Plan</button>
+      <button type="button" data-tab="german">German Defense</button>
+      <button type="button" data-tab="omaha">Omaha Beach</button>
+      <button type="button" data-tab="campaign">After D-Day</button>
+      <button type="button" data-tab="timeline">Timeline</button>
+      <button type="button" data-tab="quiz">Quiz</button>
+      <button type="button" data-tab="sources">Sources</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="mapView" class="mapview">
+      <div class="mapwrap" id="mapWrap">
+        <svg id="map" role="application" tabindex="0" aria-label="Map of southern England, the English Channel and Normandy. Use the arrow keys to move and plus or minus to zoom; tab to a feature and press Enter for details."></svg>
+        <div class="map-title" id="mapTitle">D-Day overview</div>
+        <div class="zoom">
+          <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" id="zoomHome" aria-label="Show England, the Channel and Normandy" title="Whole map">⌂</button>
+          <button type="button" id="zoomBeaches" class="wide" title="Zoom to the beaches">Beaches</button>
+        </div>
+        <div class="zoom-note" id="zoomNote" hidden>Zooming in on Omaha Beach…</div>
+        <p class="credit">Map: Natural Earth · IGN (Etalab). Coastline is modern; drop zones, routes and lines are approximate.</p>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </section>
+
+    <section id="omahaView" class="omahaview" hidden>
+      <div class="o-main">
+        <div class="o-bar">
+          <button type="button" class="btn ghost" id="omahaBack">← Back to the map</button>
+          <h1>Omaha Beach: layers of defense</h1>
+          <div class="seg" id="omahaModes" role="group" aria-label="Choose a drawing">
+            <button type="button" data-mode="section" aria-pressed="true">Layered defenses</button>
+            <button type="button" data-mode="top" aria-pressed="false">Sectors &amp; strongpoints</button>
+          </div>
+        </div>
+        <p class="small muted" id="omahaHelp"></p>
+        <div class="o-diagram">
+          <svg id="omahaSvg" role="group" aria-label="Omaha Beach diagram"></svg>
+        </div>
+        <p class="scroll-hint">Swipe sideways on the drawing to see all of it.</p>
+        <div class="tide" id="tideBox">
+          <div class="tide-row">
+            <label for="tide">Tide on June 6: <strong id="tideTime">6:30 a.m.</strong></label>
+            <input type="range" id="tide" min="0" max="330" step="5" value="60">
+            <button type="button" class="btn" id="tidePlay">▶ Watch the tide come in</button>
+          </div>
+          <p id="tideMsg" class="small" aria-live="polite"></p>
+        </div>
+      </div>
+      <aside class="panel" id="omahaPanel" aria-live="polite"></aside>
+    </section>
+
+    <section id="timelineView" hidden></section>
+    <section id="quizView" hidden></section>
+
+    <section id="sourcesView" hidden>
+      <div class="page narrow">
+        <h1>Sources &amp; notes</h1>
+        <p>The facts in this app come from these sources. Where they give different numbers (very common for casualties and times), the app uses the most widely cited figure and says "about."</p>
+        <ul class="sources">
+          <li>U.S. Army Center of Military History, <cite>Omaha Beachhead (6 June–13 June 1944)</cite> and <cite>Utah Beach to Cherbourg</cite>, American Forces in Action series (1945–1947).</li>
+          <li>Gordon A. Harrison, <cite>Cross-Channel Attack</cite>, U.S. Army in World War II (1951).</li>
+          <li>Joseph Balkoski, <cite>Omaha Beach: D-Day, June 6, 1944</cite> (2004) and <cite>Utah Beach</cite> (2005).</li>
+          <li>Cornelius Ryan, <cite>The Longest Day</cite> (1959). Source of Rommel's "longest day" remark, as told by his aide.</li>
+          <li>The National WWII Museum (New Orleans) and the National D-Day Memorial Foundation (Bedford, Virginia): D-Day and Normandy statistics.</li>
+          <li>Juno Beach Centre and Veterans Affairs Canada: the Canadian landings.</li>
+          <li>Imperial War Museums and The D-Day Story, Portsmouth: the British landings, airborne operations and the Mulberry harbors.</li>
+          <li>Encyclopaedia Britannica, "Normandy Invasion" and its Omaha Beach cross-section, plus PA Media and newspaper diagrams of the beach defenses. These were used only as references; the drawings in this app are new.</li>
+          <li>Eisenhower's Order of the Day and his "in case of failure" note: Dwight D. Eisenhower Presidential Library.</li>
+        </ul>
+        <h2>About the map</h2>
+        <p>The coastline comes from Natural Earth (public domain) and French department outlines from IGN (Etalab open licence). It shows today's coast, which is almost the same as in 1944. Drop zones, flooded areas, routes, unit positions and the lines held at midnight on D-Day are drawn approximately, for learning, not for navigation. The Omaha Beach drawings are schematic and not to scale.</p>
+        <h2>Privacy</h2>
+        <p>This page needs no account, collects no information and saves nothing. Nothing you click or answer leaves your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="map-data.js"></script>
+  <script src="data.js"></script>
+  <script src="omaha.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
