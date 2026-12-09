@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>World War II: Three Theaters Timeline</title>
+  <meta name="description" content="Three stacked, linked timelines of World War II: the Pacific, European, and Mediterranean & North African theaters, 1931–1946.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕰️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#lanes">Skip to the timelines</a>
+  <header class="top">
+    <div class="titlerow">
+      <h1>🕰️ World War II: Three Theaters <small>1931 – 1946</small></h1>
+      <div class="tgroup" role="group" aria-label="Zoom">
+        <button class="tbtn icon" id="zoom-out" aria-label="Zoom out">−</button>
+        <span class="tlabel" id="zoom-label">Zoom</span>
+        <button class="tbtn icon" id="zoom-in" aria-label="Zoom in">+</button>
+      </div>
+
+      <div class="tgroup searchgroup">
+        <input type="search" id="search" placeholder="Search events or people…" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Search events" aria-controls="search-results" aria-expanded="false">
+        <ul id="search-results" class="results" hidden></ul>
+      </div>
+      <div class="viewtabs" role="group" aria-label="View">
+        <button class="tbtn" id="view-tl" aria-pressed="true">Timelines</button>
+        <button class="tbtn" id="view-list" aria-pressed="false">List</button>
+      </div>
+      <button class="tbtn" id="btn-help" aria-haspopup="dialog">How to use</button>
+      <button class="tbtn icon" id="btn-theme" aria-label="Color theme: automatic" title="Color theme">🌓</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="tgroup linkgroup">
+        <button class="switch" id="link-all" role="switch" aria-checked="true">
+          <span class="knob" aria-hidden="true"></span> Move timelines together
+        </button>
+        <div class="gstep" id="gstep" role="group" aria-label="Step through linked timelines">
+          <button class="tbtn icon" id="g-prev" aria-label="Previous event on the linked timelines">◀</button>
+          <span class="gdate" id="g-date" aria-live="polite"></span>
+          <button class="tbtn icon" id="g-next" aria-label="Next event on the linked timelines">▶</button>
+        </div>
+      </div>
+
+      <div class="tgroup" role="group" aria-labelledby="allcats-label">
+        <span class="tlabel" id="allcats-label">All timelines:</span>
+        <span class="chips" id="all-chips"></span>
+      </div>
+
+      <div class="tgroup">
+        <label class="tlabel" for="jump-year">Jump to</label>
+        <select id="jump-month" aria-label="Month"></select>
+        <select id="jump-year" aria-label="Year"></select>
+        <button class="tbtn" id="jump-go">Go</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="lanes" aria-label="Timelines"></main>
+
+  <section id="listview" hidden aria-labelledby="list-title">
+    <div class="listhead">
+      <h2 id="list-title">All events in order</h2>
+      <p class="muted" id="list-note"></p>
+      <div class="listctl">
+        <span class="tlabel">Theaters:</span>
+        <span id="list-theaters" class="chips"></span>
+        <button class="tbtn" id="list-print">Print this list</button>
+      </div>
+    </div>
+    <div id="list-body"></div>
+  </section>
+
+  <dialog id="detail" aria-labelledby="d-title">
+    <div class="dhead">
+      <div class="dtags" id="d-tags"></div>
+      <button class="close" id="d-close" aria-label="Close">×</button>
+    </div>
+    <h2 id="d-title"></h2>
+    <p class="dwhen" id="d-when"></p>
+    <p id="d-desc"></p>
+    <dl class="dfacts" id="d-facts"></dl>
+    <div class="meanwhile" id="d-meanwhile"></div>
+    <div class="dnav">
+      <button class="tbtn" id="d-prev">◀ Earlier</button>
+      <a class="tbtn" id="d-map" href="#">Open the map</a>
+      <button class="tbtn" id="d-next">Later ▶</button>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="dhead">
+      <h2 id="help-title">How to use this timeline</h2>
+      <button class="close" data-close="help" aria-label="Close">×</button>
+    </div>
+    <p>World War II was fought in several <b>theaters</b> (large regions of fighting) at the same time. This page stacks three of them so you can compare what was happening in each one on the same day:</p>
+    <ul>
+      <li><b>🌏 Pacific Theater:</b> Japan's wars in China, Southeast Asia and the Pacific Ocean, from the invasion of Manchuria (1931) to Japan's surrender (1945).</li>
+      <li><b>🌍 European Theater:</b> Western, Northern and Eastern Europe and the Atlantic, from Hitler's rise to power (1933) to Germany's surrender (1945).</li>
+      <li><b>🏜️ Mediterranean &amp; North African Theater:</b> North and East Africa, Italy, the Balkans and the Middle East, from Italy's invasion of Ethiopia (1935) to 1945.</li>
+    </ul>
+    <h3>Moving through time</h3>
+    <ul>
+      <li>Click any event to select it. Use <b>◀ ▶</b> on a timeline to go to its previous or next event, or click a timeline and use the <b>← →</b> arrow keys. Press <b>Enter</b> to read the selected event.</li>
+      <li><b>Move timelines together</b> (at the top) links all three. When you move one linked timeline, the others jump to the same date and show their most recent event. A dark vertical line marks that date on every timeline.</li>
+      <li>Each timeline also has its own <b>🔗 Linked</b> button. Turn it off on one timeline to move it on its own, or link just two of them.</li>
+      <li>When two or more timelines are linked, the <b>◀ ▶</b> buttons at the top step through the events of all linked timelines in date order.</li>
+      <li>Drag a timeline (or use Shift + mouse wheel) to look around without changing the date. Click an empty spot on a timeline to move its date line there. Use <b>Jump to</b> to send all three timelines to a month, and <b>− +</b> to zoom. Events with a dashed outline were still going on at the date line.</li>
+    </ul>
+    <h3>Colors and categories</h3>
+    <div id="help-legend" class="legend"></div>
+    <p>Use the category buttons on a timeline to show or hide categories on that timeline only, or the <b>All timelines</b> buttons to change all three at once. <b>★ Key events only</b> hides everything except major turning points.</p>
+    <h3>Other tools</h3>
+    <ul>
+      <li><b>Search</b> finds events by name, place, description or person.</li>
+      <li><b>List</b> shows every event that matches your filters in date order, as a study guide you can print.</li>
+      <li>Each event's details show what was happening <b>meanwhile</b> in the other two theaters.</li>
+    </ul>
+    <h3>About the dates and sources</h3>
+    <p>Every event has a full date (day, month and year). Events that lasted longer show a start and end date and a thin bar on the timeline. For long campaigns, the start date is when the main fighting began. Sources sometimes disagree by a day, often because of time zones (Pearl Harbor was December 7 in Hawaii but December 8 in Japan) or because they count different moments as the start. Casualty numbers are rounded estimates, and historians often disagree about them.</p>
+    <p>Events that happened on a home front, such as American laws and decisions, appear on the timeline of the theater they most affected. Dates and descriptions come from standard histories and reference works. Many events also appear on this site's maps: <a href="../pacific-war-map/">Island Hopping in the Pacific</a>, <a href="../europe-war-map/">World War II in Europe</a> and <a href="../mediterranean-war-map/">War in the Mediterranean &amp; North Africa</a>.</p>
+    <p class="muted">This page collects no information, uses no sign-in and saves nothing.</p>
+  </dialog>
+
+  <script src="data-base.js"></script>
+  <script src="data-pacific.js"></script>
+  <script src="data-europe.js"></script>
+  <script src="data-med.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
