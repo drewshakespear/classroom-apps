@@ -40,6 +40,8 @@ window.CLASSROOM_APPS = [
     description: "Make 1920s decisions, live through the crash, and see how five causes fed each other into the Great Depression." },
   { slug: "nuclear-deterrence", name: "Balance of Terror", path: "/nuclear-deterrence/", group: "Cold War", icon: "☢️",
     description: "A simulation of nuclear deterrence: Massive Retaliation, first and second strike, and Mutually Assured Destruction." },
+  { slug: "cold-war-map", name: "The Cold War World, 1939–2001", path: "/cold-war-map/", group: "Cold War", icon: "🌐",
+    description: "Interactive world map and timeline: borders that change year by year, the two blocs, NATO, the Warsaw Pact and other alliances, and nearly 300 events." },
   { slug: "korean-war", name: "You Decide: Intervening in Korea", path: "/korean-war/", group: "Cold War", icon: "🎖️",
     description: "Advise President Truman through three Korean War decisions using primary sources, then see what really happened." },
   { slug: "presidents", name: "U.S. Presidents Reference", path: "/presidents/", group: "U.S. Government & History", icon: "🏛️",

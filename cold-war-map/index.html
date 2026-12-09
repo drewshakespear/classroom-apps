@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Cold War World, 1939–2001: Interactive Map</title>
+  <meta name="description" content="Interactive world map and timeline of the Cold War, 1939–2001: historical borders, alignment, alliances and nearly 300 events.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#timeline">Skip to the timeline</a>
+  <header class="top">
+    <div class="brand">
+      <a class="home" href="../" aria-label="All classroom apps">←</a>
+      <div>
+        <h1>The Cold War World</h1>
+        <p class="sub">1939–2001 · borders, blocs, alliances and events</p>
+      </div>
+    </div>
+    <div class="when" aria-live="polite">
+      <div class="date" id="dateLabel">January 1939</div>
+      <div class="era" id="eraLabel"></div>
+    </div>
+    <div class="topbtns">
+      <button type="button" id="themeBtn" class="ghost" title="Light / dark mode">◐ <span id="themeName">Auto</span></button>
+      <button type="button" id="aboutBtn" class="ghost">Sources &amp; notes</button>
+    </div>
+  </header>
+
+  <div class="ctx" id="ctx" aria-label="Context for this month">
+    <span class="ctx-item"><b>U.S. president:</b> <span id="ctxUS"></span></span>
+    <span class="ctx-item"><b id="ctxSovLabel">Soviet leader:</b> <span id="ctxSov"></span></span>
+    <span class="ctx-item" id="ctxClockWrap"><b>Doomsday Clock:</b> <span id="ctxClock"></span></span>
+    <span class="ctx-item"><b>Nuclear-armed:</b> <span id="ctxNukes"></span></span>
+  </div>
+
+  <main class="layout">
+    <section class="mapwrap" id="mapwrap">
+      <svg id="map" role="img" aria-labelledby="mapTitle" tabindex="-1">
+        <title id="mapTitle">World map for the selected month</title>
+        <defs id="defs"></defs>
+        <rect id="ocean" x="-5000" y="-5000" width="10000" height="10000"></rect>
+        <path id="sphere"></path>
+        <g id="gGrat"></g>
+        <g id="gLand"></g>
+        <g id="gUnits"></g>
+        <g id="gAlly"></g>
+        <g id="gBloc"></g>
+        <g id="gCurtain"></g>
+        <g id="gSel"></g>
+        <g id="gLabels"></g>
+        <g id="gNukes"></g>
+        <g id="gEvents"></g>
+      </svg>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+        <button type="button" id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+        <button type="button" id="zoomReset" title="Whole world" aria-label="Show the whole world">⌂</button>
+        <label class="sr" for="region">Jump to region</label>
+        <select id="region" title="Jump to a region">
+          <option value="world">World</option>
+          <option value="europe">Europe</option>
+          <option value="mideast">Middle East</option>
+          <option value="asia">East Asia</option>
+          <option value="seasia">Southeast Asia</option>
+          <option value="southasia">South Asia</option>
+          <option value="africa">Africa</option>
+          <option value="latam">Latin America</option>
+          <option value="namerica">North America</option>
+        </select>
+      </div>
+      <div class="legend" id="legend" aria-label="Map key"></div>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="noscript" id="loading">Loading map…</div>
+    </section>
+
+    <aside class="side" id="side">
+      <div class="tabs" role="tablist" aria-label="Panels">
+        <button type="button" role="tab" id="tab-info" aria-controls="panel-info" aria-selected="true">Details</button>
+        <button type="button" role="tab" id="tab-list" aria-controls="panel-list" aria-selected="false">Events</button>
+        <button type="button" role="tab" id="tab-layers" aria-controls="panel-layers" aria-selected="false">Map options</button>
+        <button type="button" class="closeSide" id="closeSide" aria-label="Close panel">✕</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-info" aria-labelledby="tab-info">
+        <div id="detail"></div>
+        <section class="card" id="changesCard">
+          <h3>What changed this month</h3>
+          <ul id="changes" class="changes"></ul>
+        </section>
+        <section class="card help" id="helpCard">
+          <h3>How to use this map</h3>
+          <ul>
+            <li>Drag the <b>timeline</b> at the bottom, or press ▶ to play. Borders, colors and alliances change month by month.</li>
+            <li>Click a <b>dot</b> to read about an event, or a <b>country</b> to see its alignment and alliances.</li>
+            <li>Use <b>Map options</b> to turn layers on and off and choose which kinds of events to show.</li>
+            <li>Keyboard: <kbd>←</kbd> <kbd>→</kbd> one month, <kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd> one year, <kbd>Space</kbd> play/pause, <kbd>+</kbd> <kbd>−</kbd> zoom.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-list" aria-labelledby="tab-list" hidden>
+        <div class="listtools">
+          <label class="sr" for="search">Search events</label>
+          <input id="search" type="search" placeholder="Search events (e.g. Berlin, missile, Cuba)" maxlength="40" autocomplete="off">
+          <label class="inline"><input type="checkbox" id="listUpTo"> Only up to the current date</label>
+          <p class="muted small" id="listCount"></p>
+        </div>
+        <ol id="eventList" class="eventlist"></ol>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-layers" aria-labelledby="tab-layers" hidden>
+        <section class="card">
+          <h3>Countries</h3>
+          <label class="inline"><input type="checkbox" id="optAlign" checked> Color by Cold War alignment</label>
+          <div class="seg" role="radiogroup" aria-label="Color detail">
+            <label><input type="radio" name="detail" value="detailed" checked> Detailed</label>
+            <label><input type="radio" name="detail" value="simple"> Simple (red / blue / gray)</label>
+          </div>
+          <label class="inline"><input type="checkbox" id="optLabels" checked> Country names</label>
+          <label class="inline"><input type="checkbox" id="optCurtain" checked> Iron Curtain line (1945–1989)</label>
+          <label class="inline"><input type="checkbox" id="optNukes"> Nuclear-armed states ☢</label>
+        </section>
+        <section class="card">
+          <h3>Alliances</h3>
+          <label class="inline"><input type="checkbox" id="optBlocs" checked> NATO and Warsaw Pact members</label>
+          <label for="optAlly">Also show another alliance:</label>
+          <select id="optAlly"></select>
+          <p class="muted small" id="allyAbout"></p>
+          <ul class="members" id="allyMembers"></ul>
+        </section>
+        <section class="card">
+          <h3>Events</h3>
+          <label class="inline"><input type="checkbox" id="optEvents" checked> Show event dots</label>
+          <label for="optScope">Which events:</label>
+          <select id="optScope">
+            <option value="fade">Everything so far (older events fade)</option>
+            <option value="recent">Only the last 12 months, plus ongoing</option>
+            <option value="year">Only this calendar year</option>
+            <option value="now">Only events happening this month</option>
+            <option value="all">All events, 1939–2001</option>
+          </select>
+          <div class="catbtns"><button type="button" id="catAll" class="small">All</button><button type="button" id="catNone" class="small">None</button></div>
+          <div id="catList" class="catlist"></div>
+        </section>
+        <section class="card">
+          <h3>Display</h3>
+          <div class="catbtns">
+            <button type="button" id="themeBtn2" class="small">◐ Light / dark: <span id="themeName2">Auto</span></button>
+            <button type="button" id="aboutBtn2" class="small">Sources &amp; notes</button>
+          </div>
+        </section>
+        <section class="card">
+          <h3>Share this view</h3>
+          <p class="muted small">Copy a link that opens the map at this month (and this event, if one is open).</p>
+          <button type="button" id="copyLink">Copy link</button> <span id="copyMsg" class="muted small" aria-live="polite"></span>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="timeline" id="timeline">
+    <div class="controls">
+      <button type="button" id="prevYear" title="Back one year (Shift+←)" aria-label="Back one year">«</button>
+      <button type="button" id="prevMonth" title="Back one month (←)" aria-label="Back one month">‹</button>
+      <button type="button" id="play" class="play" aria-label="Play">▶</button>
+      <button type="button" id="nextMonth" title="Forward one month (→)" aria-label="Forward one month">›</button>
+      <button type="button" id="nextYear" title="Forward one year (Shift+→)" aria-label="Forward one year">»</button>
+      <label class="sr" for="speed">Speed</label>
+      <select id="speed" title="Playback speed">
+        <option value="700">Slow</option>
+        <option value="300" selected>Normal</option>
+        <option value="120">Fast</option>
+        <option value="40">Very fast</option>
+      </select>
+      <label class="sr" for="eraJump">Jump to era</label>
+      <select id="eraJump" title="Jump to an era"></select>
+      <button type="button" id="prevEvent" class="small" title="Previous event (shown events only)">◀ Event</button>
+      <button type="button" id="nextEvent" class="small" title="Next event (shown events only)">Event ▶</button>
+      <button type="button" id="sideToggle" class="small mobile-only">Panel</button>
+    </div>
+    <div class="track">
+      <svg id="strip" aria-hidden="true"></svg>
+      <label class="sr" for="slider">Month</label>
+      <input type="range" id="slider" min="0" max="755" step="1" value="0">
+    </div>
+  </footer>
+
+  <dialog id="about" aria-labelledby="aboutTitle">
+    <form method="dialog" class="dlg">
+      <h2 id="aboutTitle">Sources &amp; notes</h2>
+      <h3>Borders</h3>
+      <p>Country and colony borders come from the <b>CShapes 2.0</b> dataset (Schvitz, Girardin, Rüegger, Weidmann, Cederman and Gleditsch, “Mapping the International System, 1886–2019,” <i>Journal of Conflict Resolution</i>, 2022), which records the date each border changed. Greenland, the Falkland Islands and background land come from Natural Earth. The map shows each border as it stood in the middle of the selected month. Borders were simplified, so very small islands may be missing.</p>
+      <p>CShapes records <b>internationally recognized</b> borders, not battle lines: during World War II, occupied countries keep their prewar borders, and occupation is shown by color instead.</p>
+      <h3>Alignment colors</h3>
+      <p>Whether a country was “aligned” is a judgment call. In this map, a country is in the <b>Western</b> or <b>Soviet bloc</b> if it had a formal alliance or was clearly controlled by or committed to one side; it <b>leaned</b> one way if it had a friendship treaty, foreign bases, or depended on one side for weapons or aid without full alliance. Communist states that broke with Moscow (Yugoslavia after 1948, China after 1960, Albania after 1961) are shown in orange. Colonies take the color of the power that ruled them. For 1939–1945, blue means the Western Allies, red the USSR, and brown the Axis. Click any country to read why it has its color. Historians disagree about many of these cases, which makes them good material for discussion.</p>
+      <h3>Events and dates</h3>
+      <p>Event descriptions were written for this map from standard histories of the Cold War. Casualty figures are estimates. Dots are placed where an event happened or began; events without one place (such as treaties signed in several capitals) are shown where they were signed or announced.</p>
+      <h3>Other data</h3>
+      <p>Alliance membership dates come from the treaties themselves. The Doomsday Clock times are from the <i>Bulletin of the Atomic Scientists</i>. This app collects no information about you and works offline once loaded.</p>
+      <div class="dlgbtns"><button value="close" class="primary">Close</button></div>
+    </form>
+  </dialog>
+
+  <script src="borders.js"></script>
+  <script src="alignment.js"></script>
+  <script src="alliances.js"></script>
+  <script src="context.js"></script>
+  <script src="events-1.js"></script>
+  <script src="events-2.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
