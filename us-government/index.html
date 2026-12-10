@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How the U.S. Government Works</title>
+  <meta name="description" content="Interactive diagram of the U.S. government: federal, state, local and tribal levels, the three branches and their departments, checks and balances, how each official is chosen, and how it all changed from 1781 to today.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="./">
+      <span class="seal" aria-hidden="true">⚖</span>
+      <span class="brand-text">How the U.S. Government Works <small>Interactive diagram · 1781 to today</small></span>
+    </a>
+    <nav class="mainnav" aria-label="Views" id="nav">
+      <button type="button" data-view="diagram">Diagram</button>
+      <button type="button" data-view="outline">Outline</button>
+      <button type="button" data-view="positions">Who's chosen how</button>
+      <button type="button" data-view="processes">Processes</button>
+      <button type="button" data-view="compare">Then &amp; now</button>
+      <button type="button" data-view="timeline">Timeline</button>
+      <button type="button" data-view="glossary">Glossary</button>
+      <button type="button" data-view="quiz">Quiz</button>
+      <button type="button" data-view="about">Sources</button>
+    </nav>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+  </header>
+
+  <section class="yearbar" id="yearbar" aria-label="Choose a year">
+    <div class="yearrow">
+      <label class="yearlabel" for="yearRange">Year</label>
+      <button type="button" class="iconbtn" id="prevEvent" title="Previous turning point" aria-label="Previous turning point">⏮</button>
+      <div class="rangewrap">
+        <input type="range" id="yearRange" min="1781" max="2026" step="1" aria-describedby="eraLabel">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+      </div>
+      <button type="button" class="iconbtn" id="nextEvent" title="Next turning point" aria-label="Next turning point">⏭</button>
+      <input type="number" id="yearNum" min="1781" max="2026" aria-label="Year (number)">
+      <button type="button" class="btn" id="playBtn" aria-pressed="false">▶ Play</button>
+      <select id="speedSel" aria-label="Play speed"><option value="300">Slow</option><option value="120" selected>Normal</option><option value="40">Fast</option></select>
+    </div>
+    <div class="yearinfo">
+      <span class="era" id="eraLabel"></span>
+      <span class="stats" id="yearStats"></span>
+    </div>
+    <div class="yearevents" id="yearEvents" aria-live="polite"></div>
+  </section>
+
+  <main id="main" tabindex="-1"></main>
+
+  <aside class="panel" id="panel" hidden aria-labelledby="panelTitle">
+    <button type="button" class="iconbtn panelclose" id="panelClose" aria-label="Close details">✕</button>
+    <div id="panelBody"></div>
+  </aside>
+
+  <footer class="foot">
+    <p>For classroom use. Content is current through 2026; offices, laws and court rulings change, so check the linked official sources for the latest. This page collects no information, uses no cookies and needs no account.</p>
+  </footer>
+
+  <script src="data/stats.js"></script>
+  <script src="data/nodes-federal.js"></script>
+  <script src="data/nodes-state-local.js"></script>
+  <script src="data/connections.js"></script>
+  <script src="data/events.js"></script>
+  <script src="data/learn.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

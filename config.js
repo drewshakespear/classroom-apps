@@ -48,6 +48,8 @@ window.CLASSROOM_APPS = [
     description: "Advise President Truman through three Korean War decisions using primary sources, then see what really happened." },
   { slug: "presidents", name: "U.S. Presidents Reference", path: "/presidents/", group: "U.S. Government & History", icon: "🏛️",
     description: "Every president: elections, Congress, cabinet, Supreme Court picks, major events and laws." },
+  { slug: "us-government", name: "How the U.S. Government Works", path: "/us-government/", group: "U.S. Government & History", icon: "⚖️",
+    description: "Interactive diagram of federal, state, local and tribal government: branches, departments, checks and balances, how each official is chosen, and how it changed from 1781 to today." },
   { slug: "quick-response", name: "Quick Response", path: "/quick-response/", group: "Class Activities", icon: "💬", usesSessions: true, hidden: true,
     description: "Answer a question during class. You'll need the class code from your teacher." },
 ];
