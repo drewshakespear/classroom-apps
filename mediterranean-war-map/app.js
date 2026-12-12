@@ -99,6 +99,39 @@
   }
   for (const u of M.units) el("path", { d: u.d }, borders);
 
+  // ---------- period-map touches: 5° graticule + printed-paper texture ----------
+  const GRAT_LON = [], GRAT_LAT = [];
+  for (let lon = -20; lon <= 60; lon += 5) GRAT_LON.push(lon);
+  for (let lat = 0; lat <= 50; lat += 5) GRAT_LAT.push(lat);
+  (function drawGraticule() {
+    let d = "";
+    for (const lon of GRAT_LON) { const [x0, y0] = proj(lon, M.lat0), [, y1] = proj(lon, M.lat1); d += `M${x0.toFixed(1)} ${y0.toFixed(1)}V${y1.toFixed(1)}`; }
+    for (const lat of GRAT_LAT) { const [x0, y] = proj(M.lon0, lat), [x1] = proj(M.lon1, lat); d += `M${x0.toFixed(1)} ${y.toFixed(1)}H${x1.toFixed(1)}`; }
+    el("path", { d }, $("grat"));
+    // paper grain + faint mottling, generated locally (no image files, no network)
+    const paper = "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'>" +
+      "<filter id='g' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/>" +
+      "<feColorMatrix values='0 0 0 0 .42 0 0 0 0 .31 0 0 0 0 .14 0 0 0 1.1 -.42'/></filter>" +
+      "<filter id='m' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='.013' numOctaves='3' seed='7' stitchTiles='stitch'/>" +
+      "<feColorMatrix values='0 0 0 0 .5 0 0 0 0 .37 0 0 0 0 .16 0 0 0 .8 -.36'/></filter>" +
+      "<rect width='300' height='300' filter='url(#m)'/><rect width='300' height='300' filter='url(#g)'/></svg>";
+    $("paperimg").setAttribute("href", "data:image/svg+xml," + encodeURIComponent(paper));
+  })();
+  const gratLbls = $("gratlbls"), paperPat = $("paperpat");
+  const degLabel = (v, pos, neg) => (v === 0 ? "0°" : Math.abs(v) + "°" + (v > 0 ? pos : neg));
+  function renderGraticuleLabels() {
+    gratLbls.replaceChildren();
+    if (cw < 760) return;
+    for (const lon of GRAT_LON) {
+      const X = sx(proj(lon, 0)[0]);
+      if (X > 210 && X < cw - 100) el("text", { class: "gratlbl", x: X.toFixed(1), y: ch - 10, "text-anchor": "middle", text: degLabel(lon, "E", "W") }, gratLbls);
+    }
+    for (const lat of GRAT_LAT) {
+      const Y = sy(proj(0, lat)[1]);
+      if (Y > 150 && Y < ch - 90) el("text", { class: "gratlbl", x: 12, y: (Y - 4).toFixed(1), text: degLabel(lat, "N", "S") }, gratLbls);
+    }
+  }
+
   function paintLand() {
     const m = state.month, prevM = Math.max(0, m - 1);
     for (const r of REG) {
@@ -374,6 +407,8 @@
     raf = 0;
     const s = state.s, z = s / state.sInit;
     world.setAttribute("transform", `translate(${state.tx} ${state.ty}) scale(${s})`);
+    paperPat.setAttribute("patternTransform", `translate(${state.tx.toFixed(1)} ${state.ty.toFixed(1)})`);
+    renderGraticuleLabels();
     // labels: shown by zoom level; on small screens, skip any that would overlap a more important one
     const zl = Math.min(z, s / 0.8), placed = [], cities = !labelsG.classList.contains("nocity");
     for (const L of labelEls) {
