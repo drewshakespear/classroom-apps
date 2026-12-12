@@ -60,6 +60,27 @@
     p.dataset.name = u.name;
   }
 
+  // ---------- graticule (lines of latitude and longitude, as on a period chart) ----------
+  const gratG = $("grat"), gratLbl = $("gratlbl");
+  const GW = proj(M.lon1, 0)[0], GH = proj(M.lon0, M.lat0)[1];
+  for (let lon = 60; lon <= 270; lon += 10) { const x = proj(lon > 180 ? lon - 360 : lon, 0)[0]; el("path", { class: "grat", d: `M${x} 0V${GH}` }, gratG); }
+  for (let lat = -30; lat <= 60; lat += 10) { if (lat === 0) continue; const y = proj(M.lon0, lat)[1]; el("path", { class: "grat", d: `M0 ${y}H${GW}` }, gratG); }
+  for (const lat of [0, 23.44, -23.44]) { const y = proj(M.lon0, lat)[1]; el("path", { class: "grat major", d: `M0 ${y}H${GW}` }, gratG); }
+  const lonName = (l) => (l === 180 ? "180°" : l < 180 ? l + "°E" : (360 - l) + "°W");
+  const latName = (l) => (l === 0 ? "0°" : Math.abs(l) + (l > 0 ? "°N" : "°S"));
+  function renderGraticuleLabels() {
+    gratLbl.replaceChildren();
+    const px10 = state.s * K * rad(10), step = px10 < 30 ? 30 : px10 < 60 ? 20 : 10;
+    for (let lon = 60; lon <= 270; lon += step) {
+      const X = sx(proj(lon > 180 ? lon - 360 : lon, 0)[0]);
+      if (X > 24 && X < cw - 24) el("text", { class: "gratlbl", x: X, y: 24, "text-anchor": "middle", text: lonName(lon) }, gratLbl);
+    }
+    for (let lat = -30; lat <= 60; lat += step) {
+      const Y = sy(proj(M.lon0, lat)[1]);
+      if (Y > 36 && Y < ch - 12) el("text", { class: "gratlbl", x: 14, y: Y - 4, text: latName(lat) }, gratLbl);
+    }
+  }
+
   // ---------- map labels: [text, lon, lat, kind, minZoom, maxZoom] ----------
   const LABELS = [
     ["Soviet Union", 112, 55.5, "country big", 0], ["Mongolia", 103.5, 46.5, "country", 0], ["Tannu Tuva", 94, 51.8, "country", 1.8],
@@ -90,6 +111,8 @@
     ["Java", 110, -7.4, "island", 2.2], ["Celebes", 120.6, -2.2, "island", 1.6], ["New Guinea", 140.5, -5.2, "island", 0, 2],
     ["New Britain", 150.3, -5.9, "island", 2.2], ["New Ireland", 152.6, -3.4, "island", 3], ["Bismarck Archipelago", 149, -2.9, "island", 1.8],
     ["Halmahera", 128.4, 0.9, "island", 3], ["Sakhalin", 142.8, 51.5, "island", 2.4], ["Okinawa", 128.2, 26.6, "island", 3.2],
+    // special parallels
+    ["Equator", -166, 0.9, "line", 0], ["Tropic of Cancer", -138, 24.3, "line", 0], ["Tropic of Capricorn", -152, -22.6, "line", 0],
     // seas
     ["PACIFIC  OCEAN", -170, 35, "sea", 0], ["PACIFIC  OCEAN", 185, -10, "sea", 1.3], ["Bering Sea", -178, 57.5, "sea", 0], ["Gulf of Alaska", -146, 56.5, "sea", 1],
     ["Sea of Japan", 134.5, 40.6, "sea", 1.6], ["East China Sea", 125.6, 29.5, "sea", 1.6], ["Yellow Sea", 123.4, 35.6, "sea", 2.2],
@@ -117,7 +140,7 @@
   for (const [name, lon, lat, minZ] of CITIES) {
     const [x, y] = proj(lon, lat);
     const g = el("g", {}, labelsG);
-    el("circle", { r: 2.2, class: "citydot" }, g);
+    el("circle", { r: 2.8, class: "citydot" }, g);
     el("text", { class: "lbl city", x: 5, y: 3.5, text: name }, g);
     labelEls.push({ t: g, x, y, minZ, maxZ: 99, city: true });
   }
@@ -164,7 +187,9 @@
   function clampView() {
     const s = state.s, w = M.width * s, hh = M.height * s;
     state.tx = w <= cw ? (cw - w) / 2 : Math.min(0, Math.max(cw - w, state.tx));
-    state.ty = hh <= ch ? (ch - hh) / 2 : Math.min(0, Math.max(ch - hh, state.ty));
+    // on phones the event sheet covers the bottom of the map, so allow panning the map up behind it
+    const pad = !info.hidden && window.innerWidth <= 760 ? info.getBoundingClientRect().height : 0;
+    state.ty = hh + pad <= ch ? (ch - hh) / 2 : Math.min(0, Math.max(ch - hh - pad, state.ty));
   }
   function zoomAt(px, py, f) {
     const ns = Math.max(state.sMin, Math.min(state.sInit * 18, state.s * f));
@@ -256,6 +281,7 @@
     raf = 0;
     const s = state.s, z = s / state.sInit;
     world.setAttribute("transform", `translate(${state.tx} ${state.ty}) scale(${s})`);
+    renderGraticuleLabels();
     for (const L of labelEls) {
       const X = sx(L.x), Y = sy(L.y);
       const show = z >= L.minZ && z < L.maxZ && X > -150 && X < cw + 150 && Y > -40 && Y < ch + 40;
@@ -332,7 +358,7 @@
     vis.forEach((e) => { if (e.m0 === cur && !want.includes(e)) want.push(e); });
     for (const e of want) {
       if (e.dx === undefined) continue;
-      const w = e.name.length * 6.6 + 4, right = e.dx + 12 + w < cw - 56;
+      const w = e.name.length * 7.2 + 4, right = e.dx + 12 + w < cw - 56;
       const x0 = right ? e.dx + 12 : e.dx - 12 - w, y0 = e.dy - 9;
       const box = [x0, y0, x0 + w, y0 + 16];
       if (boxes.some((b) => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;
@@ -357,14 +383,16 @@
     const shape = e.side === "jp" ? el("path", { d: "M7 0 L14 7 L7 14 L0 7 Z" }, sw) : el("circle", { cx: 7, cy: 7, r: 6 }, sw);
     shape.style.fill = `var(--c-${e.campaign})`;
     chip.append(sw, document.createTextNode(campById[e.campaign].name));
-    chip.appendChild(h("span", { class: "tag", text: e.side === "jp" ? "Japanese attack" : "Allied operation" }));
+    chip.parentNode.querySelectorAll(".tag").forEach((t) => t.remove());
+    chip.parentNode.appendChild(h("span", { class: e.side === "jp" ? "tag jp" : "tag", text: e.side === "jp" ? "Japanese attack" : "Allied operation" }));
+    info.style.setProperty("--camp", `var(--c-${e.campaign})`);
     $("info-title").textContent = e.name;
     $("info-when").textContent = e.dates;
     $("info-desc").textContent = e.desc;
     const pb = $("info-path"); pb.replaceChildren();
     const nodes = state.path.nodes;
     if (nodes.length > 1) {
-      h("h3", { text: e.side === "jp" ? "Japanese advance to here" : "Path of forces to here" }, pb);
+      h("h3", { text: e.side === "jp" ? "Route of Japanese advance" : "Route of advance" }, pb);
       const ol = h("ol", {}, pb);
       nodes.forEach((n) => {
         const li = h("li", { class: n.id === id ? "cur" : "" }, ol);
@@ -389,7 +417,7 @@
     }
     schedule();
   }
-  function deselect() { state.selected = null; state.path = null; info.hidden = true; schedule(); }
+  function deselect() { state.selected = null; state.path = null; info.hidden = true; clampView(); schedule(); }
   function updateNav() {
     const vis = visibleEvents().filter((e) => !state.hidden.has(e.campaign)), i = vis.findIndex((e) => e.id === state.selected);
     $("info-prev").disabled = i <= 0; $("info-next").disabled = i < 0 || i >= vis.length - 1;
