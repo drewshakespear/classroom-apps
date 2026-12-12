@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Trenches of the Western Front</title>
+  <meta name="description" content="Interactive trench map of a First World War British and German trench system on the Western Front, 1915 to 1918.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛏️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-text">The Trenches of the Western Front <small>A British &amp; German trench system · 1915–1918</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Sections">
+      <button type="button" data-tab="map" aria-current="page">Trench map</button>
+      <button type="button" data-tab="section">Cross-section</button>
+      <button type="button" data-tab="learn">How it worked</button>
+      <button type="button" data-tab="life">Daily life</button>
+      <button type="button" data-tab="glossary">Glossary</button>
+      <button type="button" data-tab="quiz">Quiz</button>
+      <button type="button" data-tab="sources">Sources</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- ======================= MAP ======================= -->
+    <section id="mapView" class="mapview">
+      <div class="mapcol">
+        <div class="toolbar" role="toolbar" aria-label="Map controls">
+          <div class="seg" id="eraSeg" role="group" aria-label="Year">
+            <button type="button" data-era="1915" aria-pressed="false">1915</button>
+            <button type="button" data-era="1916" aria-pressed="true">1916</button>
+            <button type="button" data-era="1917" aria-pressed="false">1917–18</button>
+          </div>
+          <button type="button" class="btn" id="tourBtn" aria-haspopup="true" aria-expanded="false">▶ Guided tours</button>
+          <button type="button" class="btn" id="attackBtn">⚔ Attack simulator</button>
+          <button type="button" class="btn" id="measureBtn" aria-pressed="false" title="Measure the distance between two points">📏 Measure</button>
+          <button type="button" class="btn" id="findBtn" aria-pressed="false" title="A challenge: find features on the map">🎯 Find it</button>
+          <button type="button" class="btn" id="customBtn" aria-haspopup="true" aria-expanded="false">⚙ Customize</button>
+        </div>
+
+        <div class="popover" id="tourMenu" hidden>
+          <h3>Guided tours</h3>
+          <p class="small muted">Step-by-step journeys through the trench system.</p>
+          <div id="tourList" class="tour-list"></div>
+          <div class="pop-foot"><span></span><button type="button" class="btn ghost pop-close">Close</button></div>
+        </div>
+
+        <div class="popover wide" id="customMenu" hidden>
+          <h3>Customize the map</h3>
+          <div class="opt-grid">
+            <fieldset>
+              <legend>Map style</legend>
+              <label><input type="radio" name="mapstyle" value="paper" checked> 1916 trench map (paper)</label>
+              <label><input type="radio" name="mapstyle" value="aerial"> Aerial photograph</label>
+              <label><input type="radio" name="mapstyle" value="modern"> Modern diagram</label>
+            </fieldset>
+            <fieldset>
+              <legend>Show on the map</legend>
+              <label><input type="checkbox" id="optLabels" checked> Labels</label>
+              <label><input type="checkbox" id="optTrenchNames" checked> Trench names</label>
+              <label><input type="checkbox" id="optGrid"> Map grid squares</label>
+              <label><input type="checkbox" id="optFire"> Machine-gun fields of fire</label>
+              <label><input type="checkbox" id="optRange"> Artillery ranges</label>
+              <label><input type="checkbox" id="optContours" checked> Contour lines (height)</label>
+              <label><input type="checkbox" id="optMini" checked> Mini-map</label>
+            </fieldset>
+            <fieldset>
+              <legend>Atmosphere</legend>
+              <label for="optTime">Time of day: <strong id="timeLbl">Noon</strong></label>
+              <input type="range" id="optTime" min="0" max="23.5" step="0.5" value="12">
+              <label><input type="checkbox" id="optRain"> Rain &amp; mud</label>
+              <label><input type="checkbox" id="optSmoke" checked> Drifting smoke</label>
+              <label><input type="checkbox" id="optSound"> Sound of distant guns</label>
+            </fieldset>
+            <fieldset>
+              <legend>Reading</legend>
+              <label for="optSize">Label size</label>
+              <input type="range" id="optSize" min="0.8" max="1.6" step="0.1" value="1">
+              <label><input type="checkbox" id="optCB"> Colour-blind-friendly colours</label>
+              <label><input type="checkbox" id="optMotion"> Reduce motion</label>
+            </fieldset>
+          </div>
+          <div class="pop-foot"><p class="small muted">Settings last until you close this page. Nothing is saved.</p><button type="button" class="btn primary pop-close">Done</button></div>
+        </div>
+
+        <div class="mapwrap" id="mapWrap">
+          <svg id="map" role="application" tabindex="0" aria-label="Trench map. Drag or use the arrow keys to move, scroll or press plus and minus to zoom. Click a feature for details. The Key lists every feature."></svg>
+          <div class="fx" id="fx" aria-hidden="true"><div class="fx-tint" id="fxTint"></div><div class="fx-rain" id="fxRain"></div><div class="fx-vignette"></div></div>
+          <div class="titleblock" aria-hidden="true">
+            <div class="tb-1">TRENCH MAP</div>
+            <div class="tb-2" id="tbEra">Corrected to 1 June 1916</div>
+            <div class="tb-3">Representative sector · Scale 1:10,000 (to-scale band)</div>
+          </div>
+          <div class="zoom">
+            <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" id="zoomHome" aria-label="Show the whole map" title="Whole map">⌂</button>
+            <button type="button" id="zoomFront" class="wide" title="Zoom to the front lines">Front</button>
+          </div>
+          <svg class="compass" viewBox="-30 -30 60 60" aria-hidden="true"><circle r="22" class="c-ring"/><path d="M0 -26 L6 0 L0 -4 L-6 0Z" class="c-n"/><path d="M0 26 L6 0 L0 4 L-6 0Z" class="c-s"/><text y="-14" text-anchor="middle" class="c-t">N</text></svg>
+          <div class="scalebar" id="scalebar" aria-hidden="true"><div class="sb-bar" id="sbBar"></div><span id="sbText">100 yards</span></div>
+          <div class="readout" id="readout" aria-live="off">Move over the map to read a grid reference</div>
+          <svg class="minimap" id="minimap" aria-label="Mini-map: click to jump"></svg>
+          <div class="tip" id="tip" role="tooltip" hidden></div>
+          <div class="banner" id="banner" hidden></div>
+        </div>
+
+        <div class="tourbar" id="tourBar" hidden>
+          <div class="tb-head"><strong id="tourTitle"></strong> <span class="muted small" id="tourCount"></span></div>
+          <h3 id="tourStepTitle"></h3>
+          <p id="tourText"></p>
+          <div class="tb-btns">
+            <button type="button" class="btn" id="tourPrev">← Back</button>
+            <button type="button" class="btn primary" id="tourNext">Next →</button>
+            <button type="button" class="btn ghost" id="tourEnd">End tour</button>
+          </div>
+        </div>
+
+        <div class="attackbar" id="attackBar" hidden>
+          <div class="ab-row">
+            <strong>Attack simulator</strong>
+            <div class="seg" id="atkSeg" role="group" aria-label="Choose a year for the attack">
+              <button type="button" data-atk="1916" aria-pressed="true">July 1916 tactics</button>
+              <button type="button" data-atk="1918" aria-pressed="false">1917–18 tactics</button>
+            </div>
+            <button type="button" class="btn ghost" id="atkClose">Close</button>
+          </div>
+          <div class="ab-row">
+            <button type="button" class="btn primary" id="atkPlay">▶ Play</button>
+            <label class="sr-only" for="atkTime">Time</label>
+            <input type="range" id="atkTime" min="0" max="1000" step="1" value="0">
+            <span class="clock" id="atkClock">06:25</span>
+          </div>
+          <p id="atkText" aria-live="polite"></p>
+          <p class="small muted">A simplified, schematic animation to show ideas. It does not show a real battle or predict real casualties.</p>
+        </div>
+      </div>
+
+      <aside class="panel" id="panel">
+        <div class="seg panel-seg" role="tablist" aria-label="Panel">
+          <button type="button" id="pKeyBtn" role="tab" aria-selected="true">Key &amp; layers</button>
+          <button type="button" id="pInfoBtn" role="tab" aria-selected="false">Details</button>
+        </div>
+        <div id="pKey">
+          <label class="search"><span class="sr-only">Search features</span><input type="search" id="keySearch" placeholder="Search the key…" autocomplete="off"></label>
+          <div class="side-toggles" role="group" aria-label="Sides">
+            <label><input type="checkbox" id="showBrit" checked> <span class="sw brit"></span> British</label>
+            <label><input type="checkbox" id="showGer" checked> <span class="sw ger"></span> German</label>
+          </div>
+          <div id="keyList"></div>
+        </div>
+        <div id="pInfo" hidden aria-live="polite"></div>
+      </aside>
+    </section>
+
+    <!-- ======================= CROSS-SECTION ======================= -->
+    <section id="sectionView" class="page-wide" hidden>
+      <div class="sec-main">
+        <div class="sec-bar">
+          <h1>Inside a front-line trench</h1>
+          <div class="seg" id="secSide" role="group" aria-label="Which side">
+            <button type="button" data-sec="brit" aria-pressed="true">British trench</button>
+            <button type="button" data-sec="ger" aria-pressed="false">German trench &amp; deep dugout</button>
+          </div>
+        </div>
+        <p class="small muted">Click any part of the drawing. The drawing is a schematic, not to exact scale; the soldier is about 5 ft 8 in (1.73 m) tall.</p>
+        <div class="sec-diagram"><svg id="secSvg" role="group" aria-label="Cross-section of a trench"></svg></div>
+        <h2>Seen from above: one stretch of front line</h2>
+        <p class="small muted">Click a part. The enemy is at the top.</p>
+        <div class="sec-diagram"><svg id="planSvg" role="group" aria-label="Plan view of a stretch of trench"></svg></div>
+      </div>
+      <aside class="panel" id="secPanel" aria-live="polite"></aside>
+    </section>
+
+    <!-- ======================= LEARN ======================= -->
+    <section id="learnView" hidden>
+      <div class="page narrow paperpage">
+        <h1>How the trench system worked</h1>
+        <nav class="toc" aria-label="On this page">
+          <a href="#l-why">Why trenches?</a> · <a href="#l-layers">The layers</a> · <a href="#l-compare">British &amp; German</a> · <a href="#l-change">How it changed</a> · <a href="#l-deadlock">Breaking the deadlock</a> · <a href="#l-numbers">By the numbers</a> · <a href="#l-think">Think about it</a>
+        </nav>
+
+        <h2 id="l-why">Why trenches?</h2>
+        <p>When war began in August 1914, both sides expected a short war of movement. The German army swept through Belgium into France, but was stopped at the Battle of the Marne in September. Each side then tried to get around the other's northern flank, a series of battles called the <strong>"race to the sea"</strong>. By November 1914 there was no open flank left: a line of trenches ran about 450 miles (720 km) from the Belgian coast to the Swiss border.</p>
+        <p>The reason was firepower. Rifles, machine guns and quick-firing artillery made it almost suicidal to stand up in the open. A soldier in a hole in the ground was far safer than one advancing toward him. Defence had become much stronger than attack, and for most of the next four years, neither side could break through.</p>
+
+        <h2 id="l-layers">The layers of a trench system</h2>
+        <p>A trench system was not one trench but a deep belt of them. Moving from the enemy back toward home, a British soldier would find:</p>
+        <ol class="layers">
+          <li><strong>No man's land</strong>: the cratered ground between the armies, usually 100–400 yards wide.</li>
+          <li><strong>Barbed wire</strong>: belts of wire in front of each line, to slow attackers under fire.</li>
+          <li><strong>Saps and listening posts</strong>: short trenches pushed out into no man's land.</li>
+          <li><strong>The front line (fire trench)</strong>: built in bays and traverses, with a fire step for sentries.</li>
+          <li><strong>The support line</strong>: about 70–100 yards back, with dugouts, headquarters and aid posts.</li>
+          <li><strong>The reserve line</strong>: several hundred yards further back, for troops ready to counter-attack.</li>
+          <li><strong>Communication trenches</strong>: zig-zag trenches linking all of these to the rear.</li>
+          <li><strong>The rear area</strong>: artillery (1–5 miles back), headquarters, dumps, railways, hospitals and rest camps.</li>
+        </ol>
+        <p>Soldiers did not stay in the front line for long. Units <strong>rotated</strong>: a few days in the front line, a few in support, then reserve and rest. See the <em>Daily life</em> tab.</p>
+
+        <h2 id="l-compare">British and German trenches compared</h2>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th scope="col"></th><th scope="col">British</th><th scope="col">German</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ground</th><td>Often lower, wetter ground</td><td>Often higher ground chosen in 1914, with better views and drainage</td></tr>
+              <tr><th scope="row">Attitude</th><td>Trenches seen as temporary: the aim was to attack and drive the Germans out of France and Belgium</td><td>Holding captured land, so trenches were built to last</td></tr>
+              <tr><th scope="row">Dugouts</th><td>Mostly shallow until 1916–17</td><td>Deep dugouts 20–40 ft underground by 1916; concrete pillboxes in 1917</td></tr>
+              <tr><th scope="row">Wire</th><td>Thinner belts</td><td>Thick belts, often 30 yards or more deep</td></tr>
+              <tr><th scope="row">Depth</th><td>Front, support and reserve lines</td><td>Several complete positions, each with three lines, miles apart</td></tr>
+              <tr><th scope="row">1917–18</th><td>Learned defence in depth in 1918</td><td>Defence in depth: outpost zone, battle zone, counter-attack divisions</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">French trenches, which held most of the Western Front, followed similar principles.</p>
+
+        <h2 id="l-change">How trench warfare changed, 1914–1918</h2>
+        <ul class="timeline">
+          <li><strong>1914:</strong> Shallow, scattered rifle pits become a continuous line. Christmas Truce in parts of the British line.</li>
+          <li><strong>1915:</strong> Systems of front, support and reserve trenches. First large-scale gas attack (Ypres, April). Shell shortage in Britain. Failed attacks at Neuve Chapelle, Aubers Ridge and Loos.</li>
+          <li><strong>1916:</strong> Verdun (February–December) and the Somme (July–November). Deep German dugouts and Second Positions. Steel helmets, Lewis guns and Stokes mortars become standard. First tanks (15 September).</li>
+          <li><strong>1917:</strong> Germans withdraw to the Hindenburg Line and adopt defence in depth with concrete pillboxes. Canadians take Vimy Ridge (April), mines at Messines (June), the mud of Passchendaele (July–November), massed tanks at Cambrai (November). Mustard gas introduced.</li>
+          <li><strong>1918:</strong> German spring offensives use "stormtroopers" and short, intense bombardments to break through, but run out of men and supplies. From August, Allied all-arms attacks (infantry, artillery, tanks, aircraft) push the Germans back. Armistice, 11 November 1918.</li>
+        </ul>
+
+        <h2 id="l-deadlock">Why was it so hard to break through?</h2>
+        <ul>
+          <li><strong>Defenders could move faster than attackers.</strong> Defenders brought up reserves by railway; attackers had to walk across the shattered ground they had just captured.</li>
+          <li><strong>Bombardments warned the enemy.</strong> A long bombardment told the enemy where an attack was coming, and churned up the ground the attackers had to cross.</li>
+          <li><strong>Wire and machine guns.</strong> Uncut wire held attackers in the open where machine guns could hit them.</li>
+          <li><strong>Communications.</strong> Once troops left their trenches, commanders lost contact. Telephone wires were cut, and runners took hours.</li>
+          <li><strong>The solution</strong> was not one wonder weapon but combining many: accurate artillery (creeping barrages, counter-battery fire, surprise), small infantry units with their own firepower, tanks, aircraft and better supply. By 1918 the Allies had learned to use them together.</li>
+        </ul>
+
+        <h2 id="l-numbers">By the numbers</h2>
+        <div class="stats">
+          <div><strong>~450 mi</strong><span>Length of the Western Front (about 720 km)</span></div>
+          <div><strong>25,000+ mi</strong><span>Estimated total length of all trenches dug on the Western Front (estimates vary widely)</span></div>
+          <div><strong>100–400 yd</strong><span>Usual width of no man's land</span></div>
+          <div><strong>~7 ft</strong><span>Typical depth of a front-line trench (about 2 m)</span></div>
+          <div><strong>~57,000</strong><span>British casualties on 1 July 1916, first day of the Somme (about 19,000 killed)</span></div>
+          <div><strong>~66 lb</strong><span>Equipment many British soldiers carried in the attack on 1 July 1916 (about 30 kg)</span></div>
+        </div>
+
+        <h2 id="l-think">Think about it</h2>
+        <ol>
+          <li>Look at the trench map. Why do you think the front line was never dug in a straight line?</li>
+          <li>Use the measure tool to find the width of no man's land in three places. Why might it be narrower in some places than others?</li>
+          <li>Switch between 1915, 1916 and 1917–18. List three things that change and explain why.</li>
+          <li>Run the attack simulator with both sets of tactics. What made the 1917–18 attack more likely to succeed?</li>
+          <li>Follow the "chain of evacuation" for a wounded soldier. Why might it take many hours to reach a surgeon?</li>
+          <li>Why did the Germans build deeper and stronger trenches than the British in 1915–16?</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ======================= DAILY LIFE ======================= -->
+    <section id="lifeView" hidden>
+      <div class="page paperpage">
+        <h1>Daily life in the trenches</h1>
+        <p>Life in the front line followed a strict routine, built around the danger of attack at dawn and dusk. Most of the work happened at night. Click "See it on the map" to jump to that place at that time of day.</p>
+        <div class="life-grid">
+          <div>
+            <h2>A day and a night in the front line</h2>
+            <ol class="routine" id="routineList"></ol>
+          </div>
+          <div>
+            <h2>The rotation</h2>
+            <p class="small">Soldiers did not live in the front line all the time. An example month for a British battalion in 1916 (it varied a lot):</p>
+            <div class="rotation" id="rotation" role="img" aria-label="Example month: 4 days front line, 4 days support, 8 days reserve, 14 days rest."></div>
+            <div class="rot-legend" id="rotLegend"></div>
+            <h2>Dangers and hardships</h2>
+            <div class="hazards" id="hazards"></div>
+            <h2>A poet's view</h2>
+            <blockquote class="quote">The darkness crumbles away. / It is the same old druid Time as ever, / Only a live thing leaps my hand, / A queer sardonic rat,<cite>Isaac Rosenberg, "Break of Day in the Trenches" (1916). Rosenberg was killed in action in 1918.</cite></blockquote>
+            <blockquote class="quote">And hope, with furtive eyes and grappling fists, / Flounders in mud. O Jesus, make it stop!<cite>Siegfried Sassoon, "Attack" (1918)</cite></blockquote>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= GLOSSARY ======================= -->
+    <section id="glossaryView" hidden>
+      <div class="page narrow paperpage">
+        <h1>Glossary &amp; trench slang</h1>
+        <label class="search"><span class="sr-only">Search the glossary</span><input type="search" id="glossSearch" placeholder="Search words…" autocomplete="off"></label>
+        <dl class="gloss" id="glossList"></dl>
+      </div>
+    </section>
+
+    <!-- ======================= QUIZ ======================= -->
+    <section id="quizView" hidden>
+      <div class="page narrow paperpage">
+        <h1>Check your understanding</h1>
+        <p>Answer the questions, or try the <button type="button" class="linkbtn" id="quizFind">🎯 Find it on the map</button> challenge. Your answers stay on this device and are not saved or sent anywhere.</p>
+        <div id="quizBox"></div>
+      </div>
+    </section>
+
+    <!-- ======================= SOURCES ======================= -->
+    <section id="sourcesView" hidden>
+      <div class="page narrow paperpage">
+        <h1>Sources &amp; notes</h1>
+        <p>The map is a <strong>representative composite</strong>, not a real place. Its layout, distances and features are based on British and German trench systems on the Somme and in Flanders in 1915–1918. The village, wood, farm and trench names are invented in the style of the time. Where sources give different figures, this app uses widely cited ones and says "about".</p>
+        <ul class="sources">
+          <li>General Staff (British Army), <cite>Notes for Infantry Officers on Trench Warfare</cite> (1916), and <cite>SS 143: Instructions for the Training of Platoons for Offensive Action</cite> (1917).</li>
+          <li>Peter Chasseaud, <cite>Topography of Armageddon: A British Trench Map Atlas of the Western Front 1914–1918</cite> (1991), and <cite>Rats Alley: Trench Names of the Western Front, 1914–1918</cite> (2006).</li>
+          <li>Paddy Griffith, <cite>Battle Tactics of the Western Front: The British Army's Art of Attack 1916–18</cite> (1994).</li>
+          <li>John Ellis, <cite>Eye-Deep in Hell: Trench Warfare in World War I</cite> (1976).</li>
+          <li>Tony Ashworth, <cite>Trench Warfare 1914–1918: The Live and Let Live System</cite> (1980).</li>
+          <li>Richard Holmes, <cite>Tommy: The British Soldier on the Western Front 1914–1918</cite> (2004).</li>
+          <li>Peter Barton, Peter Doyle and Johan Vandewalle, <cite>Beneath Flanders Fields: The Tunnellers' War 1914–1918</cite> (2004).</li>
+          <li>Jack Sheldon, <cite>The German Army on the Somme 1914–1916</cite> (2005).</li>
+          <li>Martin Middlebrook, <cite>The First Day on the Somme</cite> (1971).</li>
+          <li>Imperial War Museums (London), the National WWI Museum and Memorial (Kansas City), and the Commonwealth War Graves Commission.</li>
+          <li>Poems: Wilfred Owen, "Dulce et Decorum Est"; John McCrae, "In Flanders Fields"; Siegfried Sassoon, "The General" and "Attack"; Isaac Rosenberg, "Break of Day in the Trenches". All are in the public domain.</li>
+        </ul>
+        <h2>About the map</h2>
+        <p>Between the two dashed <em>scale-break</em> lines, the map is drawn roughly to scale (1 unit = 1 yard): no man's land, the wire and the trench lines. The rear areas above and below are squeezed about 10 to 1 so that the artillery and headquarters fit on the page. The measuring tool allows for this. Trench widths, symbols and labels are enlarged so they can be seen. Contour heights are illustrative.</p>
+        <p>The colours copy British trench maps of 1916–18, which printed German trenches in red. British trenches are shown in blue (on real maps they were often left off for security).</p>
+        <h2>Privacy</h2>
+        <p>This page needs no account, collects no information and saves nothing. Your settings and quiz answers are forgotten when you close the page, and nothing you click leaves your device. The "distant guns" sound is generated by your browser; no audio is downloaded.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="geometry.js"></script>
+  <script src="map.js"></script>
+  <script src="section.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
