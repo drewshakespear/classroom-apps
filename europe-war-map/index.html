@@ -9,29 +9,34 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
   <style>
     :root {
-      --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eef0f3; --text: #191919; --muted: #5d6270; --border: #d9dce3;
-      --accent: #1b64be; --ocean: #d3e4f0; --ocean-text: #4d7393; --land-stroke: #6f6c63; --label: #2c2c2c; --label-halo: rgba(255,255,255,.85);
-      --path: #10243d; --path-halo: #ffffff; --ax-path: #c42b2c; --line-al: #1d4f91; --line-ax: #a51d1d; --route: #5b3f8f;
-      --g-uk: #c6daef; --g-fr: #ddd2f0; --g-it: #cfe5c2; --g-de: #e5c3bf; --g-es: #f3dcb0; --g-pt: #f2e6a6; --g-be: #f2cfe0; --g-su: #e3dfc3; --g-dk: #f6d3b8; --g-ot: #e5e3db;
-      --plain-land: #ebe7dc; --chg: #111;
+      --bg: #e9dfc8; --surface: #f8f3e6; --surface-2: #ede4cf; --text: #221f19; --muted: #5b5242; --border: #c4b48f;
+      --accent: #7a5a14; --on-accent: #fffaf0; --ocean: #c3cfca; --ocean-text: #46605d; --land-stroke: #6b5f48; --label: #29241b; --label-halo: rgba(248,243,230,.85);
+      --path: #1f2a3a; --path-halo: #f8f3e6; --ax-path: #b3261e; --line-al: #1d4a86; --line-ax: #9e1c1c; --route: #5b3f8f;
+      --g-uk: #bfd0e2; --g-fr: #d6cde3; --g-it: #cadcb9; --g-de: #ddbdb2; --g-es: #ead5ab; --g-pt: #e8dca3; --g-be: #e6c9d2; --g-su: #dcd5b6; --g-dk: #ecceb0; --g-ot: #ddd6c4;
+      --plain-land: #e6dcc4; --chg: #111;
+      --bar: #3b4026; --bar-2: #2e321d; --bar-text: #efe6cc; --bar-muted: #c9bf9f; --bar-border: #5b6040; --grat: rgba(60,70,66,.22); --frame: #5d533f;
+      --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+      --serif: Georgia, "Times New Roman", Times, serif; --mono: "Courier New", Courier, "Liberation Mono", monospace;
       color-scheme: light;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #0b0b0b; --surface: #191919; --surface-2: #262626; --text: #efefef; --muted: #a3a3a3; --border: #333;
-        --accent: #6aabf1; --ocean: #0f1c28; --ocean-text: #7ea3c4; --land-stroke: #8a877e; --label: #ececec; --label-halo: rgba(10,14,20,.85);
-        --path: #f4f7fb; --path-halo: #0b0b0b; --ax-path: #ff7b7b; --line-al: #8fbaf3; --line-ax: #ff8a8a; --route: #c3a6f5;
-        --g-uk: #2b4561; --g-fr: #433a5a; --g-it: #33503a; --g-de: #5c3532; --g-es: #5a4327; --g-pt: #575029; --g-be: #5a3546; --g-su: #46452e; --g-dk: #5e4130; --g-ot: #3a3936;
-        --plain-land: #3a3934; --chg: #fff;
+        --bg: #12140d; --surface: #1d2017; --surface-2: #282b20; --text: #ebe3cc; --muted: #b0a78d; --border: #3e4230;
+        --accent: #d1a94a; --on-accent: #1a1810; --ocean: #141d21; --ocean-text: #7f9a9b; --land-stroke: #8a8268; --label: #ebe3cc; --label-halo: rgba(14,16,10,.85);
+        --path: #f4efe0; --path-halo: #12140d; --ax-path: #ff7b6b; --line-al: #8fb6ea; --line-ax: #ff8a80; --route: #c3a6f5;
+        --g-uk: #2b4258; --g-fr: #3f3950; --g-it: #334a33; --g-de: #553630; --g-es: #544026; --g-pt: #514b27; --g-be: #523542; --g-su: #44422b; --g-dk: #573f2c; --g-ot: #383629;
+        --plain-land: #37352a; --chg: #fff;
+        --bar: #1a1d12; --bar-2: #15170e; --bar-text: #ebe3cc; --bar-muted: #a89f84; --bar-border: #3a3e2b; --grat: rgba(170,180,160,.13); --frame: #6f6a52;
         color-scheme: dark;
       }
     }
     :root[data-theme="dark"] {
-      --bg: #0b0b0b; --surface: #191919; --surface-2: #262626; --text: #efefef; --muted: #a3a3a3; --border: #333;
-      --accent: #6aabf1; --ocean: #0f1c28; --ocean-text: #7ea3c4; --land-stroke: #8a877e; --label: #ececec; --label-halo: rgba(10,14,20,.85);
-      --path: #f4f7fb; --path-halo: #0b0b0b; --ax-path: #ff7b7b; --line-al: #8fbaf3; --line-ax: #ff8a8a; --route: #c3a6f5;
-      --g-uk: #2b4561; --g-fr: #433a5a; --g-it: #33503a; --g-de: #5c3532; --g-es: #5a4327; --g-pt: #575029; --g-be: #5a3546; --g-su: #46452e; --g-dk: #5e4130; --g-ot: #3a3936;
-      --plain-land: #3a3934; --chg: #fff;
+      --bg: #12140d; --surface: #1d2017; --surface-2: #282b20; --text: #ebe3cc; --muted: #b0a78d; --border: #3e4230;
+      --accent: #d1a94a; --on-accent: #1a1810; --ocean: #141d21; --ocean-text: #7f9a9b; --land-stroke: #8a8268; --label: #ebe3cc; --label-halo: rgba(14,16,10,.85);
+      --path: #f4efe0; --path-halo: #12140d; --ax-path: #ff7b6b; --line-al: #8fb6ea; --line-ax: #ff8a80; --route: #c3a6f5;
+      --g-uk: #2b4258; --g-fr: #3f3950; --g-it: #334a33; --g-de: #553630; --g-es: #544026; --g-pt: #514b27; --g-be: #523542; --g-su: #44422b; --g-dk: #573f2c; --g-ot: #383629;
+      --plain-land: #37352a; --chg: #fff;
+      --bar: #1a1d12; --bar-2: #15170e; --bar-text: #ebe3cc; --bar-muted: #a89f84; --bar-border: #3a3e2b; --grat: rgba(170,180,160,.13); --frame: #6f6a52;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
@@ -125,7 +130,7 @@
     #legend.open .rows { display: block; }
     #legend .seg { display: flex; margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     #legend .seg button { flex: 1; border: 0; background: var(--surface); padding: 4px 6px; font-size: 12px; }
-    #legend .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+    #legend .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
     #legend-toggle { border: 0; background: none; color: var(--accent); padding: 0 0 0 4px; font-size: 12px; text-decoration: underline; float: right; }
     .scale { position: absolute; left: 12px; bottom: 12px; font-size: 11.5px; color: var(--text); pointer-events: none; }
     .scale .bar { height: 6px; border: 1.5px solid var(--text); border-top: 0; margin-bottom: 1px; }
@@ -184,7 +189,7 @@
     /* Learn panel */
     .tabs { display: flex; gap: 4px; margin: 4px 0 10px; flex-wrap: wrap; }
     .tabs button { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; }
-    .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
     .phaseitem { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
     .phaseitem.cur { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
     .phaseitem h4 { margin: 0 0 2px; font-size: 14.5px; }
@@ -207,7 +212,7 @@
     .quiz .fb { margin: 8px 0; font-size: 14px; }
     .quiz .qnav { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 6px; }
     .quiz .qnav button { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 6px 12px; }
-    .quiz .qnav .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .quiz .qnav .primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
     .quiz .prog { font-size: 12.5px; color: var(--muted); }
 
 .bars { margin: 4px 0 12px; display: grid; gap: 4px; }
@@ -225,7 +230,7 @@
     /* Timeline */
     footer { background: var(--surface); border-top: 1px solid var(--border); padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); }
     .tlrow { display: flex; align-items: center; gap: 12px; }
-    #play { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 16px; flex: none; }
+    #play { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); font-size: 16px; flex: none; }
     .stepbtn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); font-size: 13px; flex: none; padding: 0; }
     .datebox { min-width: 150px; flex: none; }
     #date { font-size: 20px; font-weight: 700; line-height: 1.1; }
@@ -239,6 +244,67 @@
     .years span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
     .years span::before { content: ""; position: absolute; left: 50%; top: -5px; height: 5px; border-left: 1px solid var(--muted); }
     .modes { display: flex; gap: 6px; flex: none; }
+
+    /* ---------- Period theme: 1940s atlas / operations room ---------- */
+    body { font-family: var(--serif); background-color: var(--bg); background-image: var(--grain); }
+    .panel, #legend, #phase, .hint, .tip, .zoom button { background-image: var(--grain); }
+    header { background: linear-gradient(var(--bar), var(--bar-2)); color: var(--bar-text); border-bottom: 3px double var(--bar-border); padding-top: 7px; padding-bottom: 7px; }
+    header h1 { font-family: var(--serif); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: 16px; color: var(--bar-text); }
+    header h1 .emb { display: inline-block; font-size: 10px; letter-spacing: .14em; border: 1px solid var(--bar-muted); color: var(--bar-muted); padding: 1px 5px 0; margin-right: 8px; vertical-align: 2px; font-family: var(--mono); font-weight: 700; }
+    header h1 small { font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--bar-muted); font-size: 11.5px; font-weight: 400; }
+    header .tbtn { background: transparent; color: var(--bar-text); border-color: var(--bar-muted); border-radius: 3px; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; font-size: 12.5px; font-weight: 700; }
+    header .tbtn:hover { background: rgba(255,255,255,.08); }
+    header .tbtn[aria-pressed="true"], header .tbtn[aria-expanded="true"] { background: var(--bar-text); color: var(--bar); border-color: var(--bar-text); }
+    header :focus-visible { outline-color: var(--bar-text); }
+
+    #mapwrap::after { content: ""; position: absolute; inset: 5px; border: 1px solid var(--frame); outline: 3px double var(--frame); outline-offset: -7px; opacity: .55; pointer-events: none; z-index: 1; }
+    #grat path { fill: none; stroke: var(--grat); stroke-width: .8px; vector-effect: non-scaling-stroke; pointer-events: none; }
+    .lbl { font-family: var(--serif); }
+    .lbl.country { font-weight: 700; letter-spacing: .1em; font-variant: small-caps; text-transform: none; font-size: 12px; }
+    .lbl.country.big { font-size: 14px; letter-spacing: .16em; }
+    .lbl.sea { letter-spacing: .18em; }
+    .lbl.sea.big { letter-spacing: .38em; }
+    .evlbl, .lnlbl { font-family: var(--serif); font-weight: 700; }
+
+    .zoom button { border-radius: 3px; font-family: var(--mono); }
+    .zoom, #legend, #phase, .hint { z-index: 2; }
+    .compass { position: absolute; right: 20px; bottom: 22px; width: 64px; height: 64px; pointer-events: none; z-index: 2; color: var(--frame); opacity: .8; }
+    .compass text { font: 700 10px var(--serif); fill: currentColor; }
+    #legend, #phase, .hint, .tip { border-radius: 3px; border-color: var(--border); }
+    #legend .lgh, #phase small { font-family: var(--mono); letter-spacing: .1em; }
+    #legend .seg { border-radius: 3px; }
+    #legend .seg button { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; }
+    #phase { border-top: 3px solid var(--accent); }
+    #phase small { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--accent); }
+    #phase b { font-family: var(--serif); letter-spacing: .02em; }
+    .scale { font-family: var(--mono); }
+
+    .panel { border-radius: 4px; border-color: var(--border); box-shadow: 0 1px 0 var(--surface) inset, 0 8px 26px rgba(20,16,8,.28); }
+    .panel h2 { font-family: var(--serif); letter-spacing: .01em; }
+    #key h2, #list h2, #learn h2, #about h2 { text-transform: uppercase; letter-spacing: .1em; font-size: 15px; border-bottom: 2px solid var(--text); padding-bottom: 5px; margin-bottom: 10px; }
+    #key h3, #list h3, .pathbox h3, .facts dt, .why b, #list .monthhead, .phaseitem .d, .person .role, .prog, .tourbar { font-family: var(--mono); }
+    #info { border-top: 0; padding-top: 0; }
+    #info::before { content: "FIELD REPORT"; display: block; margin: 0 -18px 10px; padding: 5px 18px; background: var(--bar); color: var(--bar-text); font: 700 11px var(--mono); letter-spacing: .22em; border-bottom: 3px double var(--bar-border); }
+    #info .close { top: 0; color: var(--bar-text); }
+    #info h2 { font-size: 21px; }
+    #info .when { font-family: var(--mono); font-weight: 700; color: var(--accent); font-size: 13.5px; letter-spacing: .02em; }
+    .why { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+    .pathbox { border-radius: 2px; border: 1px dashed var(--border); }
+    .tag { border-radius: 2px; font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
+    .navrow button, .quiz .opts button, .quiz .qnav button, #search, .filterrow button, .tabs button, .phaseitem, .stepbtn { border-radius: 3px; }
+    .navrow button, .quiz .qnav button, .tabs button, .filterrow button { font-family: var(--mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; }
+    .phaseitem h4, .person h4, .gloss dt, .bars h4 { font-family: var(--serif); }
+
+    footer { background: linear-gradient(var(--bar-2), var(--bar)); color: var(--bar-text); border-top: 3px double var(--bar-border); }
+    #date { font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; font-size: 19px; }
+    #datesub, .years { color: var(--bar-muted); font-family: var(--mono); }
+    .years span::before { border-left-color: var(--bar-muted); }
+    #play { background: var(--bar-text); color: var(--bar); box-shadow: 0 0 0 2px var(--bar), 0 0 0 3px var(--bar-muted); }
+    footer .stepbtn, footer .tbtn { background: transparent; color: var(--bar-text); border-color: var(--bar-muted); font-family: var(--mono); }
+    footer .tbtn { border-radius: 3px; text-transform: uppercase; font-size: 12px; letter-spacing: .05em; font-weight: 700; }
+    footer .tbtn[aria-pressed="true"] { background: var(--bar-text); color: var(--bar); border-color: var(--bar-text); }
+    #slider { accent-color: #c9a24a; }
+    footer :focus-visible { outline-color: var(--bar-text); }
 
     @media (max-width: 860px) {
       header h1 small { display: none; }
@@ -262,6 +328,9 @@
       #legend .seg { display: none; }
       #legend.open .seg { display: flex; }
       #mapwrap.info-open #legend, #mapwrap.info-open #phase { display: none; }
+      .compass, #phase small, header h1 .emb { display: none; }
+      header h1 { letter-spacing: .03em; font-size: 14px; text-transform: none; }
+      header .tbtn { font-size: 11.5px; letter-spacing: .02em; }
       .scale { bottom: 8px; }
     }
     @media (max-width: 420px) { .stepbtn { display: none; } }
@@ -271,12 +340,13 @@
       header .tbtn, .zoom, .hint, footer .modes, #play, .stepbtn, .navrow, .close { display: none !important; }
       #mapwrap { height: 70vh; }
       .panel { box-shadow: none; }
+      header, footer { background: none; color: #000; }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>🗺️ World War II in Europe <small>August 1939 – May 1945</small></h1>
+    <h1><span class="emb" aria-hidden="true">ETO</span>World War II in Europe <small>European Theater of Operations · Aug 1939 – May 1945</small></h1>
     <button class="tbtn" id="btn-key" aria-expanded="false" aria-controls="key">Key</button>
     <button class="tbtn" id="btn-list" aria-expanded="false" aria-controls="list">Events</button>
     <button class="tbtn" id="btn-tour" aria-pressed="false">Tour</button>
@@ -290,7 +360,7 @@
         <marker id="arr-al" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth"><path class="arrow-al" d="M0 0 L10 5 L0 10 z"/></marker>
         <marker id="arr-ax" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth"><path class="arrow-ax" d="M0 0 L10 5 L0 10 z"/></marker>
       </defs>
-      <g id="world"><g id="fills"></g><g id="borders"></g></g>
+      <g id="world"><g id="fills"></g><g id="borders"></g><g id="grat"></g></g>
       <g id="labels"></g>
       <g id="lines"></g>
       <g id="paths"></g>
@@ -307,13 +377,19 @@
         <button id="color-1939" aria-pressed="false">1939 rulers</button>
       </div>
     </div>
-    <button id="phase" type="button" aria-label="Big picture for this date. Opens the Learn panel."><b id="phase-title"></b><span id="phase-text"></span></button>
+    <button id="phase" type="button" aria-label="Big picture for this date. Opens the Learn panel."><small aria-hidden="true">Situation report</small><b id="phase-title"></b><span id="phase-text"></span></button>
     <div class="hint" id="hint">Drag the timeline, then click a dot.</div>
     <div class="zoom">
       <button id="zin" aria-label="Zoom in">+</button>
       <button id="zout" aria-label="Zoom out">−</button>
       <button id="zreset" class="small" aria-label="Show all of Europe">⤢</button>
     </div>
+    <svg class="compass" viewBox="-32 -32 64 64" aria-hidden="true" focusable="false">
+      <circle r="19" fill="none" stroke="currentColor" stroke-width="1"/><circle r="16" fill="none" stroke="currentColor" stroke-width=".6"/>
+      <path d="M0-24 L4-4 L24 0 L4 4 L0 24 L-4 4 L-24 0 L-4-4 Z" fill="none" stroke="currentColor" stroke-width="1"/>
+      <path d="M0-24 L4-4 L0 0 Z M24 0 L4 4 L0 0 Z M0 24 L-4 4 L0 0 Z M-24 0 L-4-4 L0 0 Z" fill="currentColor"/>
+      <text x="0" y="-26" text-anchor="middle">N</text>
+    </svg>
     <div class="scale" aria-hidden="true"><div class="bar" id="scalebar"></div><span id="scaletext"></span></div>
     <div class="tip" id="tip" hidden></div>
 

@@ -99,6 +99,15 @@
   }
   for (const u of M.units) el("path", { d: u.d }, borders);
 
+  // graticule: a 5-degree grid like a period atlas (Mercator: straight lines)
+  (function drawGraticule() {
+    const g = $("grat");
+    let d = "";
+    for (let lon = -45; lon <= 60; lon += 5) { const [x] = proj(lon, 0); d += `M${x.toFixed(1)} 0V${M.height}`; }
+    for (let lat = 30; lat <= 75; lat += 5) { const [, y] = proj(0, lat); d += `M0 ${y.toFixed(1)}H${M.width}`; }
+    el("path", { d }, g);
+  })();
+
   function paintLand() {
     const m = state.month, prevM = Math.max(0, m - 1);
     for (const r of REG) {

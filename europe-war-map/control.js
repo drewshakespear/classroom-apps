@@ -13,15 +13,15 @@
 // =====================================================================
 
 window.CONTROL_CODES = [
-  { id: "de", short: "Germany", name: "Germany & German-occupied", side: "Axis", light: "#d59a94", dark: "#7a3c38" },
-  { id: "it", short: "Italy", name: "Italy & Italian-occupied", side: "Axis", light: "#e9bf86", dark: "#7a5626" },
-  { id: "ax", short: "Other Axis partners", name: "Other Axis partners & puppet states", side: "Axis", light: "#e6d28e", dark: "#6b6024" },
-  { id: "vi", short: "Vichy France", name: "Vichy France (collaborating with Germany)", side: "Axis-aligned", light: "#d8b4d8", dark: "#5f3f63" },
-  { id: "uk", short: "British Empire", name: "British Empire & Commonwealth", side: "Allies", light: "#9fc0e6", dark: "#2c4e78" },
-  { id: "ff", short: "France / Free French", name: "France (1939–40), Free French & liberated France", side: "Allies", light: "#94d3d3", dark: "#22605f" },
-  { id: "al", short: "Western Allies, liberated", name: "Western Allies (U.S., Britain & others) & liberated areas", side: "Allies", light: "#b3d9a0", dark: "#3a6131" },
-  { id: "su", short: "Soviet Union", name: "Soviet Union & Soviet-held (an Ally from June 1941)", side: "Allies", light: "#c9b9e6", dark: "#4a3c6e" },
-  { id: "ne", short: "Neutral", name: "Neutral", side: "Neutral", light: "#e4e1d9", dark: "#3b3a36" },
+  { id: "de", short: "Germany", name: "Germany & German-occupied", side: "Axis", light: "#cf9c8f", dark: "#6e3a33" },
+  { id: "it", short: "Italy", name: "Italy & Italian-occupied", side: "Axis", light: "#ddb880", dark: "#6f5128" },
+  { id: "ax", short: "Other Axis partners", name: "Other Axis partners & puppet states", side: "Axis", light: "#d9ca8e", dark: "#615827" },
+  { id: "vi", short: "Vichy France", name: "Vichy France (collaborating with Germany)", side: "Axis-aligned", light: "#cdb0c6", dark: "#563e57" },
+  { id: "uk", short: "British Empire", name: "British Empire & Commonwealth", side: "Allies", light: "#a3bcd8", dark: "#2d4866" },
+  { id: "ff", short: "France / Free French", name: "France (1939–40), Free French & liberated France", side: "Allies", light: "#9cc8c1", dark: "#255854" },
+  { id: "al", short: "Western Allies, liberated", name: "Western Allies (U.S., Britain & others) & liberated areas", side: "Allies", light: "#b2cd9c", dark: "#3a5a30" },
+  { id: "su", short: "Soviet Union", name: "Soviet Union & Soviet-held (an Ally from June 1941)", side: "Allies", light: "#c3b3da", dark: "#463a63" },
+  { id: "ne", short: "Neutral", name: "Neutral", side: "Neutral", light: "#e2d9c4", dark: "#35342b" },
 ];
 
 window.CONTROL = {
