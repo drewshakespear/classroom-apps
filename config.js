@@ -24,6 +24,8 @@ window.CLASSROOM_CONFIG = {
 // Fields: slug, name, path, description, group, icon (one emoji),
 //         usesSessions (true only if the app uses class codes), hidden (true = not on home page yet)
 window.CLASSROOM_APPS = [
+  { slug: "ww1-trenches", name: "The Trenches of the Western Front", path: "/ww1-trenches/", group: "World War I", icon: "⛏️",
+    description: "Interactive trench map of a British and German trench system, 1915–1918: front, support and reserve lines, no man's land, wire, machine guns, artillery, HQs, dugouts and mines, with tours and an attack simulator." },
   { slug: "europe-war-map", name: "World War II in Europe", path: "/europe-war-map/", group: "World War II", icon: "🗺️",
     description: "Interactive map and timeline, August 1939 – May 1945: battles, bombing, occupation and the Holocaust." },
   { slug: "mediterranean-war-map", name: "War in the Mediterranean & North Africa", path: "/mediterranean-war-map/", group: "World War II", icon: "🗺️",
