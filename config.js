@@ -52,6 +52,8 @@ window.CLASSROOM_APPS = [
     description: "Interactive map and timeline from the division of Korea in 1945 to the 1953 armistice: who controlled what, month by month, and about 150 land, sea and air battles and events by campaign." },
   { slug: "korean-war", name: "You Decide: Intervening in Korea", path: "/korean-war/", group: "Cold War", icon: "🎖️",
     description: "Advise President Truman through three Korean War decisions using primary sources, then see what really happened." },
+  { slug: "vietnam-war-map", name: "The Vietnam War, 1945–1975", path: "/vietnam-war-map/", group: "Cold War", icon: "🗺️",
+    description: "Interactive map and timeline of the wars in Vietnam, Laos and Cambodia, 1945–1975: changing borders and names, who controlled what, and about 185 land, air and sea events by campaign." },
   { slug: "presidents", name: "U.S. Presidents Reference", path: "/presidents/", group: "U.S. Government & History", icon: "🏛️",
     description: "Every president: elections, Congress, cabinet, Supreme Court picks, major events and laws." },
   { slug: "us-government", name: "How the U.S. Government Works", path: "/us-government/", group: "U.S. Government & History", icon: "⚖️",
