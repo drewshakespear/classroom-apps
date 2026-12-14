@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Vietnam War, 1945–1975</title>
+  <meta name="description" content="Interactive map and timeline of the wars in Vietnam, Laos and Cambodia, September 1945 to 1975: changing borders and names, who controlled what, and land, air and sea events by campaign.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-text">The Vietnam War, 1945–1975 <small>An interactive atlas of the wars in Vietnam, Laos &amp; Cambodia</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Sections">
+      <button type="button" data-tab="map" aria-current="page">Map</button>
+      <button type="button" data-tab="campaigns">Campaigns</button>
+      <button type="button" data-tab="events">All events</button>
+      <button type="button" data-tab="people">People</button>
+      <button type="button" data-tab="numbers">By the numbers</button>
+      <button type="button" data-tab="glossary">Glossary</button>
+      <button type="button" data-tab="about">How to use &amp; sources</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- ======================= MAP ======================= -->
+    <section id="mapView" class="mapview">
+      <div class="mapcol">
+        <div class="toolbar" role="toolbar" aria-label="Map controls">
+          <div class="searchbox">
+            <label for="search" class="sr-only">Search events</label>
+            <input id="search" type="search" placeholder="Search battles, places, people, topics…" autocomplete="off" maxlength="60"
+                   role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
+            <ul id="searchResults" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+          </div>
+          <button type="button" class="btn" id="filterBtn" aria-haspopup="true" aria-expanded="false">⚑ Filters <span class="badge" id="filterBadge" hidden></span></button>
+          <button type="button" class="btn" id="layersBtn" aria-haspopup="true" aria-expanded="false">▤ Layers</button>
+          <button type="button" class="btn" id="customBtn" aria-haspopup="true" aria-expanded="false">⚙ Customize</button>
+          <button type="button" class="btn" id="tourBtn" aria-pressed="false">▶ Guided tour</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="popover wide" id="filterMenu" hidden>
+          <h3>Filter events</h3>
+          <div class="opt-grid">
+            <fieldset>
+              <legend>Campaign</legend>
+              <div class="mini-actions"><button type="button" class="linkbtn" data-all="cat">All</button> · <button type="button" class="linkbtn" data-none="cat">None</button></div>
+              <div id="catFilters" class="checklist"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Type of event</legend>
+              <div class="mini-actions"><button type="button" class="linkbtn" data-all="type">All</button> · <button type="button" class="linkbtn" data-none="type">None</button></div>
+              <div id="typeFilters" class="checklist"></div>
+              <legend class="sub">Importance</legend>
+              <label><input type="radio" name="sig" value="1" checked> All events</label>
+              <label><input type="radio" name="sig" value="2"> Major and important</label>
+              <label><input type="radio" name="sig" value="3"> Major events only</label>
+            </fieldset>
+            <fieldset>
+              <legend>Forces taking part</legend>
+              <div class="mini-actions"><button type="button" class="linkbtn" data-all="nat">All</button> · <button type="button" class="linkbtn" data-none="nat">None</button></div>
+              <div id="natFilters" class="checklist"></div>
+              <p class="small muted">An event shows if <em>any</em> checked group took part.</p>
+            </fieldset>
+          </div>
+          <div class="pop-foot"><button type="button" class="btn" id="resetFilters">Reset all filters</button><button type="button" class="btn ghost pop-close">Close</button></div>
+        </div>
+
+        <!-- Layers -->
+        <div class="popover" id="layersMenu" hidden>
+          <h3>Map layers</h3>
+          <div class="checklist">
+            <label><input type="checkbox" data-layer="control"> Colour countries by government (changes over time)</label>
+            <label><input type="checkbox" data-layer="zones"> Areas of control inside countries</label>
+            <label><input type="checkbox" data-layer="dmz"> 1954 dividing line &amp; DMZ</label>
+            <label><input type="checkbox" data-layer="regions"> French regions: Tonkin, Annam, Cochinchina (to 1954)</label>
+            <label><input type="checkbox" data-layer="corps"> South Vietnam's four Corps zones (1962–75)</label>
+            <label><input type="checkbox" data-layer="trail"> Ho Chi Minh Trail &amp; supply routes</label>
+            <label><input type="checkbox" data-layer="forts"> Fortified lines</label>
+            <label><input type="checkbox" data-layer="bases"> Major air &amp; naval bases</label>
+            <label><input type="checkbox" data-layer="rivers"> Rivers</label>
+            <label><input type="checkbox" data-layer="rivernames"> River names</label>
+            <label><input type="checkbox" data-layer="cities"> Cities and towns</label>
+            <label><input type="checkbox" data-layer="countries"> Country &amp; sea names</label>
+            <label><input type="checkbox" data-layer="eventlabels"> Event names next to dots</label>
+            <label><input type="checkbox" data-layer="grid"> Latitude / longitude grid</label>
+            <label><input type="checkbox" data-layer="legend"> Legend</label>
+          </div>
+          <p class="small muted">Tip: click anywhere on the land to see who controlled it on the date shown.</p>
+          <div class="pop-foot"><span></span><button type="button" class="btn ghost pop-close">Close</button></div>
+        </div>
+
+        <!-- Customize -->
+        <div class="popover wide" id="customMenu" hidden>
+          <h3>Customize</h3>
+          <div class="opt-grid">
+            <fieldset>
+              <legend>Map style</legend>
+              <label><input type="radio" name="mapstyle" value="auto" checked> Match light / dark mode</label>
+              <label><input type="radio" name="mapstyle" value="paper"> Old paper map</label>
+              <label><input type="radio" name="mapstyle" value="atlas"> Modern atlas</label>
+              <label><input type="radio" name="mapstyle" value="night"> Night</label>
+            </fieldset>
+            <fieldset>
+              <legend>Event dots</legend>
+              <label>Colour dots by
+                <select id="colorBy">
+                  <option value="cat">Campaign</option>
+                  <option value="war">War / phase</option>
+                </select>
+              </label>
+              <label for="dotSize">Dot size</label>
+              <input type="range" id="dotSize" min="0.7" max="1.8" step="0.1" value="1">
+              <label><input type="checkbox" id="optPulse" checked> Highlight major events that start this month</label>
+            </fieldset>
+            <fieldset>
+              <legend>Units &amp; playback</legend>
+              <label><input type="radio" name="units" value="km" checked> Kilometres</label>
+              <label><input type="radio" name="units" value="mi"> Miles</label>
+              <label for="speed">Playback speed</label>
+              <select id="speed">
+                <option value="2000">Slow</option>
+                <option value="1200" selected>Normal</option>
+                <option value="500">Fast</option>
+              </select>
+              <label><input type="checkbox" id="optContext" checked> Show world events on the timeline</label>
+            </fieldset>
+          </div>
+          <div class="pop-foot"><span></span><button type="button" class="btn ghost pop-close">Close</button></div>
+        </div>
+
+        <div class="mapwrap" id="mapwrap">
+          <svg id="map" role="img" aria-label="Map of Vietnam and Southeast Asia. Use the timeline below the map to change the date; use the list beside the map to open events."></svg>
+          <div class="cartouche" id="cartouche" aria-hidden="true">
+            <span class="c-kicker">Situation map</span>
+            <span class="c-date" id="cartDate">September 1945</span>
+            <span class="c-note" id="cartNote"></span>
+          </div>
+          <div class="zoomctl" role="group" aria-label="Zoom">
+            <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" id="zoomVn" aria-label="Zoom to Vietnam" title="Zoom to Vietnam">⌖</button>
+            <button type="button" id="zoomRegion" aria-label="Show all of Southeast Asia" title="Show all of Southeast Asia">⤢</button>
+          </div>
+          <div class="quickzoom" role="group" aria-label="Jump to a region">
+            <button type="button" data-zoom="north">North</button>
+            <button type="button" data-zoom="south">South</button>
+            <button type="button" data-zoom="laos">Laos</button>
+          </div>
+          <div class="scalebar" id="scalebar" aria-hidden="true"><span class="bar" id="scaleBar"></span><span id="scaleLbl"></span></div>
+          <div class="legend" id="legend">
+            <button type="button" class="legend-toggle" id="legendToggle" aria-expanded="true">Legend</button>
+            <div class="legend-body" id="legendBody"></div>
+          </div>
+          <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+          <div class="popup" id="popup" role="dialog" aria-labelledby="popTitle" hidden>
+            <button type="button" class="popup-close" id="popClose" aria-label="Close">×</button>
+            <div class="popup-tag" id="popTag"></div>
+            <h3 id="popTitle"></h3>
+            <p class="popup-date" id="popDate"></p>
+            <p class="popup-desc" id="popDesc"></p>
+            <button type="button" class="linkbtn" id="popMore">Full details →</button>
+          </div>
+          <div class="tourbar" id="tourbar" hidden>
+            <span id="tourStep"></span>
+            <button type="button" class="btn" id="tourPrev">◀ Back</button>
+            <button type="button" class="btn primary" id="tourNext">Next ▶</button>
+            <button type="button" class="btn ghost" id="tourEnd">End tour</button>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline" id="timeline">
+          <div class="tl-row">
+            <div class="tl-buttons">
+              <button type="button" class="btn" id="prevEvent" aria-label="Previous month with an event" title="Previous month with an event">⏮</button>
+              <button type="button" class="btn" id="prevMonth" aria-label="Previous month" title="Previous month">◀</button>
+              <button type="button" class="btn primary" id="playBtn" aria-label="Play" title="Play through the war month by month">▶ Play</button>
+              <button type="button" class="btn" id="nextMonth" aria-label="Next month" title="Next month">▶</button>
+              <button type="button" class="btn" id="nextEvent" aria-label="Next month with an event" title="Next month with an event">⏭</button>
+            </div>
+            <div class="tl-date" aria-live="polite"><strong id="tlDate">September 1945</strong> <span id="tlSub" class="muted small"></span></div>
+            <div class="seg" id="modeSeg" role="group" aria-label="Which events to show">
+              <button type="button" data-mode="now" aria-pressed="true" title="Events taking place this month">This month</button>
+              <button type="button" data-mode="sofar" aria-pressed="false" title="Everything up to this month (older events faded)">So far</button>
+              <button type="button" data-mode="all" aria-pressed="false" title="Every event, 1945–1975">All</button>
+            </div>
+          </div>
+          <div class="tl-snaps" id="tlSnaps" hidden></div>
+          <div class="tl-track">
+            <div class="tl-years" id="tlYears" aria-hidden="true"></div>
+            <svg class="tl-hist" id="tlHist" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="tl-context" id="tlContext"></div>
+            <label for="slider" class="sr-only">Month</label>
+            <input type="range" id="slider" min="0" max="363" step="1" value="0">
+            <div class="tl-ticks" id="tlTicks" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side panel -->
+      <aside class="panel" id="panel" aria-label="Details">
+        <div id="monthView">
+          <p class="kicker" id="pKicker"></p>
+          <h2 id="pMonth">September 1945</h2>
+          <div class="situation">
+            <p class="sit-label" id="pSitLabel"></p>
+            <p id="pSitText"></p>
+            <p class="small muted" id="pStat"></p>
+          </div>
+          <div id="pChangesWrap" hidden>
+            <h3>Changes to the map this month</h3>
+            <ul class="ctxlist changes" id="pChanges"></ul>
+          </div>
+          <h3>Events beginning this month <span class="count" id="pCount"></span></h3>
+          <ul class="evlist" id="pList"></ul>
+          <div id="pOngoingWrap">
+            <h3>Still going on</h3>
+            <ul class="evlist" id="pOngoing"></ul>
+          </div>
+          <div id="pContextWrap">
+            <h3>Elsewhere in the world</h3>
+            <ul class="ctxlist" id="pContext"></ul>
+          </div>
+        </div>
+        <div id="eventView" hidden>
+          <button type="button" class="linkbtn backbtn" id="backBtn">← Back to the month</button>
+          <div class="ev-head" id="evHead">
+            <span class="ev-cat" id="evCat"></span>
+            <h2 id="evTitle"></h2>
+            <p class="ev-date" id="evDate"></p>
+          </div>
+          <dl class="facts" id="evFacts"></dl>
+          <p id="evDesc"></p>
+          <div class="why"><strong>Why it matters</strong><p id="evWhy"></p></div>
+          <div class="tags" id="evTags" aria-label="Topics"></div>
+          <div class="ev-nav">
+            <button type="button" class="btn" id="evPrev">◀ Earlier event</button>
+            <button type="button" class="btn" id="evZoom">⌖ Zoom to</button>
+            <button type="button" class="btn" id="evNext">Later event ▶</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ======================= CAMPAIGNS ======================= -->
+    <section id="campaignsView" class="page" hidden>
+      <h1>Wars and campaigns</h1>
+      <p class="lead">The thirty years of fighting are usually divided into the First Indochina War against France (1945–54), the years of the two Vietnams (1954–64), the American War (1964–73) and the final years (1973–75). Each colour on the map is one campaign. Choose “Show on map” to see only that campaign and jump to when it began.</p>
+      <div id="campaignCards" class="cards"></div>
+    </section>
+
+    <!-- ======================= ALL EVENTS ======================= -->
+    <section id="eventsView" class="page" hidden>
+      <h1>All events</h1>
+      <p class="lead">Every event in the atlas, in date order. <span id="evCount"></span>. Choose an event to see it on the map.</p>
+      <div class="table-wrap">
+        <table class="evtable">
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Place</th><th scope="col">Campaign</th><th scope="col">Type</th></tr></thead>
+          <tbody id="evTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================= PEOPLE ======================= -->
+    <section id="peopleView" class="page" hidden>
+      <h1>People</h1>
+      <p class="lead">Leaders and other people who shaped the wars. “Find on the map” searches the events that mention them.</p>
+      <div id="peopleCards"></div>
+    </section>
+
+    <!-- ======================= NUMBERS ======================= -->
+    <section id="numbersView" class="page" hidden>
+      <h1>By the numbers</h1>
+      <p class="lead">How the American part of the war grew and shrank. 1968, the year of the Tet Offensive, is highlighted.</p>
+      <div class="chart-card">
+        <h2>U.S. military personnel in South Vietnam, end of each year</h2>
+        <div id="chartTroops"></div>
+        <p class="small muted">Source: U.S. Department of Defense figures. Before 1961 there were fewer than 1,000 advisers; the peak was 543,400 in April 1969. The last combat troops left in August 1972 and the last military units in March 1973.</p>
+        <details><summary>Show the numbers as a table</summary>
+          <table class="evtable small-table"><thead><tr><th scope="col">Year</th><th scope="col">Personnel</th></tr></thead><tbody id="tableTroops"></tbody></table>
+        </details>
+      </div>
+      <div class="chart-card">
+        <h2>U.S. military deaths in the war, by year</h2>
+        <div id="chartDeaths"></div>
+        <p class="small muted">Source: U.S. National Archives, Vietnam Conflict Extract Data File. More than 58,000 Americans died in all.</p>
+        <details><summary>Show the numbers as a table</summary>
+          <table class="evtable small-table"><thead><tr><th scope="col">Year</th><th scope="col">Deaths</th></tr></thead><tbody id="tableDeaths"></tbody></table>
+        </details>
+      </div>
+      <div class="chart-card">
+        <h2>The human cost, 1945–1975 (estimates)</h2>
+        <p class="small muted">Historians' estimates differ widely; these ranges come from the sources listed on the “How to use &amp; sources” page.</p>
+        <table class="evtable cost-table">
+          <thead><tr><th scope="col">Group</th><th scope="col">Deaths (estimate)</th></tr></thead>
+          <tbody>
+            <tr><td>French Union forces, 1945–54 (French, Foreign Legion, African and Vietnamese troops)</td><td>about 75,000–95,000</td></tr>
+            <tr><td>Viet Minh, 1945–54</td><td>about 175,000–300,000</td></tr>
+            <tr><td>Vietnamese civilians, 1945–54</td><td>about 125,000–400,000</td></tr>
+            <tr><td>South Vietnamese armed forces, 1955–75</td><td>about 220,000–250,000</td></tr>
+            <tr><td>North Vietnamese and Viet Cong forces, 1955–75</td><td>about 850,000–1,100,000</td></tr>
+            <tr><td>Vietnamese civilians, North and South, 1955–75</td><td>about 600,000–2,000,000</td></tr>
+            <tr><td>United States</td><td>58,220</td></tr>
+            <tr><td>South Korea · Australia · Thailand · New Zealand</td><td>about 5,100 · 521 · 351 · 37</td></tr>
+            <tr><td>Laos (all sides, 1953–75)</td><td>about 20,000–200,000</td></tr>
+            <tr><td>Cambodia, civil war 1970–75 (before the Khmer Rouge genocide)</td><td>about 250,000–300,000</td></tr>
+          </tbody>
+        </table>
+        <p class="small muted">The U.S. dropped more than 7 million tons of bombs on Vietnam, Laos and Cambodia, more than all sides dropped in the Second World War. About 2 million tons fell on Laos alone.</p>
+      </div>
+    </section>
+
+    <!-- ======================= GLOSSARY ======================= -->
+    <section id="glossaryView" class="page" hidden>
+      <h1>Glossary</h1>
+      <dl id="glossary" class="glossary"></dl>
+    </section>
+
+    <!-- ======================= ABOUT ======================= -->
+    <section id="aboutView" class="page" hidden>
+      <h1>How to use this atlas</h1>
+      <ul class="howto">
+        <li><strong>Timeline:</strong> drag the slider under the map, use the ◀ ▶ buttons or your keyboard's arrow keys, or press <strong>▶ Play</strong> to watch thirty years month by month. ⏮ and ⏭ jump to the previous or next month with an event. The bars above the slider show how many events began each month, coloured by campaign, and the coloured bands show the four phases of the war. Small diamonds mark world events.</li>
+        <li><strong>Who controlled what:</strong> each country is coloured by its government on the date shown, and coloured areas inside countries show land held by someone else (for example Viet Minh “liberated zones”, Pathet Lao areas, or the 1945–46 Chinese and British occupation zones). <strong>Click anywhere on the land</strong> to see who controlled it. In months when the map changed, buttons under the timeline let you pick the exact date.</li>
+        <li><strong>Names and borders change</strong> with the date: French Indochina becomes Vietnam, Laos and Cambodia; Vietnam is divided at the 17th parallel in July 1954 and reunified in 1975; Siam becomes Thailand; Malaya becomes Malaysia; Cambodia becomes the Khmer Republic and then Democratic Kampuchea; and some cities are renamed.</li>
+        <li><strong>Dots:</strong> each dot is an event at the place it happened. The colour is the campaign (or the war phase, in Customize); the shape is the type of event: land battle, offensive, siege, air, naval, political or civilian (see the legend). Larger dots are more important events. Click or tap a dot for its name, dates and a short description, then “Full details”.</li>
+        <li><strong>Show:</strong> “This month” shows only events happening in the chosen month; “So far” adds earlier events, faded; “All” shows the whole war at once.</li>
+        <li><strong>Search:</strong> type a battle, place, person or topic (for example <em>B-52</em>, <em>Marines</em>, <em>napalm</em>, <em>Mekong</em> or <em>Giap</em>). Choose a result to jump to it. Matching dots are highlighted on the map.</li>
+        <li><strong>Filters, Layers and Customize</strong> let you choose campaigns, forces and types of event, turn map layers on and off (the Ho Chi Minh Trail, bases, the DMZ, South Vietnam's Corps zones…), and change the map style, dot colours and units.</li>
+        <li><strong>Guided tour:</strong> about forty stops through the key moments of the war.</li>
+        <li><strong>Map:</strong> drag to move, scroll or pinch to zoom, or use the + − ⌖ ⤢ buttons and the North / South / Laos shortcuts.</li>
+        <li><strong>Sharing a view:</strong> the page address changes as you choose a month or event, so you can copy it to return to the same place.</li>
+      </ul>
+
+      <h2>How accurate is it?</h2>
+      <ul class="howto">
+        <li>Coastlines and modern borders come from Natural Earth; borders of the time follow the CShapes 2.0 historical borders dataset. The 1954 dividing line follows the Ben Hai River and is drawn by hand.</li>
+        <li><strong>Areas of control are simplified.</strong> In a guerrilla war, control changed from village to village and from day to night: the government often held towns and roads by day while guerrillas moved freely at night. The map shows the general picture drawn in published campaign atlases, not exact lines. Where neither side had firm control, the land is hatched as “contested”.</li>
+        <li>Event locations mark the centre of the fighting; many operations covered whole provinces. Air campaigns are placed at their main target area.</li>
+        <li>Casualty figures are estimates, and historians' figures differ, sometimes widely. Vietnamese, Lao and Cambodian losses are much less certain than American or French ones.</li>
+        <li>Names: this atlas uses the names most common in English-language histories (for example Viet Cong, Saigon, Tonkin), and explains the other names in the Glossary.</li>
+      </ul>
+
+      <h2>Sources</h2>
+      <ul id="sources" class="howto"></ul>
+
+      <h2>Privacy</h2>
+      <p>This atlas works entirely in your browser. It does not ask for your name or any personal information, uses no account, cookies, tracking or outside services, and saves nothing.</p>
+    </section>
+  </main>
+
+  <script src="map.js"></script>
+  <script src="reference.js"></script>
+  <script src="control.js"></script>
+  <script src="events-1945-1954.js"></script>
+  <script src="events-1954-1964.js"></script>
+  <script src="events-1964-1968.js"></script>
+  <script src="events-1969-1975.js"></script>
+  <script src="events-more.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
