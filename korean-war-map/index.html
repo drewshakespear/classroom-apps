@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Korean War, 1945–1953</title>
+  <meta name="description" content="Interactive map and timeline of the Korean War, from the division of Korea in 1945 to the armistice of July 1953: who controlled what, month by month, and the battles on land, at sea and in the air.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-text">The Korean War, 1945–1953 <small>An interactive atlas: division, war and armistice</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Sections">
+      <button type="button" data-tab="map" aria-current="page">Map</button>
+      <button type="button" data-tab="campaigns">Campaigns</button>
+      <button type="button" data-tab="events">All events</button>
+      <button type="button" data-tab="nations">Nations &amp; people</button>
+      <button type="button" data-tab="quiz">Check yourself</button>
+      <button type="button" data-tab="glossary">Glossary</button>
+      <button type="button" data-tab="about">How to use &amp; sources</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- ======================= MAP ======================= -->
+    <section id="mapView" class="mapview">
+      <div class="mapcol">
+        <div class="toolbar" role="toolbar" aria-label="Map controls">
+          <div class="searchbox">
+            <label for="search" class="sr-only">Search events</label>
+            <input id="search" type="search" placeholder="Search battles, places, people, topics…" autocomplete="off" maxlength="60"
+                   role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
+            <ul id="searchResults" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+          </div>
+          <button type="button" class="btn" id="filterBtn" aria-haspopup="true" aria-expanded="false">⚑ Filters <span class="badge" id="filterBadge" hidden></span></button>
+          <button type="button" class="btn" id="layersBtn" aria-haspopup="true" aria-expanded="false">▤ Layers</button>
+          <button type="button" class="btn" id="customBtn" aria-haspopup="true" aria-expanded="false">⚙ Customize</button>
+          <button type="button" class="btn" id="tourBtn">▶ Guided tour</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="popover wide" id="filterMenu" hidden>
+          <h3>Filter events</h3>
+          <div class="opt-grid">
+            <fieldset>
+              <legend>Campaign</legend>
+              <div class="mini-actions"><button type="button" class="linkbtn" data-all="cat">All</button> · <button type="button" class="linkbtn" data-none="cat">None</button></div>
+              <div id="catFilters" class="checklist"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Land, sea or air</legend>
+              <div class="mini-actions"><button type="button" class="linkbtn" data-all="type">All</button> · <button type="button" class="linkbtn" data-none="type">None</button></div>
+              <div id="typeFilters" class="checklist"></div>
+              <legend class="sub">Importance</legend>
+              <label><input type="radio" name="sig" value="1" checked> All events</label>
+              <label><input type="radio" name="sig" value="2"> Major and important</label>
+              <label><input type="radio" name="sig" value="3"> Major events only</label>
+            </fieldset>
+            <fieldset>
+              <legend>Nations taking part</legend>
+              <div class="mini-actions"><button type="button" class="linkbtn" data-all="nat">All</button> · <button type="button" class="linkbtn" data-none="nat">None</button></div>
+              <div id="natFilters" class="checklist"></div>
+              <p class="small muted">An event shows if <em>any</em> checked nation took part.</p>
+            </fieldset>
+          </div>
+          <div class="pop-foot"><button type="button" class="btn" id="resetFilters">Reset all filters</button><button type="button" class="btn ghost pop-close">Close</button></div>
+        </div>
+
+        <!-- Layers -->
+        <div class="popover" id="layersMenu" hidden>
+          <h3>Map layers</h3>
+          <div class="checklist">
+            <label><input type="checkbox" data-layer="control" checked> Who controls the land (colours)</label>
+            <label><input type="checkbox" data-layer="front" checked> Front line / border</label>
+            <label><input type="checkbox" data-layer="prevfront" checked> Earlier front line (dashed)</label>
+            <label><input type="checkbox" data-layer="arrows" checked> Troop movements (arrows)</label>
+            <label><input type="checkbox" data-layer="p38" checked> 38th parallel</label>
+            <label><input type="checkbox" data-layer="dmz"> 1953 armistice line (shown before 1953, for comparison)</label>
+            <label><input type="checkbox" data-layer="migalley" checked> MiG Alley (air battle zone)</label>
+            <label><input type="checkbox" data-layer="alignment" checked> Colour other countries by Cold War side</label>
+            <label><input type="checkbox" data-layer="rivers" checked> Rivers</label>
+            <label><input type="checkbox" data-layer="rivernames" checked> River names</label>
+            <label><input type="checkbox" data-layer="cities" checked> Cities and towns</label>
+            <label><input type="checkbox" data-layer="countries" checked> Country and zone names</label>
+            <label><input type="checkbox" data-layer="eventlabels"> Event names next to dots</label>
+            <label><input type="checkbox" data-layer="grid"> Latitude / longitude grid</label>
+            <label><input type="checkbox" data-layer="legend" checked> Legend</label>
+          </div>
+          <div class="pop-foot"><span></span><button type="button" class="btn ghost pop-close">Close</button></div>
+        </div>
+
+        <!-- Customize -->
+        <div class="popover wide" id="customMenu" hidden>
+          <h3>Customize</h3>
+          <div class="opt-grid">
+            <fieldset>
+              <legend>Map style</legend>
+              <label><input type="radio" name="mapstyle" value="auto" checked> Match light / dark mode</label>
+              <label><input type="radio" name="mapstyle" value="paper"> 1950s army map (paper)</label>
+              <label><input type="radio" name="mapstyle" value="atlas"> Modern atlas</label>
+              <label><input type="radio" name="mapstyle" value="night"> Night</label>
+              <legend class="sub">Place names</legend>
+              <label><input type="radio" name="names" value="period" checked> As written in the 1950s (Pusan, Inchon)</label>
+              <label><input type="radio" name="names" value="modern"> Modern spelling (Busan, Incheon)</label>
+              <label><input type="radio" name="names" value="both"> Both</label>
+            </fieldset>
+            <fieldset>
+              <legend>Event dots</legend>
+              <label>Colour dots by
+                <select id="colorBy">
+                  <option value="cat">Campaign</option>
+                  <option value="type">Land, sea or air</option>
+                  <option value="year">Year</option>
+                </select>
+              </label>
+              <label for="dotSize">Dot size</label>
+              <input type="range" id="dotSize" min="0.7" max="1.8" step="0.1" value="1">
+              <label><input type="checkbox" id="optPulse" checked> Highlight major events that start this month</label>
+            </fieldset>
+            <fieldset>
+              <legend>Units &amp; playback</legend>
+              <label><input type="radio" name="units" value="km" checked> Kilometres</label>
+              <label><input type="radio" name="units" value="mi"> Miles</label>
+              <label for="speed">Playback speed</label>
+              <select id="speed">
+                <option value="2600">Slow</option>
+                <option value="1500" selected>Normal</option>
+                <option value="800">Fast</option>
+              </select>
+              <label><input type="checkbox" id="optContext" checked> Show world events on the timeline</label>
+            </fieldset>
+          </div>
+          <div class="pop-foot"><span></span><button type="button" class="btn ghost pop-close">Close</button></div>
+        </div>
+
+        <div class="mapwrap" id="mapwrap">
+          <svg id="map" role="img" aria-label="Map of Korea and its neighbours. Use the timeline below the map to change the date; use the list beside the map to open events."></svg>
+          <div class="cartouche" id="cartouche" aria-hidden="true">
+            <span class="c-kicker">Situation map</span>
+            <span class="c-date" id="cartDate">August 1945</span>
+            <span class="c-note" id="cartNote"></span>
+          </div>
+          <div class="zoomctl" role="group" aria-label="Zoom">
+            <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" id="zoomKorea" aria-label="Zoom to Korea" title="Zoom to Korea">⌖</button>
+            <button type="button" id="zoomRegion" aria-label="Show the whole region" title="Show the whole region (China, Soviet Union, Japan)">⤢</button>
+          </div>
+          <div class="scalebar" id="scalebar" aria-hidden="true"><span class="bar" id="scaleBar"></span><span id="scaleLbl"></span></div>
+          <div class="legend" id="legend">
+            <button type="button" class="legend-toggle" id="legendToggle" aria-expanded="true">Legend</button>
+            <div class="legend-body" id="legendBody"></div>
+          </div>
+          <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+          <div class="popup" id="popup" role="dialog" aria-labelledby="popTitle" hidden>
+            <button type="button" class="popup-close" id="popClose" aria-label="Close">×</button>
+            <div class="popup-tag" id="popTag"></div>
+            <h3 id="popTitle"></h3>
+            <p class="popup-date" id="popDate"></p>
+            <p class="popup-desc" id="popDesc"></p>
+            <button type="button" class="linkbtn" id="popMore">Full details →</button>
+          </div>
+          <div class="tourbar" id="tourbar" hidden>
+            <span id="tourStep"></span>
+            <button type="button" class="btn" id="tourPrev">◀ Back</button>
+            <button type="button" class="btn primary" id="tourNext">Next ▶</button>
+            <button type="button" class="btn ghost" id="tourEnd">End tour</button>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline" id="timeline">
+          <div class="tl-row">
+            <div class="tl-buttons">
+              <button type="button" class="btn" id="prevMonth" aria-label="Previous month" title="Previous month">◀</button>
+              <button type="button" class="btn primary" id="playBtn" aria-label="Play" title="Play through the years month by month">▶ Play</button>
+              <button type="button" class="btn" id="nextMonth" aria-label="Next month" title="Next month">▶</button>
+            </div>
+            <div class="tl-date" aria-live="polite"><strong id="tlDate">August 1945</strong> <span id="tlSub" class="muted small"></span></div>
+            <div class="seg" id="jumpSeg" role="group" aria-label="Jump to a period">
+              <button type="button" data-jump="1945-08" title="August 1945: Japan surrenders and Korea is divided">1945</button>
+              <button type="button" data-jump="1950-06" title="June 1950: North Korea invades">Invasion</button>
+              <button type="button" data-jump="1950-09" title="September 1950: Inchon">Inchon</button>
+              <button type="button" data-jump="1950-11" title="November 1950: China enters the war">China</button>
+              <button type="button" data-jump="1951-07" title="July 1951: truce talks and stalemate">Stalemate</button>
+              <button type="button" data-jump="1953-07" title="July 1953: the armistice">Armistice</button>
+            </div>
+            <div class="seg" id="modeSeg" role="group" aria-label="Which events to show">
+              <button type="button" data-mode="now" aria-pressed="true" title="Events taking place this month">This month</button>
+              <button type="button" data-mode="sofar" aria-pressed="false" title="Everything up to this month (older events faded)">So far</button>
+              <button type="button" data-mode="all" aria-pressed="false" title="Every event, 1945–1953">All</button>
+            </div>
+          </div>
+          <div class="tl-snaps" id="tlSnaps" hidden></div>
+          <div class="tl-track">
+            <div class="tl-years" id="tlYears" aria-hidden="true"></div>
+            <div class="tl-bands" id="tlBands" aria-hidden="true"></div>
+            <svg class="tl-hist" id="tlHist" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="tl-context" id="tlContext"></div>
+            <label for="slider" class="sr-only">Month, from August 1945 to July 1953</label>
+            <input type="range" id="slider" min="0" max="95" step="1" value="0">
+          </div>
+        </div>
+      </div>
+
+      <!-- Side panel -->
+      <aside class="panel" id="panel" aria-label="Details">
+        <div id="monthView">
+          <p class="kicker" id="pKicker"></p>
+          <h2 id="pMonth">August 1945</h2>
+          <p class="campaign-chip" id="pCampaign"></p>
+          <div class="situation">
+            <p class="sit-label" id="pFrontLabel"></p>
+            <p id="pFrontNote"></p>
+            <p class="small muted" id="pFrontStats"></p>
+          </div>
+          <h3>Events this month <span class="count" id="pCount"></span></h3>
+          <ul class="evlist" id="pList"></ul>
+          <div id="pOngoingWrap">
+            <h3>Still going on</h3>
+            <ul class="evlist" id="pOngoing"></ul>
+          </div>
+          <div id="pContextWrap">
+            <h3>Elsewhere in the world</h3>
+            <ul class="ctxlist" id="pContext"></ul>
+          </div>
+        </div>
+        <div id="eventView" hidden>
+          <button type="button" class="linkbtn backbtn" id="backBtn">← Back to the month</button>
+          <div class="ev-head" id="evHead">
+            <span class="ev-cat" id="evCat"></span>
+            <h2 id="evTitle"></h2>
+            <p class="ev-date" id="evDate"></p>
+          </div>
+          <dl class="facts" id="evFacts"></dl>
+          <p id="evDesc"></p>
+          <div class="why"><strong>Why it matters</strong><p id="evWhy"></p></div>
+          <div class="tags" id="evTags" aria-label="Topics"></div>
+          <div class="ev-nav">
+            <button type="button" class="btn" id="evPrev">◀ Earlier event</button>
+            <button type="button" class="btn" id="evZoom">⌖ Zoom to</button>
+            <button type="button" class="btn" id="evNext">Later event ▶</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ======================= CAMPAIGNS ======================= -->
+    <section id="campaignsView" class="page" hidden>
+      <h1>Campaigns of the Korean War</h1>
+      <p class="lead">Each colour on the map is one campaign. From June 1950 these are the official campaign periods of the U.S. Army; the first two cards cover the years before the war. Choose “Show on map” to see only that campaign and jump to when it began.</p>
+      <div id="campaignCards" class="cards"></div>
+    </section>
+
+    <!-- ======================= ALL EVENTS ======================= -->
+    <section id="eventsView" class="page" hidden>
+      <h1>All events</h1>
+      <p class="lead">Every event in the atlas, in date order. The current filters apply. Choose an event to see it on the map.</p>
+      <div class="table-wrap">
+        <table class="evtable">
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Place</th><th scope="col">Campaign</th><th scope="col">Type</th></tr></thead>
+          <tbody id="evTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================= NATIONS & PEOPLE ======================= -->
+    <section id="nationsView" class="page" hidden>
+      <h1>Nations &amp; people</h1>
+      <p class="lead">The Korean War began as a civil war between two Korean states, but it quickly became an international war of the Cold War. Figures are approximate; historians' estimates differ, sometimes widely.</p>
+      <div class="stat-row" id="statRow"></div>
+      <h2>The United Nations Command</h2>
+      <p>Twenty-one nations sent help to South Korea under the UN flag: sixteen sent combat forces and five sent medical units.</p>
+      <div class="table-wrap">
+        <table class="evtable">
+          <thead><tr><th scope="col">Nation</th><th scope="col">What it sent</th><th scope="col">Peak strength in Korea</th><th scope="col">Killed</th></tr></thead>
+          <tbody id="uncBody"></tbody>
+        </table>
+      </div>
+      <h2>The communist side</h2>
+      <div class="table-wrap">
+        <table class="evtable">
+          <thead><tr><th scope="col">Nation</th><th scope="col">What it sent</th><th scope="col">Strength in Korea</th><th scope="col">Killed</th></tr></thead>
+          <tbody id="comBody"></tbody>
+        </table>
+      </div>
+      <h2>Key people</h2>
+      <div id="peopleCards" class="cards"></div>
+    </section>
+
+    <!-- ======================= QUIZ ======================= -->
+    <section id="quizView" class="page" hidden>
+      <h1>Check yourself</h1>
+      <p class="lead">Test what you have learned. Choose an answer to see whether you are right and why. Nothing you choose is saved or sent anywhere.</p>
+      <p class="quiz-score" id="quizScore" aria-live="polite"></p>
+      <ol id="quizList" class="quiz"></ol>
+      <button type="button" class="btn" id="quizReset">Start again</button>
+    </section>
+
+    <!-- ======================= GLOSSARY ======================= -->
+    <section id="glossaryView" class="page" hidden>
+      <h1>Glossary</h1>
+      <dl id="glossary" class="glossary"></dl>
+    </section>
+
+    <!-- ======================= ABOUT ======================= -->
+    <section id="aboutView" class="page" hidden>
+      <h1>How to use this atlas</h1>
+      <ul class="howto">
+        <li><strong>Timeline:</strong> drag the slider under the map, use the ◀ ▶ buttons or your keyboard's arrow keys, or press <strong>▶ Play</strong> to watch the years go by month by month, from August 1945 to July 1953. The coloured bands show the campaigns; the bars show how many events began each month. Small diamonds mark world events outside Korea. The buttons <em>1945</em>, <em>Invasion</em>, <em>Inchon</em>, <em>China</em>, <em>Stalemate</em> and <em>Armistice</em> jump to key moments.</li>
+        <li><strong>Who controls the land:</strong> red areas are held by North Korea (and from late 1950 by Chinese forces too); blue areas by South Korea and the UN Command. Before the war, the colours show the Soviet and American occupation zones and then the two Korean states. In months when the front moved a lot, buttons under the timeline let you pick the exact date. Small shaded patches are pockets cut off behind the lines.</li>
+        <li><strong>Names and borders change with the date:</strong> watch Manchukuo become Soviet-occupied Manchuria and then the People's Republic of China, Japan come under Allied occupation and regain independence, and the occupation zones become two Korean states. In August 1945 towns show the Japanese colonial names as well.</li>
+        <li><strong>Dots:</strong> each dot is an event at the place it happened. The colour is the campaign; the shape shows whether it was a land battle, an air or sea action, a landing, a political event and so on (see the legend). Larger dots are more important events. Click or tap a dot for its name, dates and a short description, then “Full details”. Events decided far away (for example in Washington, Moscow or at the UN in New York) are placed in Korea and say so.</li>
+        <li><strong>Show:</strong> “This month” shows only events happening in the chosen month; “So far” adds earlier events, faded; “All” shows every event at once.</li>
+        <li><strong>Search:</strong> type a battle, place, person or topic (for example <em>Marines</em>, <em>MiG</em>, <em>refugees</em>, <em>Turkish</em> or <em>MacArthur</em>). Choose a result to jump to it.</li>
+        <li><strong>Filters, Layers and Customize</strong> let you choose campaigns, nations and types of event (land, sea or air), turn map layers on and off, compare with the 38th parallel or the armistice line, and change the map style, place-name spelling, dot colours and units.</li>
+        <li><strong>Map:</strong> drag to move, scroll or pinch to zoom, or use the + − ⌖ ⤢ buttons.</li>
+        <li><strong>Sharing a view:</strong> the page address changes as you choose a month or event, so you can copy it to return to the same place.</li>
+      </ul>
+
+      <h2>How accurate is it?</h2>
+      <ul class="howto">
+        <li>Coastlines and international borders come from modern data. The borders of Korea, China and the Soviet Union did not change between 1945 and 1953; Manchukuo's border with the rest of China is approximate.</li>
+        <li>Front lines are <strong>simplified</strong> and drawn only for key dates, so they are accurate to several kilometres at best. During fast-moving periods, such as the retreats of 1950, there was often no continuous front at all, and many soldiers and guerrillas were cut off behind the lines. Between the dates drawn, the map shows the last line drawn.</li>
+        <li>Event locations mark the centre of the fighting; many battles covered tens of kilometres.</li>
+        <li>Casualty figures include killed, wounded, missing and captured unless they say otherwise. They are estimates, and figures from different countries often differ widely.</li>
+        <li>This atlas describes some events in which civilians and prisoners were killed, including killings by both Korean governments and by American, Chinese and North Korean forces. They are described briefly and factually, as investigated by historians and by South Korea's Truth and Reconciliation Commission.</li>
+      </ul>
+
+      <h2>After the armistice</h2>
+      <p>In August and September 1953, about 75,000 communist prisoners and 12,700 UN prisoners who wanted to return home were exchanged (Operation Big Switch). About 22,000 prisoners, most of them Chinese, refused to go home; so did 21 Americans and one Briton. In October 1953 the U.S. and South Korea signed a Mutual Defense Treaty. A conference at Geneva in 1954 failed to unite Korea, and no peace treaty has ever been signed. The DMZ is still one of the most heavily armed borders in the world, and millions of Korean families separated by the war have never been reunited.</p>
+
+      <h2>Sources</h2>
+      <ul id="sources" class="howto"></ul>
+
+      <h2>Privacy</h2>
+      <p>This atlas works entirely in your browser. It does not ask for your name or any personal information, uses no account, cookies, tracking or outside services, and saves nothing.</p>
+    </section>
+  </main>
+
+  <script src="map-base.js"></script>
+  <script src="reference.js"></script>
+  <script src="fronts.js"></script>
+  <script src="events-1945-1950.js"></script>
+  <script src="events-1950-1951.js"></script>
+  <script src="events-1951-1953.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
