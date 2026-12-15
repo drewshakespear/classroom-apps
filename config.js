@@ -48,6 +48,8 @@ window.CLASSROOM_APPS = [
     description: "A simulation of nuclear deterrence: Massive Retaliation, first and second strike, and Mutually Assured Destruction." },
   { slug: "cold-war-map", name: "The Cold War World, 1939–2001", path: "/cold-war-map/", group: "Cold War", icon: "🌐",
     description: "Interactive world map and timeline: borders that change year by year, the two blocs, NATO, the Warsaw Pact and other alliances, and nearly 300 events." },
+  { slug: "cold-war-timeline", name: "The Cold War: Four Timelines", path: "/cold-war-timeline/", group: "Cold War", icon: "🕰️",
+    description: "Four stacked timelines (Space Race, the Soviet Union at home, the United States at home, and world events) that move together or separately, with over 500 dated political, military and other events, 1945–1991." },
   { slug: "korean-war-map", name: "The Korean War, 1945–1953", path: "/korean-war-map/", group: "Cold War", icon: "🗺️",
     description: "Interactive map and timeline from the division of Korea in 1945 to the 1953 armistice: who controlled what, month by month, and about 150 land, sea and air battles and events by campaign." },
   { slug: "korean-war", name: "You Decide: Intervening in Korea", path: "/korean-war/", group: "Cold War", icon: "🎖️",

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Cold War: Four Timelines, 1945–1991</title>
+  <meta name="description" content="Four stacked, linked timelines of the Cold War: the Space Race, the Soviet Union at home, the United States at home, and world events, 1945–1991.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕰️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#lanes">Skip to the timelines</a>
+  <header class="top">
+    <div class="titlerow">
+      <h1>🕰️ The Cold War: Four Timelines <small>1945 – 1991 · <span id="total"></span> events</small></h1>
+      <div class="tgroup" role="group" aria-label="Zoom">
+        <button class="tbtn icon" id="zoom-out" aria-label="Zoom out">−</button>
+        <span class="tlabel" id="zoom-label">Zoom</span>
+        <button class="tbtn icon" id="zoom-in" aria-label="Zoom in">+</button>
+      </div>
+      <div class="tgroup searchgroup">
+        <input type="search" id="search" placeholder="Search events or people…" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Search events" aria-controls="search-results" aria-expanded="false">
+        <ul id="search-results" class="results" hidden></ul>
+      </div>
+      <div class="viewtabs" role="group" aria-label="View">
+        <button class="tbtn" id="view-tl" aria-pressed="true">Timelines</button>
+        <button class="tbtn" id="view-list" aria-pressed="false">List</button>
+      </div>
+      <button class="tbtn" id="btn-study" aria-haspopup="dialog">📖 Study guide</button>
+      <button class="tbtn" id="btn-help" aria-haspopup="dialog">How to use</button>
+      <button class="tbtn icon" id="btn-theme" aria-label="Color theme: automatic" title="Color theme">🌓</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="tgroup linkgroup">
+        <button class="switch" id="link-all" role="switch" aria-checked="true">
+          <span class="knob" aria-hidden="true"></span> Move timelines together
+        </button>
+        <div class="gstep" id="gstep" role="group" aria-label="Step through linked timelines">
+          <button class="tbtn icon" id="g-prev" aria-label="Previous event on the linked timelines">◀</button>
+          <span class="gdate" id="g-date" aria-live="polite"></span>
+          <button class="tbtn icon" id="g-next" aria-label="Next event on the linked timelines">▶</button>
+        </div>
+      </div>
+
+      <div class="tgroup" role="group" aria-labelledby="allcats-label">
+        <span class="tlabel" id="allcats-label">All timelines:</span>
+        <span class="chips" id="all-chips"></span>
+      </div>
+
+      <div class="tgroup">
+        <label class="tlabel" for="topic">Topic</label>
+        <select id="topic"></select>
+      </div>
+
+      <div class="tgroup">
+        <label class="tlabel" for="jump-year">Jump to</label>
+        <select id="jump-month" aria-label="Month"></select>
+        <select id="jump-year" aria-label="Year"></select>
+        <button class="tbtn" id="jump-go">Go</button>
+        <select id="jump-era" aria-label="Jump to a phase of the Cold War"></select>
+      </div>
+    </div>
+  </header>
+
+  <main id="lanes" aria-label="Timelines"></main>
+
+  <section id="listview" hidden aria-labelledby="list-title">
+    <div class="listhead">
+      <h2 id="list-title">All events in order</h2>
+      <p class="muted" id="list-note"></p>
+      <div class="listctl">
+        <span class="tlabel">Timelines:</span>
+        <span id="list-lanes" class="chips"></span>
+        <button class="tbtn" id="list-print">Print this list</button>
+      </div>
+    </div>
+    <div id="list-body"></div>
+  </section>
+
+  <dialog id="detail" aria-labelledby="d-title">
+    <div class="dhead">
+      <div class="dtags" id="d-tags"></div>
+      <button class="close" id="d-close" aria-label="Close">×</button>
+    </div>
+    <h2 id="d-title"></h2>
+    <p class="dwhen" id="d-when"></p>
+    <p id="d-desc"></p>
+    <blockquote id="d-quote" hidden></blockquote>
+    <dl class="dfacts" id="d-facts"></dl>
+    <div class="meanwhile" id="d-meanwhile"></div>
+    <div class="dnav">
+      <button class="tbtn" id="d-prev">◀ Earlier</button>
+      <a class="tbtn" id="d-map" href="#">Explore more</a>
+      <button class="tbtn" id="d-next">Later ▶</button>
+    </div>
+  </dialog>
+
+  <dialog id="study" aria-labelledby="study-title">
+    <div class="dhead">
+      <h2 id="study-title">📖 Study guide</h2>
+      <button class="close" data-close="study" aria-label="Close">×</button>
+    </div>
+    <h3>Questions to investigate</h3>
+    <p class="muted">Use the timelines to find evidence. Each question has a hint about which tools to use.</p>
+    <div id="study-questions"></div>
+    <h3>Key terms</h3>
+    <div id="study-terms"></div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="dhead">
+      <h2 id="help-title">How to use this timeline</h2>
+      <button class="close" data-close="help" aria-label="Close">×</button>
+    </div>
+    <p>The Cold War (1945–1991) was fought on many fronts at once. This page stacks four timelines so you can compare what was happening on each one on the same day:</p>
+    <ul id="help-lanes"></ul>
+    <p>Events that happened on one country's home front (laws, elections, speeches, protests, that country's own nuclear tests) are on that country's timeline. Events between countries or in other parts of the world (wars, crises, treaties, summits) are on <b>World Events</b>. Each event appears on only one timeline.</p>
+    <h3>Moving through time</h3>
+    <ul>
+      <li>Click any event to select it. Use <b>◀ ▶</b> on a timeline to go to its previous or next event, or click a timeline and use the <b>← →</b> arrow keys. Press <b>Enter</b> (or click the event again) to read about it.</li>
+      <li><b>Move timelines together</b> (at the top) links all four. When you move one linked timeline, the others jump to the same date and show their most recent event. A dark vertical line marks the date on every timeline. Turn the switch off to move every timeline on its own.</li>
+      <li>Each timeline also has its own <b>🔗 Linked</b> button. Turn it off on one timeline to move that one on its own while the other three move together, or link just two of them.</li>
+      <li>When two or more timelines are linked, the <b>◀ ▶</b> buttons at the top step through the events of all the linked timelines in date order.</li>
+      <li>Drag a timeline (or use Shift + mouse wheel) to look around without changing the date. Click an empty spot to move the date line there. Click a name in the band at the top of a timeline (a president, a Soviet leader or an era) to go to its start.</li>
+      <li>Use <b>Jump to</b> to send all four timelines to a month or a phase of the Cold War, and <b>− +</b> to zoom. Events with a dashed outline were still going on at the date line.</li>
+      <li>Use <b>↑ ↓</b> to change the order of the timelines, and <b>–</b> to fold one up.</li>
+    </ul>
+    <h3>Colors, categories and topics</h3>
+    <div id="help-legend" class="legend"></div>
+    <p>Use the category buttons on a timeline to show or hide categories on that timeline only, or the <b>All timelines</b> buttons to change all four at once. <b>★ Key events only</b> hides everything except major turning points. On the Space Race timeline you can also show only <b>U.S.</b> or only <b>USSR</b> events.</p>
+    <p>The <b>Topic</b> menu shows only events about one subject, such as nuclear weapons, spies or Berlin, on every timeline. You can also click a topic tag in an event's details.</p>
+    <h3>Other tools</h3>
+    <ul>
+      <li><b>Search</b> finds events by name, description, place or person.</li>
+      <li><b>List</b> shows every event that matches your filters in date order, as a study guide you can print.</li>
+      <li>Each event's details show what was happening <b>meanwhile</b> on the other three timelines, and some link to a related map or simulation on this site.</li>
+      <li>The <b>📖 Study guide</b> has key terms and questions that ask you to compare the timelines.</li>
+    </ul>
+    <h3>About the dates and sources</h3>
+    <p>Every event has a full date (day, month and year), given as the local date where it happened, the way most histories give it. Events that lasted longer show a start and end date and a thin bar on the timeline. Sources sometimes disagree by a day, often because of time zones (Apollo 11's first step on the Moon was the evening of July 20, 1969 in the U.S. but July 21 in Europe) or because Soviet events were kept secret for years. Death tolls and other numbers are estimates, and historians often disagree about them. Some Soviet events (the Nedelin disaster, Kyshtym, Novocherkassk, Petrov's false alarm) were secret at the time and only became known decades later.</p>
+    <p>The era names in the bands ("Toward détente," "Renewed tensions" and so on) are common ways historians divide the period; they are not exact. Dates and descriptions come from standard histories and reference works. Many events also appear on this site's maps: <a href="../cold-war-map/">The Cold War World</a>, <a href="../korean-war-map/">The Korean War</a> and <a href="../vietnam-war-map/">The Vietnam War</a>.</p>
+    <p class="muted">This page collects no information, uses no sign-in and saves nothing.</p>
+  </dialog>
+
+  <script src="data-space.js"></script>
+  <script src="data-ussr.js"></script>
+  <script src="data-usa.js"></script>
+  <script src="data-world.js"></script>
+  <script src="glossary.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
