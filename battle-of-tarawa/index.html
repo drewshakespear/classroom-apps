@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Battle of Tarawa, 1943</title>
+  <meta name="description" content="Interactive map of the Battle of Tarawa (Betio), November 20–23, 1943: Japanese defenses with side views, the U.S. plan and landing beaches, the battle day by day, context, strength and lessons.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-text">The Battle of Tarawa <small>Betio Island · November 20–23, 1943</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Sections">
+      <button type="button" data-tab="overview" aria-current="page">Map</button>
+      <button type="button" data-tab="context">Context</button>
+      <button type="button" data-tab="defenses">Japanese Defenses</button>
+      <button type="button" data-tab="side">Side View</button>
+      <button type="button" data-tab="plan">U.S. Plan</button>
+      <button type="button" data-tab="strength">Strength</button>
+      <button type="button" data-tab="battle">The Battle</button>
+      <button type="button" data-tab="outcome">Outcome &amp; Lessons</button>
+      <button type="button" data-tab="quiz">Quiz</button>
+      <button type="button" data-tab="sources">Sources</button>
+    </nav>
+    <div class="tools">
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Display options" aria-expanded="false" aria-controls="settings" title="Display options">⚙</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+      <div class="settings" id="settings" hidden>
+        <h2>Display options</h2>
+        <div class="opt">
+          <span id="sizeLbl">Text size</span>
+          <div class="seg" id="textSize" role="group" aria-labelledby="sizeLbl">
+            <button type="button" data-size="s" aria-pressed="false">A−</button>
+            <button type="button" data-size="m" aria-pressed="true">A</button>
+            <button type="button" data-size="l" aria-pressed="false">A+</button>
+          </div>
+        </div>
+        <label class="opt"><input type="checkbox" id="optLabels" checked> Show labels on the map</label>
+        <label class="opt"><input type="checkbox" id="optMotion"> Turn off map animations</label>
+        <p class="small muted">Tip: link to a section by adding its name after #, for example <code>#battle</code> or <code>#side</code>.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="mapView" class="mapview">
+      <div class="mapwrap" id="mapWrap">
+        <svg id="map" role="application" tabindex="0" aria-label="Map of Betio Island, Tarawa Atoll. Use the arrow keys to move and plus or minus to zoom; tab to a feature and press Enter for details."></svg>
+        <div class="map-title" id="mapTitle">Betio Island, Tarawa Atoll</div>
+        <div class="zoom">
+          <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" id="zoomHome" aria-label="Show the whole island" title="Whole island">⌂</button>
+          <button type="button" id="zoomBeaches" class="wide" title="Zoom to the landing beaches">Beaches</button>
+        </div>
+        <div class="map-overlay" id="mapOverlay" aria-hidden="true">
+          <div class="compass"><span id="compass">N<br>↑</span></div>
+          <div class="scale"><div class="scale-bar" id="scaleBar"></div><span id="scaleTxt"></span></div>
+        </div>
+        <div class="stepper" id="stepper" hidden></div>
+        <p class="credit">Base map traced from a 1943 U.S. Marine Corps intelligence map. Positions approximate.</p>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </section>
+
+    <section id="sideView" class="sideview" hidden>
+      <div class="o-main">
+        <div class="o-bar">
+          <h1>Side view of the defenses</h1>
+          <div class="seg" id="sideModes" role="group" aria-label="Choose a shore">
+            <button type="button" data-view="north" aria-pressed="true">Lagoon shore (landing beaches)</button>
+            <button type="button" data-view="south" aria-pressed="false">Ocean shore</button>
+          </div>
+        </div>
+        <p class="small muted" id="sideHelp"></p>
+        <div class="o-diagram">
+          <svg id="sideSvg" role="group" aria-label="Side view of the defenses"></svg>
+        </div>
+        <p class="scroll-hint">Swipe sideways on the drawing to see all of it.</p>
+        <div class="tide" id="tideBox">
+          <div class="tide-row">
+            <label for="tide">Water over the reef: <strong id="tideVal">3 ft</strong></label>
+            <input type="range" id="tide" min="0" max="6" step="0.5" value="3">
+            <button type="button" class="btn" id="tidePlan">What was planned (5 ft)</button>
+            <button type="button" class="btn" id="tideReal">What happened (3 ft)</button>
+          </div>
+          <p id="tideMsg" class="small" aria-live="polite"></p>
+        </div>
+      </div>
+      <aside class="panel" id="sidePanel" aria-live="polite"></aside>
+    </section>
+
+    <section id="contextView" hidden></section>
+    <section id="strengthView" hidden></section>
+    <section id="outcomeView" hidden></section>
+    <section id="quizView" hidden></section>
+
+    <section id="sourcesView" hidden>
+      <div class="page narrow">
+        <h1>Sources &amp; notes</h1>
+        <p>The facts in this app come from these sources. Where they give different numbers (very common for casualties, troop strengths and times), the app uses the most widely cited figure and says "about."</p>
+        <ul class="sources">
+          <li>Joseph H. Alexander, <cite>Across the Reef: The Marine Assault of Tarawa</cite>, Marines in World War II Commemorative Series (U.S. Marine Corps History and Museums Division, 1993).</li>
+          <li>Capt. James R. Stockman, <cite>The Battle for Tarawa</cite> (U.S. Marine Corps Historical Section, 1947). Source of the 1943 intelligence map of Betio the base map is traced from (2nd Marine Division Special Action Report).</li>
+          <li>Philip A. Crowl and Edmund G. Love, <cite>Seizure of the Gilberts and Marshalls</cite>, U.S. Army in World War II (1955).</li>
+          <li>Henry I. Shaw Jr., Bernard C. Nalty and Edwin T. Turnbladh, <cite>Central Pacific Drive</cite>, History of U.S. Marine Corps Operations in World War II, vol. III (1966).</li>
+          <li>Joseph H. Alexander, <cite>Utmost Savagery: The Three Days of Tarawa</cite> (1995).</li>
+          <li>Holland M. Smith, <cite>Coral and Brass</cite> (1949): source of the "Was Tarawa worth it?" quotation.</li>
+          <li>National WWII Museum (New Orleans) and Naval History and Heritage Command: Tarawa statistics, Underwater Demolition Teams.</li>
+          <li>Wikipedia, "Battle of Tarawa," used to cross-check figures.</li>
+        </ul>
+        <h2>About the map and drawings</h2>
+        <p>The outline of Betio, the airfield and the beach limits were traced from the public-domain "Intelligence Map, Bititu (Betio) Island" printed in Stockman's 1947 history, and simplified. North points slightly to the upper left, as on the original map. Pillboxes, guns and unit positions are approximate and only a sample of the roughly 500 Japanese positions is shown. The side views are schematic: heights are exaggerated and the reef is shortened.</p>
+        <h2>A note on names</h2>
+        <p>The Japanese commander's name is spelled both Shibasaki and Shibazaki. Betio appears on some 1943 maps as "Bititu." Tarawa Atoll is now part of the Republic of Kiribati.</p>
+        <h2>Privacy</h2>
+        <p>This page needs no account, collects no information and saves nothing. Nothing you click or answer leaves your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="map.js"></script>
+  <script src="data.js"></script>
+  <script src="section.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

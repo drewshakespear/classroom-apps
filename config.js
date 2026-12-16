@@ -38,6 +38,8 @@ window.CLASSROOM_APPS = [
     description: "Three stacked timelines (Pacific, Europe, Mediterranean & North Africa) that move together or separately, with over 600 political, military and other events." },
   { slug: "d-day-normandy", name: "D-Day & the Battle for Normandy", path: "/d-day-normandy/", group: "World War II", icon: "🪖",
     description: "Interactive map of D-Day: beaches, paratroopers, the Allied and German plans, and Omaha Beach's layered defenses." },
+  { slug: "battle-of-tarawa", name: "The Battle of Tarawa, 1943", path: "/battle-of-tarawa/", group: "World War II", icon: "🏝️",
+    description: "Interactive map of Betio Island: Japanese defenses with side views, the U.S. plan and landing beaches, the battle day by day, and the lessons that shaped island hopping." },
   { slug: "battle-of-britain", name: "Battle of Britain Simulation", path: "/battle-of-britain/", group: "World War II", icon: "✈️",
     description: "Run the Dowding System: track incoming raids and scramble squadrons to defend Britain in 1940." },
   { slug: "battle-of-the-atlantic", name: "Battle of the Atlantic", path: "/battle-of-the-atlantic/", group: "World War II", icon: "⚓",
