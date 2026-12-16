@@ -25,6 +25,7 @@
     <aside class="controls" aria-label="Choose the data">
       <section class="ctl">
         <h2><span class="step">1</span> What</h2>
+        <div id="cat-groups" class="catgroups" role="group" aria-label="Kind of data"></div>
         <div id="cat-list" class="catlist" role="radiogroup" aria-label="Data set"></div>
       </section>
 
@@ -49,6 +50,7 @@
 
       <section class="ctl">
         <h2><span class="step">3</span> When</h2>
+        <p class="warnote" id="war-note" hidden>This data set has <b>whole-war totals only</b>: no year-by-year figures exist for all six countries, so the time controls are turned off.</p>
         <div class="field">
           <span class="flabel" id="res-label">Break down by</span>
           <div class="seg" id="seg-res" role="group" aria-labelledby="res-label">
@@ -170,7 +172,7 @@
     <p>World War II was won and lost in factories as well as on battlefields. This page lets you explore how much the six major powers produced, and how their economies changed, from 1939 to 1945.</p>
     <h3>Choose your data (left side, or the top on a phone)</h3>
     <ol>
-      <li><b>What:</b> pick a data set: aircraft, tanks, the value of all weapons, steel, the size of the economy (GDP) or the share of the economy spent on the military.</li>
+      <li><b>What:</b> pick a kind of data (Aircraft, Land weapons &amp; vehicles, Warships, Industry &amp; resources, Whole economy), then a data set. Data sets marked <b>exact dates</b> count every ship in the month it entered service. Data sets marked <b>whole war</b> have only totals for 1939–1945, so the time controls are turned off for them.</li>
       <li><b>Who:</b> turn countries on or off, or use the <b>All six / Allies / Axis</b> buttons. <b>Show as</b> lets you see each country, add them up into <b>Allies vs Axis</b>, or add everything you picked into <b>One total</b>.</li>
       <li><b>When:</b> break the data down by <b>Year</b> or by <b>Month</b>, and choose the months to include with <b>From</b> and <b>to</b> or a <b>Time period</b>. <b>Only count months at war</b> leaves out the months before a country joined the war (for example, the U.S. before Pearl Harbor).</li>
       <li><b>Numbers:</b> <b>Amount</b> shows what was produced in each year or month. <b>Running total</b> adds it up as time goes on. <b>Share %</b> shows each country's or side's part of the total.</li>
@@ -208,10 +210,9 @@
     <h3>Sides</h3>
     <p>The Allies here are the United States, United Kingdom and Soviet Union; the Axis are Germany, Japan and Italy. <b>Only count months at war</b> counts each country only while it was fighting on its side:</p>
     <ul id="about-war"></ul>
-    <h3 id="wt-title"></h3>
-    <p class="muted" id="wt-source"></p>
-    <div class="tablewrap" id="wt-table"></div>
-    <p class="muted" id="wt-notes"></p>
+    <h3>How much time detail each data set has</h3>
+    <ul id="about-kinds"></ul>
+    <p>Whole-war totals often count the <b>British Empire</b> (Canada, Australia, India and others) instead of the U.K. alone, and the <b>Japanese</b> and <b>Italian empires</b> and Germany's <b>controlled territory</b>; the chart labels say so. They come from compilations that mix several sources, so they are less exact than the year-by-year figures.</p>
     <h3>All sources</h3>
     <ul id="about-sources"></ul>
   </dialog>
