@@ -36,6 +36,8 @@ window.CLASSROOM_APPS = [
     description: "Interactive map and timeline of the Pacific War, December 1941 – September 1945." },
   { slug: "wwii-timeline", name: "World War II: Three Theaters Timeline", path: "/wwii-timeline/", group: "World War II", icon: "🕰️",
     description: "Three stacked timelines (Pacific, Europe, Mediterranean & North Africa) that move together or separately, with over 600 political, military and other events." },
+  { slug: "wwii-production", name: "Arsenals of WWII: Production & the Economy", path: "/wwii-production/", group: "World War II", icon: "🏭",
+    description: "Interactive charts, tables and comparisons of aircraft, tanks, weapons, steel, GDP and military spending for the six major powers, by country, side, year and month, 1939–1945." },
   { slug: "d-day-normandy", name: "D-Day & the Battle for Normandy", path: "/d-day-normandy/", group: "World War II", icon: "🪖",
     description: "Interactive map of D-Day: beaches, paratroopers, the Allied and German plans, and Omaha Beach's layered defenses." },
   { slug: "battle-of-britain", name: "Battle of Britain Simulation", path: "/battle-of-britain/", group: "World War II", icon: "✈️",
