@@ -30,6 +30,8 @@ window.CLASSROOM_APPS = [
     description: "Interactive map and timeline of the Western Front, August 1914 – November 1918: 1914 borders, front lines that move month by month, and about 100 battles and events by campaign." },
   { slug: "europe-war-map", name: "World War II in Europe", path: "/europe-war-map/", group: "World War II", icon: "🗺️",
     description: "Interactive map and timeline, August 1939 – May 1945: battles, bombing, occupation and the Holocaust." },
+  { slug: "barbarossa-map", name: "Operation Barbarossa, 1941", path: "/barbarossa-map/", group: "World War II", icon: "❄️",
+    description: "Interactive map and timeline of the German invasion of the Soviet Union, June – December 1941: the German plan and army group objectives, the front line day by day, about 60 battles and events, the losses on both sides and why it failed." },
   { slug: "mediterranean-war-map", name: "War in the Mediterranean & North Africa", path: "/mediterranean-war-map/", group: "World War II", icon: "🗺️",
     description: "Interactive map and timeline of the war in the Mediterranean, North Africa and the Middle East, 1939 – 1945." },
   { slug: "pacific-war-map", name: "Island Hopping in the Pacific", path: "/pacific-war-map/", group: "World War II", icon: "🗺️",
