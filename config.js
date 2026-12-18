@@ -64,6 +64,8 @@ window.CLASSROOM_APPS = [
     description: "Interactive map and timeline of the wars in Vietnam, Laos and Cambodia, 1945–1975: changing borders and names, who controlled what, and about 185 land, air and sea events by campaign." },
   { slug: "vietnam-draft-lottery", name: "The Vietnam Draft Lottery", path: "/vietnam-draft-lottery/", group: "Cold War", icon: "🎲",
     description: "Pick a month and day to see the number it drew in each Vietnam draft lottery, 1969–1972, and whether it was called. Learn how the lottery worked and why the first one wasn't really random." },
+  { slug: "us-history-timeline", name: "Modern America: U.S. History Timeline, 1865–2026", path: "/us-history-timeline/", group: "U.S. Government & History", icon: "🦅",
+    description: "Interactive timeline from the end of the Civil War to today: 15 color-coded eras, political, domestic and foreign events with explanations, presidents, era overviews, a printable list and a quiz." },
   { slug: "presidents", name: "U.S. Presidents Reference", path: "/presidents/", group: "U.S. Government & History", icon: "🏛️",
     description: "Every president: elections, Congress, cabinet, Supreme Court picks, major events and laws." },
   { slug: "us-government", name: "How the U.S. Government Works", path: "/us-government/", group: "U.S. Government & History", icon: "⚖️",
