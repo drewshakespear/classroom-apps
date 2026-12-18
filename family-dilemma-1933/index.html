@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The 1933 Family Dilemma</title>
+  <meta name="description" content="A Great Depression decision simulation: budget $18 for a family of four in the winter of 1933 and live with the trade-offs.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏚️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="badge" aria-hidden="true">🏚️</span>
+      <span class="brand-text">The 1933 Family Dilemma <small>Life in the Great Depression</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Main">
+      <button type="button" data-tab="activity">Activity</button>
+      <button type="button" data-tab="vocab">Vocabulary</button>
+    </nav>
+    <button class="icon-btn" id="restartBtn" type="button" aria-label="Start over" title="Start over">↺</button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="foot">
+    <p>This page collects no information, needs no account and saves nothing. The family is fictional; prices and events are simplified
+      but based on the winter of 1933–34. Figures are approximate.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
