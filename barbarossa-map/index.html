@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Operation Barbarossa, June–December 1941</title>
+  <meta name="description" content="Interactive map and timeline of Operation Barbarossa, the German invasion of the Soviet Union, from 22 June to 31 December 1941: the German plan, the front line day by day, the major battles, the losses on both sides and why the invasion failed.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-text">Operation Barbarossa <small>The German invasion of the Soviet Union · June–December 1941</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Sections">
+      <button type="button" data-tab="map" aria-current="page">Map</button>
+      <button type="button" data-tab="plan">The plan &amp; motives</button>
+      <button type="button" data-tab="outcome">Outcome &amp; losses</button>
+      <button type="button" data-tab="failure">Why it failed</button>
+      <button type="button" data-tab="quiz">Check yourself</button>
+      <button type="button" data-tab="about">Glossary &amp; sources</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- ======================= MAP ======================= -->
+    <section id="mapView" class="mapview">
+      <div class="mapcol">
+        <div class="toolbar" role="toolbar" aria-label="Map controls">
+          <div class="searchbox">
+            <label for="search" class="sr-only">Search events</label>
+            <input id="search" type="search" placeholder="Search battles, places, people…" autocomplete="off" maxlength="60"
+                   role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
+            <ul id="searchResults" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+          </div>
+          <button type="button" class="btn" id="planBtn" aria-pressed="false" title="Show the German invasion plan and each army group's objectives">⚑ German plan</button>
+          <button type="button" class="btn" id="layersBtn" aria-haspopup="true" aria-expanded="false">▤ Layers &amp; filters <span class="badge" id="filterBadge" hidden></span></button>
+          <label class="focus-sel"><span class="sr-only">Zoom to an area</span>
+            <select id="focusSel" aria-label="Zoom to an area">
+              <option value="">Zoom to…</option>
+              <option value="front">The whole front</option>
+              <option value="all">The whole map</option>
+              <option value="leningrad">Leningrad &amp; the Baltic</option>
+              <option value="moscow">Moscow</option>
+              <option value="belorussia">Belorussia &amp; Smolensk</option>
+              <option value="ukraine">Ukraine</option>
+              <option value="crimea">Crimea &amp; the Black Sea</option>
+              <option value="finland">Finland &amp; the Arctic</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Layers & filters -->
+        <div class="popover wide" id="layersMenu" hidden>
+          <h3>Layers &amp; filters</h3>
+          <div class="opt-grid">
+            <fieldset>
+              <legend>On the map</legend>
+              <div class="checklist">
+                <label><input type="checkbox" data-layer="occupied" checked> Land taken by Germany &amp; its allies</label>
+                <label><input type="checkbox" data-layer="front" checked> Front line</label>
+                <label><input type="checkbox" data-layer="prevfront" checked> Earlier front line (dashed)</label>
+                <label><input type="checkbox" data-layer="pockets" checked> Encircled Soviet armies (pockets)</label>
+                <label><input type="checkbox" data-layer="arrows" checked> Advances &amp; counterattacks (arrows)</label>
+                <label><input type="checkbox" data-layer="plan"> The German plan &amp; objectives</label>
+                <label><input type="checkbox" data-layer="annexed"> Lands the USSR took in 1939–40 (striped)</label>
+                <label><input type="checkbox" data-layer="ssr"> Borders of the Soviet republics</label>
+                <label><input type="checkbox" data-layer="rivers" checked> Rivers</label>
+                <label><input type="checkbox" data-layer="cities" checked> Cities</label>
+                <label><input type="checkbox" data-layer="labels" checked> Country, sea &amp; region names</label>
+                <label><input type="checkbox" data-layer="grid"> Latitude / longitude grid</label>
+                <label><input type="checkbox" data-layer="legend" checked> Legend</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Events</legend>
+              <label><input type="checkbox" data-layer="events" checked> Show event dots</label>
+              <label><input type="checkbox" data-layer="eventlabels"> Event names next to dots</label>
+              <legend class="sub">Where</legend>
+              <div id="secFilters" class="checklist"></div>
+              <legend class="sub">Importance</legend>
+              <label><input type="radio" name="sig" value="1" checked> All events</label>
+              <label><input type="radio" name="sig" value="2"> Major and important</label>
+              <label><input type="radio" name="sig" value="3"> Major events only</label>
+            </fieldset>
+            <fieldset>
+              <legend>Kind of event</legend>
+              <div id="typeFilters" class="checklist"></div>
+              <legend class="sub">Place names</legend>
+              <label><input type="radio" name="names" value="1941" checked> As in 1941 (Kiev, Leningrad)</label>
+              <label><input type="radio" name="names" value="today"> Today's names (Kyiv, St Petersburg)</label>
+              <label><input type="radio" name="names" value="both"> Both</label>
+              <legend class="sub">Distances</legend>
+              <label><input type="radio" name="units" value="km" checked> Kilometres</label>
+              <label><input type="radio" name="units" value="mi"> Miles</label>
+            </fieldset>
+          </div>
+          <div class="pop-foot"><button type="button" class="btn" id="resetFilters">Reset</button><button type="button" class="btn ghost pop-close">Close</button></div>
+        </div>
+
+        <div class="mapwrap" id="mapwrap">
+          <svg id="map" role="img" aria-label="Map of eastern Europe in 1941. Use the timeline below the map to change the date, and the list beside the map to open events."></svg>
+          <div class="cartouche" aria-hidden="true">
+            <span class="c-kicker" id="cartKicker">Front line</span>
+            <span class="c-date" id="cartDate">22 June 1941</span>
+          </div>
+          <div class="zoomctl" role="group" aria-label="Zoom">
+            <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" id="zoomFit" aria-label="Show the whole front" title="Show the whole front">⤢</button>
+          </div>
+          <div class="scalebar" id="scalebar" aria-hidden="true"><span class="bar" id="scaleBar"></span><span id="scaleLbl"></span></div>
+          <div class="legend" id="legend">
+            <button type="button" class="legend-toggle" id="legendToggle" aria-expanded="true">Legend</button>
+            <div class="legend-body" id="legendBody"></div>
+          </div>
+          <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+          <div class="popup" id="popup" role="dialog" aria-labelledby="popTitle" hidden>
+            <button type="button" class="popup-close" id="popClose" aria-label="Close">×</button>
+            <div class="popup-tag" id="popTag"></div>
+            <h3 id="popTitle"></h3>
+            <p class="popup-date" id="popDate"></p>
+            <p class="popup-desc" id="popDesc"></p>
+            <button type="button" class="linkbtn" id="popMore">Full details →</button>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline" id="timeline">
+          <div class="tl-row">
+            <div class="tl-buttons">
+              <button type="button" class="btn" id="prevEv" aria-label="Previous event" title="Jump to the previous event">⏮</button>
+              <button type="button" class="btn" id="prevDay" aria-label="Back one day" title="Back one day (or use the arrow keys on the slider)">◀</button>
+              <button type="button" class="btn primary" id="playBtn" title="Play through the campaign day by day">▶ Play</button>
+              <button type="button" class="btn" id="nextDay" aria-label="Forward one day" title="Forward one day">▶</button>
+              <button type="button" class="btn" id="nextEv" aria-label="Next event" title="Jump to the next event">⏭</button>
+            </div>
+            <div class="tl-date" aria-live="polite"><strong id="tlDate">22 June 1941</strong> <span id="tlSub" class="muted small"></span></div>
+            <label class="small tl-speed">Speed
+              <select id="speed">
+                <option value="420">Slow</option>
+                <option value="200" selected>Normal</option>
+                <option value="80">Fast</option>
+              </select>
+            </label>
+            <div class="seg" id="modeSeg" role="group" aria-label="Which events to show on the map">
+              <button type="button" data-mode="now" aria-pressed="true" title="Events happening now or in the last week">Now</button>
+              <button type="button" data-mode="sofar" aria-pressed="false" title="Every event up to this date (older ones faded)">So far</button>
+              <button type="button" data-mode="all" aria-pressed="false" title="Every event, June – December 1941">All</button>
+            </div>
+          </div>
+          <div class="tl-track" id="tlTrack">
+            <div class="tl-phases" id="tlPhases"></div>
+            <div class="tl-ticks" id="tlTicks"></div>
+            <div class="tl-events" id="tlEvents"></div>
+            <label for="slider" class="sr-only">Date, from 22 June to 31 December 1941</label>
+            <input type="range" id="slider" min="0" max="192" step="1" value="0">
+            <div class="tl-months" id="tlMonths" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side panel -->
+      <aside class="panel" id="panel" aria-label="Details">
+        <div id="dayView">
+          <p class="kicker" id="pKicker"></p>
+          <h2 id="pDate">22 June 1941</h2>
+          <p class="phase-chip" id="pPhase"></p>
+          <div class="situation">
+            <p class="sit-label" id="pFrontLabel"></p>
+            <p id="pFrontNote"></p>
+            <dl class="dist" id="pDist"></dl>
+          </div>
+          <h3>Happening now <span class="count" id="pCount"></span></h3>
+          <ul class="evlist" id="pList"></ul>
+          <h3>Coming next</h3>
+          <ul class="evlist" id="pNext"></ul>
+        </div>
+        <div id="eventView" hidden>
+          <button type="button" class="linkbtn backbtn" id="backBtn">← Back to the day</button>
+          <div class="ev-head">
+            <span class="ev-tag" id="evTag"></span>
+            <h2 id="evTitle"></h2>
+            <p class="ev-date" id="evDate"></p>
+          </div>
+          <dl class="facts" id="evFacts"></dl>
+          <p id="evDesc"></p>
+          <div class="why"><strong>Why it matters</strong><p id="evWhy"></p></div>
+          <div class="ev-nav">
+            <button type="button" class="btn" id="evPrev">◀ Earlier</button>
+            <button type="button" class="btn" id="evZoom">⌖ Show on map</button>
+            <button type="button" class="btn" id="evNext">Later ▶</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ======================= THE PLAN & MOTIVES ======================= -->
+    <section id="planView" class="page" hidden>
+      <h1>The German plan and motives</h1>
+      <p class="lead">On 22 June 1941 Nazi Germany broke its 1939 non-aggression pact with the Soviet Union and invaded. Why did Hitler attack a country he had signed a treaty with, while Britain was still undefeated in the west? And how did Germany plan to win?</p>
+      <p><button type="button" class="btn primary" id="showPlanBtn">⚑ Show the plan on the map</button></p>
+
+      <h2>Why Germany invaded: the motives</h2>
+      <div class="cards">
+        <article class="card">
+          <h3 class="card-k">1 · Ideology</h3>
+          <h4>"Living space" in the East</h4>
+          <p>In <em>Mein Kampf</em> (1925) Hitler wrote that Germany's future lay in conquering <strong>Lebensraum</strong> ("living space") in eastern Europe, and that the Soviet Union was the place to find it. The land was to be emptied of most of its people and settled by Germans.</p>
+        </article>
+        <article class="card">
+          <h3 class="card-k">2 · Ideology</h3>
+          <h4>A war against "Judeo-Bolshevism"</h4>
+          <p>Nazi racial ideology called Slavs "subhuman" and falsely claimed that communism was a Jewish plot. Hitler told his generals on 30 March 1941 that this would be a <strong>"war of extermination"</strong>, not a normal war. Orders such as the <em>Commissar Order</em> told troops to shoot Soviet political officers on capture.</p>
+        </article>
+        <article class="card">
+          <h3 class="card-k">3 · Economics</h3>
+          <h4>Grain, oil and raw materials</h4>
+          <p>Germany wanted Ukraine's grain, the coal and iron of the Donbas, and later the oil of the Caucasus, so it could fight a long war against Britain (and perhaps America) despite the British naval blockade. The <strong>Hunger Plan</strong> planned to feed Germany by taking food from Soviet cities, knowing that millions of people would starve.</p>
+        </article>
+        <article class="card">
+          <h3 class="card-k">4 · Strategy</h3>
+          <h4>Knock out Britain's last hope</h4>
+          <p>After the fall of France in 1940, Britain refused to make peace. Hitler argued that Britain was hoping for help from the Soviet Union and the United States. Defeating the Soviet Union quickly would, he believed, force Britain to give up and free Japan to threaten America.</p>
+        </article>
+        <article class="card">
+          <h3 class="card-k">5 · Opportunity</h3>
+          <h4>The Red Army looked weak</h4>
+          <p>In Stalin's Great Purge (1937–38) thousands of experienced Red Army officers were shot or imprisoned. The Red Army had then done badly against tiny Finland in the Winter War (1939–40). German leaders, fresh from crushing France in six weeks, expected the Soviet Union to collapse in a few months.</p>
+        </article>
+        <article class="card">
+          <h3 class="card-k">6 · Timing</h3>
+          <h4>Strike before the Soviets are ready</h4>
+          <p>Stalin had taken eastern Poland, the Baltic states and Bessarabia in 1939–40 and was rapidly rebuilding his army. Hitler wanted to strike first, while the Red Army was in the middle of reorganising. (There is no good evidence that Stalin planned to attack Germany in 1941.)</p>
+        </article>
+      </div>
+
+      <blockquote class="source">
+        <p>"The German Armed Forces must be prepared, even before the conclusion of the war against England, to crush Soviet Russia in a rapid campaign."</p>
+        <footer>— Hitler, <cite>Directive No. 21, "Case Barbarossa"</cite>, 18 December 1940</footer>
+      </blockquote>
+
+      <h2>How the plan was made</h2>
+      <ol class="steps">
+        <li><strong>August 1939:</strong> Germany and the Soviet Union sign the Nazi–Soviet (Molotov–Ribbentrop) Pact and secretly divide eastern Europe between them. They invade Poland from both sides in September 1939, and trade grain and oil for German machines.</li>
+        <li><strong>July 1940:</strong> After France falls, Hitler tells his generals to start planning an attack on the Soviet Union. General Erich Marcks draws the first plan, with Moscow as the main target.</li>
+        <li><strong>18 December 1940:</strong> Hitler signs <strong>Directive No. 21</strong>, code-named <strong>Barbarossa</strong> after the medieval German emperor Frederick "Red Beard". It changes the plan: Leningrad is now the first major objective; Moscow comes later.</li>
+        <li><strong>Spring 1941:</strong> More than 3 million German troops move secretly to the border. The attack, planned for May, is delayed to 22 June, partly because of the invasion of Yugoslavia and Greece in April and a late, wet spring.</li>
+        <li><strong>Before 22 June:</strong> Stalin receives dozens of warnings – from his own spies, from Britain and even from a German deserter on the night of the attack. He believes they are British tricks to drag him into the war, and forbids his commanders to do anything that might "provoke" Germany.</li>
+      </ol>
+
+      <h2>The plan: three army groups, three objectives</h2>
+      <p>The plan was to destroy the Red Army <strong>close to the border</strong>, in a few weeks, using fast panzer (tank) groups to encircle Soviet armies before they could escape east over the great rivers, the Western Dvina and the Dnieper. Then the Germans would advance to the <strong>A–A line</strong>, from Archangel in the north to Astrakhan on the Caspian Sea, and use bombers against the industry left beyond the Urals. The whole campaign was expected to take <strong>8–10 weeks</strong>, or at most until the autumn. No winter clothing was ordered for most of the army.</p>
+      <div class="table-wrap">
+        <table class="evtable">
+          <thead><tr><th scope="col">Force</th><th scope="col">Commander</th><th scope="col">Strength (approx.)</th><th scope="col">Objective</th></tr></thead>
+          <tbody id="planTable"></tbody>
+        </table>
+      </div>
+      <p class="small muted">Germany attacked with about 3.05 million of its own soldiers, and about 3.8 million with its allies, 3,350–3,800 tanks, about 2,800 aircraft or more and some 600,000 horses. The Red Army had about 2.7–2.9 million soldiers in the western border districts (about 5 million in all), some 11,000 tanks and 7,000–9,000 aircraft – but many were old, broken down or without trained crews.</p>
+
+      <h2>The other side: the Soviet Union in June 1941</h2>
+      <ul class="howto">
+        <li><strong>Huge but unready:</strong> the Red Army was the largest army in the world, but it was in the middle of reorganising, re-equipping and building new forts on the border it had pushed west in 1939–40. Most units were short of radios, trucks and trained officers.</li>
+        <li><strong>Forward defence:</strong> Soviet doctrine was to meet an invasion with immediate counterattacks and carry the war into enemy territory. Many armies were placed right on the border – exactly where the German plan aimed to trap them.</li>
+        <li><strong>Stalin's mistake:</strong> Stalin was sure Hitler would not attack before defeating Britain, and refused to put the army on full alert. When the attack came, many units were caught in their barracks and planes were parked wingtip to wingtip.</li>
+        <li><strong>Strengths the Germans missed:</strong> enormous reserves of men (the Soviet Union mobilised over 5 million reservists in the first weeks), new tanks such as the T-34 and KV that were better than any German tank, industry that could be moved east, and a people who would fight for their homeland under a brutal dictator.</li>
+      </ul>
+    </section>
+
+    <!-- ======================= OUTCOME & LOSSES ======================= -->
+    <section id="outcomeView" class="page" hidden>
+      <h1>Outcome and losses</h1>
+      <p class="lead">By December 1941 the Germans had conquered an area larger than France and Germany combined and destroyed most of the pre-war Red Army – yet they had failed. Leningrad and Moscow still stood, the Red Army was counterattacking, and Germany faced a long war on two fronts that it could not win.</p>
+
+      <div class="stat-row">
+        <div class="stat"><span class="stat-n">≈ 1.5 million km²</span><span class="stat-l">of Soviet territory occupied (≈ 600,000 sq mi)</span></div>
+        <div class="stat"><span class="stat-n">≈ 65–75 million</span><span class="stat-l">Soviet people living under German occupation</span></div>
+        <div class="stat"><span class="stat-n">≈ 1,000 km</span><span class="stat-l">deepest German advance (to Rostov and Moscow)</span></div>
+        <div class="stat"><span class="stat-n">≈ 30 km</span><span class="stat-l">closest the Germans came to the Kremlin</span></div>
+      </div>
+
+      <h2>Result</h2>
+      <div class="cards two">
+        <article class="card verdict fail">
+          <h4>Germany failed to reach its goals</h4>
+          <ul>
+            <li>The Red Army was not destroyed; new armies kept appearing.</li>
+            <li>Moscow and Leningrad were not captured.</li>
+            <li>The A–A line was never reached, nor the Caucasus oil.</li>
+            <li>The Soviet Union did not collapse. Britain did not make peace, and the United States entered the war in December.</li>
+          </ul>
+        </article>
+        <article class="card verdict gain">
+          <h4>But the Soviet Union paid a terrible price</h4>
+          <ul>
+            <li>It lost the Baltic states, Belorussia, most of Ukraine, Crimea and much of western Russia.</li>
+            <li>It lost land that had produced about two-thirds of its coal, iron and steel and almost 40% of its grain.</li>
+            <li>Leningrad was under siege, and millions of civilians were trapped behind German lines.</li>
+            <li>It would take until 1944 to drive the Germans out.</li>
+          </ul>
+        </article>
+      </div>
+
+      <h2>Military losses, 22 June – 31 December 1941</h2>
+      <p class="small muted">"Casualties" means killed, wounded, missing and captured. These are estimates; different sources give different figures.</p>
+      <div class="bars" role="img" aria-label="Bar chart: Soviet military casualties about 4.5 million; German about 880,000; Romanian about 114,000; Finnish about 80,000.">
+        <div class="bar-row"><span class="bar-lbl">Soviet Union</span><span class="bar-track"><span class="bar-fill su" style="width:100%"></span></span><span class="bar-val">≈ 4,470,000</span></div>
+        <div class="bar-row"><span class="bar-lbl">Germany</span><span class="bar-track"><span class="bar-fill de" style="width:19.7%"></span></span><span class="bar-val">≈ 880,000</span></div>
+        <div class="bar-row"><span class="bar-lbl">Romania</span><span class="bar-track"><span class="bar-fill ax" style="width:2.6%"></span></span><span class="bar-val">≈ 114,000</span></div>
+        <div class="bar-row"><span class="bar-lbl">Finland</span><span class="bar-track"><span class="bar-fill fi" style="width:1.8%"></span></span><span class="bar-val">≈ 80,000</span></div>
+        <div class="bar-row"><span class="bar-lbl">Hungary, Italy, Slovakia</span><span class="bar-track"><span class="bar-fill ax" style="width:0.5%"></span></span><span class="bar-val">≈ 15,000</span></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="evtable losses">
+          <thead><tr><th scope="col"></th><th scope="col">Soviet Union</th><th scope="col">Germany</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Killed in action or died of wounds</th><td>≈ 567,000</td><td>≈ 186,000</td></tr>
+            <tr><th scope="row">Died of other causes (illness, accidents…)</th><td>≈ 235,000</td><td>–</td></tr>
+            <tr><th scope="row">Missing or captured</th><td>≈ 2,335,000 <span class="muted small">(Germany claimed about 3.3 million prisoners in 1941)</span></td><td>≈ 40,000</td></tr>
+            <tr><th scope="row">Wounded or sick (evacuated)</th><td>≈ 1,336,000</td><td>≈ 655,000</td></tr>
+            <tr class="total"><th scope="row">Total casualties</th><td>≈ 4,470,000</td><td>≈ 880,000</td></tr>
+            <tr><th scope="row">Tanks lost</th><td>≈ 20,500</td><td>≈ 2,700</td></tr>
+            <tr><th scope="row">Aircraft lost</th><td>≈ 21,200 <span class="muted small">(about half in combat)</span></td><td>≈ 2,800</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Soviet figures: G. F. Krivosheev, <cite>Soviet Casualties and Combat Losses in the Twentieth Century</cite> (1997). German figures: German army medical reports, in D. Askey (2014); tank and aircraft figures from Liedtke (2016) and Bergström (2007). Romanian figures from Axworthy (1995); Finnish (Karelia, to December) from Vehviläinen (2002).</p>
+
+      <h2>Why these numbers still mattered to Germany</h2>
+      <p>The Soviet losses were more than five times higher – but the Soviet Union could replace them and Germany could not. By the end of 1941 the German army in the east had lost about a quarter of the soldiers it started with, and its 19 panzer divisions had only a fraction of their tanks still working. Army Chief of Staff Franz Halder wrote in his diary on 11 August 1941:</p>
+      <blockquote class="source">
+        <p>"At the start of the war we reckoned with about 200 enemy divisions. Now we have already counted 360."</p>
+        <footer>— General Franz Halder, war diary, 11 August 1941</footer>
+      </blockquote>
+
+      <h2>The human cost behind the lines</h2>
+      <p>Operation Barbarossa was planned as a war of annihilation, and civilians and prisoners died on a scale never seen before:</p>
+      <ul class="howto">
+        <li><strong>Soviet prisoners of war:</strong> about 3.3 million Red Army soldiers were captured in 1941. Most were held in open fields with almost no food or shelter; around 2 million of them were dead by February 1942 from starvation, disease, cold and shootings. In all, about 3.3 million of the 5.7 million Soviet soldiers captured during the war died in German hands.</li>
+        <li><strong>The Holocaust:</strong> mobile killing squads (<em>Einsatzgruppen</em>), police battalions and the army, helped by local collaborators and by Romanian forces, shot about 500,000–800,000 Soviet Jews by the end of 1941 – at Kamianets-Podilskyi, Babi Yar, Odessa, Rumbula and hundreds of other places. In all, over a million Soviet Jews were murdered.</li>
+        <li><strong>Leningrad:</strong> the siege that began in September 1941 killed about 800,000 civilians or more, most of them by starvation in the winter of 1941–42.</li>
+        <li><strong>Occupied lands:</strong> German forces took food, burned villages in "anti-partisan" operations and shot hostages. Retreating Soviet forces also destroyed homes, crops and factories under Stalin's scorched-earth order, and the NKVD murdered thousands of prisoners in June 1941.</li>
+      </ul>
+
+      <h2>What happened next</h2>
+      <p>The Soviet winter counteroffensive went on until April 1942, but could not destroy Army Group Centre. In 1942 Germany attacked again, this time in the south towards Stalingrad and the Caucasus oil (Operation Blue) – and suffered an even bigger defeat at Stalingrad in the winter of 1942–43. Leningrad stayed under siege until January 1944. The war on the Eastern Front lasted almost four years and cost the Soviet Union about 27 million lives, soldiers and civilians – more than any other country in World War II. Most German military deaths in the war – roughly two-thirds or more – happened on the Eastern Front.</p>
+    </section>
+
+    <!-- ======================= WHY IT FAILED ======================= -->
+    <section id="failureView" class="page" hidden>
+      <h1>Why Operation Barbarossa failed</h1>
+      <p class="lead">Historians agree that there was no single cause. Germany's plan rested on one gamble – that the Soviet Union would collapse within a few months – and when it did not, the weaknesses of the plan all came together. Choose each reason to read more.</p>
+
+      <div class="reasons" id="reasons">
+        <details class="reason" open>
+          <summary><span class="r-num">1</span> They underestimated the Soviet Union</summary>
+          <p>German intelligence badly misjudged the size of the Red Army, its reserves and the quality of its new tanks. They expected to face about 200 divisions; the Soviets formed hundreds of new divisions in 1941 alone. Each time a Soviet army was destroyed, another appeared in front of the Germans. German leaders also believed that the Soviet state was a "colossus with feet of clay" that would fall apart after a few defeats. It did not.</p>
+          <p class="r-ex"><strong>On the map:</strong> watch the Smolensk battle (July–September), where fresh Soviet armies kept counterattacking.</p>
+        </details>
+        <details class="reason">
+          <summary><span class="r-num">2</span> Distance, roads and supply</summary>
+          <p>The Soviet Union was huge: the front ran for almost 3,000 km from the Arctic to the Black Sea and grew wider as the Germans moved east, and Moscow is about 1,000 km from the border. There were few paved roads, and Soviet railways used a wider track gauge, so the Germans had to re-lay track before their trains could use it. Most of the German army still moved on foot, with horse-drawn supply carts. By August, the panzer spearheads were often waiting for fuel, ammunition and spare parts.</p>
+          <p class="r-ex"><strong>On the map:</strong> notice how the advance slowed after July, especially in the centre, as supply lines grew longer.</p>
+        </details>
+        <details class="reason">
+          <summary><span class="r-num">3</span> Divided goals and Hitler's change of plan</summary>
+          <p>The plan tried to do three things at once – take Leningrad, Moscow and Ukraine – with forces that were not strong enough for all three. In August Hitler sent Army Group Centre's tanks south to Kiev and north towards Leningrad instead of straight on to Moscow. Kiev was a huge victory, but the attack on Moscow began only on 30 September, just before the autumn rains. Historians still debate whether an earlier drive on Moscow could have succeeded.</p>
+          <p class="r-ex"><strong>On the map:</strong> turn on the German plan, then compare it with the front lines of September.</p>
+        </details>
+        <details class="reason">
+          <summary><span class="r-num">4</span> Mud and winter – which Germany had not planned for</summary>
+          <p>From October the <em>rasputitsa</em> (mud season) turned roads into swamps. Then came one of the coldest winters of the century, with temperatures below −30 °C in December. Because the Germans had expected to win by the autumn, most soldiers had no winter clothing, and their weapons and vehicles were not prepared for the cold. The weather affected both sides, but it hurt the attacker more – and it was Germany's choice to keep attacking into it.</p>
+          <p class="r-ex"><strong>On the map:</strong> the snowflake symbols mark the mud season and the winter.</p>
+        </details>
+        <details class="reason">
+          <summary><span class="r-num">5</span> Soviet resistance and recovery</summary>
+          <p>Despite catastrophic defeats, Soviet soldiers often fought on even when surrounded, buying time. Stalin stayed in Moscow, and leaders such as Georgy Zhukov organised the defence. About 1,500 factories were moved east to keep producing weapons. Spy reports that Japan would not attack the Soviet Union in 1941 allowed Stalin to bring fresh, winter-equipped divisions from the Far East to Moscow. And millions of Soviet citizens fought to defend their homeland, whatever they thought of Stalin.</p>
+          <p class="r-ex"><strong>On the map:</strong> see Brest, Mogilev, Odessa, Tula and Sevastopol, and the Soviet counterattacks (triangles).</p>
+        </details>
+        <details class="reason">
+          <summary><span class="r-num">6</span> Germany's own brutality</summary>
+          <p>Some people in the Baltic states and Ukraine at first welcomed the Germans as liberators from Stalin's rule. But German policy treated Slavs as "subhumans", murdered Jews and communists, let Soviet prisoners starve and took food from civilians. This turned many potential allies into enemies, fuelled a growing partisan movement behind German lines, and convinced Soviet soldiers that surrender meant death.</p>
+        </details>
+        <details class="reason">
+          <summary><span class="r-num">7</span> Losses Germany could not replace</summary>
+          <p>Germany won almost every battle in 1941, but each victory cost men, tanks and aircraft that it could not easily replace. By November many infantry companies were down to a third of their strength and the panzer divisions had only a fraction of their tanks still working. The Soviet Union, with a larger population, was able to replace far larger losses. By December the exhausted German army had nothing left to stop the Soviet counteroffensive.</p>
+        </details>
+        <details class="reason">
+          <summary><span class="r-num">8</span> A war on many fronts</summary>
+          <p>Germany invaded while Britain was still undefeated. Britain and, from late 1941, the United States sent aid to the Soviet Union through Murmansk, Archangel and Iran, and in December Germany declared war on the United States too. In 1941 Allied aid was still small, but it meant Germany now faced a long war against enemies with far greater resources.</p>
+        </details>
+      </div>
+
+      <h2>Historians debate</h2>
+      <div class="cards two">
+        <article class="card">
+          <h4>Did the Balkan campaign doom Barbarossa?</h4>
+          <p>It was once often said that invading Yugoslavia and Greece in April 1941 delayed Barbarossa by five weeks and so caused it to be caught by winter. Most historians now think the delay made little difference: a late, wet spring and the time needed to move troops east would have delayed the attack anyway.</p>
+        </article>
+        <article class="card">
+          <h4>When did it really fail?</h4>
+          <p>Some historians, such as David Stahel, argue that the plan had already failed by August 1941, when the Germans had not destroyed the Red Army west of the Dnieper and their own forces were worn down at Smolensk. Others see the turning point at Moscow in December. All agree that by the end of 1941 Germany had lost its chance of a quick victory.</p>
+        </article>
+      </div>
+
+      <h2>Think about it</h2>
+      <ol class="howto">
+        <li>Which reason do you think was <strong>most important</strong>? Use evidence from the map to support your answer.</li>
+        <li>Were the reasons for failure mostly German <strong>mistakes</strong>, or mostly Soviet <strong>strengths</strong>? Explain.</li>
+        <li>Why is it misleading to say that "the Russian winter defeated Hitler"?</li>
+        <li>How did Nazi ideology both <strong>cause</strong> the invasion and help to make it <strong>fail</strong>?</li>
+      </ol>
+    </section>
+
+    <!-- ======================= QUIZ ======================= -->
+    <section id="quizView" class="page" hidden>
+      <h1>Check yourself</h1>
+      <p class="lead">Test what you have learned. Choose an answer to see whether you are right and why. Nothing you choose is saved or sent anywhere.</p>
+      <p class="quiz-score" id="quizScore" aria-live="polite"></p>
+      <ol id="quizList" class="quiz"></ol>
+      <button type="button" class="btn" id="quizReset">Start again</button>
+    </section>
+
+    <!-- ======================= GLOSSARY, HOW TO USE & SOURCES ======================= -->
+    <section id="aboutView" class="page" hidden>
+      <h1>Glossary</h1>
+      <dl id="glossary" class="glossary"></dl>
+
+      <h1>How to use this map</h1>
+      <ul class="howto">
+        <li><strong>Timeline:</strong> drag the slider under the map, use the ◀ ▶ buttons (one day) or ⏮ ⏭ (previous or next event), or press <strong>▶ Play</strong> to watch the campaign day by day from 22 June to 31 December 1941. The coloured bands are the five phases of the campaign; each small dot on the timeline is an event. Click a dot to jump to it.</li>
+        <li><strong>Front line and occupied land:</strong> the thick red line is the front; the grey area is Soviet land held by Germany and its allies. The dashed line is the previous front line, so you can see how far the Germans moved. The front is drawn for eleven key dates; between them the map shows the last one.</li>
+        <li><strong>German plan:</strong> press <strong>⚑ German plan</strong> to see the army groups as they stood on 22 June, their planned attacks (dashed arrows), their objectives (stars) and the A–A line. Compare it with where the front really went.</li>
+        <li><strong>Dots:</strong> each dot is an event where it happened. The colour shows the sector (Army Group North, Centre, South, Finland, or the whole front); the shape shows the kind of event (see the legend). Bigger dots are more important. Click or tap a dot for details.</li>
+        <li><strong>Now, So far, All:</strong> choose whether the map shows only events happening now, everything up to the chosen date, or every event.</li>
+        <li><strong>Search</strong> for a battle, place or person (for example <em>Zhukov</em>, <em>Kiev</em> or <em>T-34</em>).</li>
+        <li><strong>Layers &amp; filters</strong> turn map layers on and off, filter events, switch between 1941 and today's place names, and show the lands the Soviet Union had taken in 1939–40.</li>
+        <li><strong>Map:</strong> drag to move, scroll or pinch to zoom, or use the + − ⤢ buttons and the <em>Zoom to…</em> menu. The page address changes as you move through time, so you can copy it to come back to the same date and event.</li>
+      </ul>
+
+      <h2>How accurate is it?</h2>
+      <ul class="howto">
+        <li>Coastlines come from modern map data. The borders are rebuilt as they were on 22 June 1941 and are approximate, especially the borders inside the Soviet Union and in occupied Poland.</li>
+        <li>Front lines are <strong>simplified</strong> from historical atlases and are accurate to tens of kilometres at best. In the fast-moving summer battles there was often no continuous front at all: German spearheads raced ahead while large Soviet forces were still fighting behind them.</li>
+        <li>Dots mark the centre of the fighting; many battles covered hundreds of kilometres.</li>
+        <li>Casualty figures are estimates. Soviet records from the war are incomplete, and historians' figures differ. Where possible, this map uses the figures most widely used by historians today.</li>
+        <li>Place names are the English forms most used in 1941 (for example Kiev, Kharkov, Lvov). Many places have different names today; choose <em>Today's names</em> under Layers &amp; filters to see them.</li>
+        <li>This map describes war crimes and Holocaust massacres briefly and factually. They were a central part of the war the Nazis planned, not a side effect.</li>
+      </ul>
+
+      <h2>Sources</h2>
+      <ul class="howto sources">
+        <li>David M. Glantz, <cite>Barbarossa: Hitler's Invasion of Russia, 1941</cite> (Tempus, 2001) and <cite>Barbarossa Derailed</cite> (Helion, 2010).</li>
+        <li>David M. Glantz and Jonathan M. House, <cite>When Titans Clashed: How the Red Army Stopped Hitler</cite> (University Press of Kansas, rev. ed. 2015).</li>
+        <li>David Stahel, <cite>Operation Barbarossa and Germany's Defeat in the East</cite> (Cambridge University Press, 2009) and <cite>Operation Typhoon</cite> (2013).</li>
+        <li>Rodric Braithwaite, <cite>Moscow 1941: A City and Its People at War</cite> (Profile, 2006).</li>
+        <li>Evan Mawdsley, <cite>Thunder in the East: The Nazi–Soviet War, 1941–1945</cite> (Hodder Arnold, 2005).</li>
+        <li>Thomas B. Griess (ed.), <cite>The West Point Atlas for the Second World War: Europe and the Mediterranean</cite> (1984).</li>
+        <li>G. F. Krivosheev (ed.), <cite>Soviet Casualties and Combat Losses in the Twentieth Century</cite> (Greenhill, 1997).</li>
+        <li>Timothy Snyder, <cite>Bloodlands: Europe Between Hitler and Stalin</cite> (Basic Books, 2010).</li>
+        <li>United States Holocaust Memorial Museum, <cite>Holocaust Encyclopedia</cite>: "Einsatzgruppen", "Kiev and Babi Yar", "Nazi Persecution of Soviet Prisoners of War".</li>
+        <li>Base map: Natural Earth (public domain), redrawn to the borders of June 1941.</li>
+      </ul>
+
+      <h2>Privacy</h2>
+      <p>This map works entirely in your browser. It does not ask for your name or any personal information, uses no account, cookies, tracking or outside services, and saves nothing.</p>
+    </section>
+  </main>
+
+  <script src="map-base.js"></script>
+  <script src="data.js"></script>
+  <script src="events.js"></script>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
