@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Vietnam Draft Lottery</title>
+  <meta name="description" content="Pick a month and day to see the draft lottery number it received in each Vietnam-era draft lottery, 1969–1972, and whether that number was called.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <span class="badge" aria-hidden="true">🎲</span>
+    <span class="brand-text">The Vietnam Draft Lottery <small>Would your birthday have been called? 1969–1972</small></span>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="card intro">
+      <p>From 1969 to 1972, the U.S. government used a <strong>lottery of birthdays</strong> to decide the order in which young men
+        would be called to serve in the military during the Vietnam War. Pick a month and day to see what number that date drew,
+        and whether that number was called.</p>
+    </section>
+
+    <form class="card picker" id="picker" autocomplete="off">
+      <h2>Pick a date</h2>
+      <div class="row">
+        <label>Month
+          <select id="month" autocomplete="off"></select>
+        </label>
+        <label>Day
+          <select id="day" autocomplete="off"></select>
+        </label>
+        <button type="button" class="secondary" id="randomBtn">🎲 Random date</button>
+      </div>
+      <p class="note">🔒 Use your birthday or any date you like. Only a month and day are asked for, never a year.
+        Nothing you pick is saved or sent anywhere. It stays on this screen and is gone when you close the page.</p>
+    </form>
+
+    <section id="results" aria-live="polite" hidden>
+      <div class="card headline" id="headline">
+        <p class="kicker" id="hlKicker"></p>
+        <p class="big" id="hlBig"></p>
+        <p id="hlText"></p>
+      </div>
+      <h2 class="section-title">Your date in all four lotteries</h2>
+      <div class="lotteries" id="lotteries"></div>
+      <p class="muted small">Being “called” meant a man’s local draft board could order him to report for a physical exam and induction.
+        Many men with called numbers were not actually drafted. See <a href="#whole-story">Not the whole story</a> below.</p>
+    </section>
+
+    <section class="card">
+      <h2>How the draft lottery worked</h2>
+      <p>Before 1969, local draft boards generally called the <em>oldest</em> eligible men first (up to age 26), so a young man could spend
+        years not knowing whether he would be drafted. Many people also complained that the system was unfair because college students
+        and men with good connections found it easier to get deferments.</p>
+      <p>To make the process more random and predictable, Congress and President Nixon switched to a lottery. On
+        <strong>December 1, 1969</strong>, officials put the 366 days of the year (including February 29) on slips of paper in plastic
+        capsules and drew them out of a large glass jar one at a time on live national television. The first date drawn,
+        <strong>September 14</strong>, got number <strong>1</strong>; the last, <strong>June 8</strong>, got number <strong>366</strong>.</p>
+      <ul>
+        <li>Every man born on the same day of the year got the <strong>same number</strong>. The first lottery covered men born from 1944 to 1950.</li>
+        <li>Draft boards called men in order, starting with number 1, until they had filled the military’s needs for that year.</li>
+        <li>The <strong>highest number called</strong> is the cutoff. If your number was at or below it, you could be called. If it was above it, you were very likely safe.</li>
+        <li>Later lotteries were held each year for the men who turned 19 that year (born in 1951, 1952 and 1953).</li>
+      </ul>
+      <h3>Was it really random?</h3>
+      <p>Statisticians soon noticed that the 1969 drawing was <em>not</em> very random: birthdays late in the year, especially in
+        November and December, got far more low numbers than they should have. Only 5 of December’s 31 days were above the
+        cutoff of 195. The capsules had been put in the box month by month and not mixed well enough. Starting in 1970, the
+        government used two drums, one of dates and one of numbers, both shuffled using random-number tables.</p>
+      <div class="month-chart" id="monthChart" aria-label="Chart: share of each month’s birthdays that were called in the 1969 lottery"></div>
+      <h3>The end of the draft</h3>
+      <p>As U.S. troops left Vietnam, fewer men were needed and the cutoff number dropped each year. The last draft call came in
+        December 1972, and the authority to draft expired on July 1, 1973. Since then, the U.S. military has been an
+        <strong>all-volunteer force</strong>. Men aged 18–25 must still register with the Selective Service System in case a draft is ever needed again.</p>
+    </section>
+
+    <section class="card" id="explore">
+      <h2>Explore a whole lottery</h2>
+      <p class="muted small">Each square is one day of the year. Dark squares were called; light squares were not. Tap a square to pick that date.</p>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Choose a lottery"></div>
+      <div class="legend"><span><i class="sw called"></i>Called (number at or below the cutoff)</span><span><i class="sw safe"></i>Not called</span><span><i class="sw sel"></i>Your date</span></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="card" id="whole-story">
+      <h2>Not the whole story</h2>
+      <ul>
+        <li><strong>Only men</strong> were required to register and could be drafted. Women served as volunteers, many of them as nurses.</li>
+        <li>A called man first had to pass a <strong>physical and mental exam</strong>. Many did not qualify.</li>
+        <li>Men could get <strong>deferments</strong> (a delay) or exemptions: for college (until new student deferments ended in 1971),
+          certain jobs, supporting a family, or as a <strong>conscientious objector</strong> opposed to all war for religious or moral reasons.</li>
+        <li>Many men with low numbers <strong>enlisted</strong> instead, so they could choose their branch (like the Navy or Air Force) or join the National Guard or Reserves.</li>
+        <li>Some men resisted the draft by protesting, refusing induction or leaving the country, mostly for Canada. In 1977, President Carter pardoned most draft evaders.</li>
+        <li>About 1.8 million men were drafted from 1964 to 1973. Millions more volunteered.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Think about it</h2>
+      <ol>
+        <li>Was a lottery a fairer way to choose who served than letting local boards decide? Why or why not?</li>
+        <li>Why might the government have kept college deferments for a while, and why did critics say they were unfair?</li>
+        <li>How might it feel to learn on live TV whether you, or someone in your family, would probably be sent to war?</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>This page collects no information, needs no account and saves nothing. Lottery numbers: U.S. Selective Service System, “The Vietnam Lotteries.”
+      Cutoffs (highest number called): 195 for 1970, 125 for 1971, 95 for 1972; no one was drafted in 1973.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
