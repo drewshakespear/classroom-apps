@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Modern America: U.S. History Timeline, 1865–2026</title>
+  <meta name="description" content="Interactive timeline of U.S. history from the end of the Civil War to today, divided into 15 eras, with political, domestic and foreign events.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦅</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#timeline">Skip to the timeline</a>
+  <header class="top">
+    <div class="titlerow">
+      <h1>🦅 Modern America <small>U.S. history, 1865 – 2026 · <span id="total"></span> events</small></h1>
+      <div class="tgroup searchgroup">
+        <input type="search" id="search" placeholder="Search events or people…" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Search events" aria-controls="search-results" aria-expanded="false">
+        <ul id="search-results" class="results" hidden></ul>
+      </div>
+      <div class="viewtabs" role="group" aria-label="View">
+        <button class="tbtn" id="view-tl" aria-pressed="true">Timeline</button>
+        <button class="tbtn" id="view-eras" aria-pressed="false">Eras</button>
+        <button class="tbtn" id="view-list" aria-pressed="false">List</button>
+      </div>
+      <button class="tbtn" id="btn-filters" aria-expanded="false" aria-controls="toolbar">⚙ Filters</button>
+      <button class="tbtn" id="btn-quiz" aria-haspopup="dialog">🎯 Quiz</button>
+      <button class="tbtn" id="btn-help" aria-haspopup="dialog">How to use</button>
+      <button class="tbtn icon" id="btn-theme" aria-label="Color theme: automatic" title="Color theme">🌓</button>
+    </div>
+
+    <div class="toolbar" id="toolbar">
+      <div class="tgroup" role="group" aria-labelledby="cats-label">
+        <span class="tlabel" id="cats-label">Show:</span>
+        <span class="chips" id="cat-chips"></span>
+        <button class="chip star" id="key-only" aria-pressed="false" title="Show only major turning points">★ Key events only</button>
+      </div>
+      <div class="tgroup">
+        <label class="tlabel" for="topic">Topic</label>
+        <select id="topic"></select>
+      </div>
+      <div class="tgroup">
+        <label class="tlabel" for="jump-era">Go to</label>
+        <select id="jump-era"></select>
+        <select id="jump-year" aria-label="Go to year"></select>
+      </div>
+      <div class="tgroup" role="group" aria-label="Zoom">
+        <button class="tbtn icon" id="zoom-out" aria-label="Zoom out">−</button>
+        <span class="tlabel" id="zoom-label">Zoom</span>
+        <button class="tbtn icon" id="zoom-in" aria-label="Zoom in">+</button>
+        <button class="tbtn" id="zoom-fit" title="Show all of 1865–2026">Whole timeline</button>
+      </div>
+      <p class="filternote" id="filter-note" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <main id="timeline" aria-label="Timeline">
+    <div class="tl-wrap">
+      <div class="tl-labels" id="tl-labels" aria-hidden="true"></div>
+      <div class="tl-scroll" id="tl-scroll" tabindex="0" aria-label="Timeline of events. Use the left and right arrow keys to scroll.">
+        <div class="tl-inner" id="tl-inner"></div>
+      </div>
+    </div>
+    <div class="overview" id="overview" aria-label="Overview of 1865 to 2026. Click to move the timeline." role="slider" tabindex="0" aria-valuemin="1865" aria-valuemax="2026" aria-valuenow="1865"></div>
+    <p class="hint muted" id="hint">Click any event to read about it. Click an era or president in the colored bands for an overview. Drag, scroll or use the bar above to move through time.</p>
+  </main>
+
+  <section id="eraview" hidden aria-labelledby="eras-title">
+    <div class="listhead">
+      <h2 id="eras-title">The eras of modern American history</h2>
+      <p class="muted">Historians divide the past into eras to make sense of it. These 15 eras are common divisions, but books draw the lines in different places. Click an era to explore it.</p>
+    </div>
+    <div class="eragrid" id="era-grid"></div>
+  </section>
+
+  <section id="listview" hidden aria-labelledby="list-title">
+    <div class="listhead">
+      <h2 id="list-title">All events in order</h2>
+      <p class="muted" id="list-note"></p>
+      <div class="listctl">
+        <label class="tlabel" for="list-era">Era</label>
+        <select id="list-era"></select>
+        <button class="tbtn" id="list-print">🖨 Print this list</button>
+      </div>
+    </div>
+    <div id="list-body"></div>
+  </section>
+
+  <dialog id="detail" aria-labelledby="d-title">
+    <div class="dhead">
+      <div class="dtags" id="d-tags"></div>
+      <button class="close" data-close="detail" aria-label="Close">×</button>
+    </div>
+    <h2 id="d-title"></h2>
+    <p class="dwhen" id="d-when"></p>
+    <p id="d-desc"></p>
+    <div class="dwhy"><h3>Why it matters</h3><p id="d-why"></p></div>
+    <dl class="dfacts" id="d-facts"></dl>
+    <div class="dtopics" id="d-topics"></div>
+    <div class="meanwhile" id="d-meanwhile"></div>
+    <div class="dnav">
+      <button class="tbtn" id="d-prev">◀ Earlier</button>
+      <a class="tbtn" id="d-go" href="#">Explore more</a>
+      <button class="tbtn" id="d-next">Later ▶</button>
+    </div>
+  </dialog>
+
+  <dialog id="era-dlg" aria-labelledby="e-title">
+    <div class="dhead">
+      <span class="eradates" id="e-dates"></span>
+      <button class="close" data-close="era-dlg" aria-label="Close">×</button>
+    </div>
+    <h2 id="e-title"></h2>
+    <p id="e-summary"></p>
+    <div class="estats" id="e-stats"></div>
+    <h3>Big themes</h3>
+    <ul id="e-themes"></ul>
+    <h3>Questions to investigate</h3>
+    <ol id="e-questions"></ol>
+    <h3>Presidents</h3>
+    <p id="e-presidents"></p>
+    <h3>Key events <span class="muted small">(★ turning points)</span></h3>
+    <ul class="elist" id="e-events"></ul>
+    <div id="e-go"></div>
+    <div class="dnav">
+      <button class="tbtn" id="e-prev">◀ Earlier era</button>
+      <button class="tbtn" id="e-show">Show on timeline</button>
+      <button class="tbtn" id="e-next">Later era ▶</button>
+    </div>
+  </dialog>
+
+  <dialog id="pres-dlg" aria-labelledby="p-title">
+    <div class="dhead">
+      <span class="eradates" id="p-num"></span>
+      <button class="close" data-close="pres-dlg" aria-label="Close">×</button>
+    </div>
+    <h2 id="p-title"></h2>
+    <p id="p-info"></p>
+    <h3>Events during this presidency</h3>
+    <ul class="elist" id="p-events"></ul>
+    <div class="dnav">
+      <button class="tbtn" id="p-show">Show on timeline</button>
+      <a class="tbtn" href="../presidents/">More in the Presidents Reference</a>
+    </div>
+  </dialog>
+
+  <dialog id="quiz" aria-labelledby="q-title">
+    <div class="dhead">
+      <h2 id="q-title">🎯 Quiz yourself</h2>
+      <button class="close" data-close="quiz" aria-label="Close">×</button>
+    </div>
+    <div class="qctl">
+      <div class="viewtabs" role="group" aria-label="Quiz type">
+        <button class="tbtn" id="q-mode-first" aria-pressed="true">Which came first?</button>
+        <button class="tbtn" id="q-mode-era" aria-pressed="false">Which era?</button>
+      </div>
+      <label class="tlabel" for="q-era">Events from</label>
+      <select id="q-era"></select>
+      <span class="qscore" id="q-score" aria-live="polite"></span>
+    </div>
+    <p class="qprompt" id="q-prompt"></p>
+    <div class="qchoices" id="q-choices"></div>
+    <p class="qresult" id="q-result" aria-live="polite"></p>
+    <div class="dnav">
+      <button class="tbtn" id="q-next">Next question ▶</button>
+    </div>
+    <p class="muted small">Your score is not saved or sent anywhere. It resets when you close this page.</p>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="dhead">
+      <h2 id="help-title">How to use this timeline</h2>
+      <button class="close" data-close="help" aria-label="Close">×</button>
+    </div>
+    <p>This timeline covers modern American history, from the end of the Civil War in 1865 to 2026. It is divided into <b>15 eras</b>, shown in the colored band at the top, and every event is sorted into one of three <b>categories</b>, each on its own row:</p>
+    <div id="help-legend" class="legend"></div>
+    <h3>Moving around</h3>
+    <ul>
+      <li><b>Click an event</b> to read what happened, why it matters, who was involved and what else was happening at the same time. Use <b>◀ Earlier</b> and <b>Later ▶</b> (or the arrow keys) to step through events in order.</li>
+      <li><b>Drag</b> the timeline, use the mouse wheel or trackpad, or click the bar under the timeline to move through time. Use <b>− +</b> to zoom, or <b>Whole timeline</b> to see all 160 years at once.</li>
+      <li><b>Click an era</b> in the top band (or open <b>Eras</b>) for an overview, big themes, questions to investigate and the era's key events. <b>Click a president</b> to see what happened during that presidency.</li>
+      <li>Events with a <b>bar</b> lasted a while; the bar shows how long. A <b>★</b> marks a major turning point. When events are crowded, some appear as small marks under their row: zoom in to read them, or hover over or click them.</li>
+    </ul>
+    <h3>Finding events</h3>
+    <ul>
+      <li>Turn the <b>Political</b>, <b>Domestic</b> and <b>Foreign</b> buttons on and off to show or hide each category. <b>★ Key events only</b> hides everything except turning points.</li>
+      <li>The <b>Topic</b> menu shows only one theme, such as civil rights, immigration, the economy or Supreme Court cases. You can also click a topic in an event's details.</li>
+      <li><b>Search</b> finds events by name, description or person.</li>
+      <li><b>List</b> shows the events that match your filters in order, grouped by era, as a study guide you can print.</li>
+      <li><b>🎯 Quiz</b> tests you on the order of events and on which era they belong to.</li>
+    </ul>
+    <h3>About the dates and information</h3>
+    <p>Dates are given as precisely as historians know them; a few events are dated only by month or year. Events that took place over time (a war, a strike, a movement) are placed at their start. Numbers such as deaths or votes are rounded, and many are estimates that historians disagree about. The era names and boundaries are common ways to divide the period, not exact lines. Events from the last few years are described as they were understood in mid-2026, and historians' views of them will change.</p>
+    <p>Some events are difficult to read about: violence, war and injustice are part of this history. Talk with your teacher if you have questions.</p>
+    <p class="muted">This page collects no information, uses no sign-in and saves nothing.</p>
+  </dialog>
+
+  <script src="data-eras.js"></script>
+  <script src="data-events-1.js"></script>
+  <script src="data-events-2.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

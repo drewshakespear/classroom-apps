@@ -60,6 +60,8 @@ window.CLASSROOM_APPS = [
     description: "Advise President Truman through three Korean War decisions using primary sources, then see what really happened." },
   { slug: "vietnam-war-map", name: "The Vietnam War, 1945–1975", path: "/vietnam-war-map/", group: "Cold War", icon: "🗺️",
     description: "Interactive map and timeline of the wars in Vietnam, Laos and Cambodia, 1945–1975: changing borders and names, who controlled what, and about 185 land, air and sea events by campaign." },
+  { slug: "us-history-timeline", name: "Modern America: U.S. History Timeline, 1865–2026", path: "/us-history-timeline/", group: "U.S. Government & History", icon: "🦅",
+    description: "Interactive timeline from the end of the Civil War to today: 15 color-coded eras, political, domestic and foreign events with explanations, presidents, era overviews, a printable list and a quiz." },
   { slug: "presidents", name: "U.S. Presidents Reference", path: "/presidents/", group: "U.S. Government & History", icon: "🏛️",
     description: "Every president: elections, Congress, cabinet, Supreme Court picks, major events and laws." },
   { slug: "us-government", name: "How the U.S. Government Works", path: "/us-government/", group: "U.S. Government & History", icon: "⚖️",
