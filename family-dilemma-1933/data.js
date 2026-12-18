@@ -17,7 +17,7 @@ window.FD_DATA = {
 
   VOCAB: [
     { term: "Great Depression", def: "The worst economic downturn in U.S. history, from the stock market crash of 1929 until about 1939. Businesses closed, banks failed and millions lost their jobs." },
-    { term: "Unemployment", def: "Being without a job while wanting one. In 1933, about 1 in 4 American workers (25%) was unemployed." },
+    { term: "Unemployment", def: "Being without a job while wanting one. In early 1933, about 1 in 4 American workers (25%) was unemployed." },
     { term: "Laid off", def: "Let go from a job because the business has no work or money, not because of anything the worker did." },
     { term: "Budget", def: "A plan for how to spend a limited amount of money. When money runs out, a budget forces trade-offs." },
     { term: "Trade-off", def: "Giving up one thing to get another. Paying the rent might mean cutting food or heat." },
@@ -30,10 +30,10 @@ window.FD_DATA = {
     { term: "Relief", def: "Government or charity help for people in need, such as food, coal, clothing or cash. Today we might call it welfare or public assistance." },
     { term: "Grocery order", def: "A slip from the relief office that a family could trade at a store for food. Relief was often given this way instead of cash." },
     { term: "Means test", def: "An investigation to see how much money a family has before giving relief. Any income, like a boarder's rent or a teen's wages, could lower the help a family got." },
-    { term: "New Deal", def: "President Franklin D. Roosevelt's programs (starting in 1933) to give relief to the needy, help the economy recover and reform the banking system." },
-    { term: "FERA", def: "Federal Emergency Relief Administration (May 1933). Gave federal money to states to pay for relief for the unemployed." },
-    { term: "CWA", def: "Civil Works Administration (November 1933 – spring 1934). A New Deal program that quickly hired about 4 million people to build roads, schools and parks during the winter of 1933–34." },
-    { term: "Fireside chats", def: "Radio talks in which President Roosevelt explained his plans to Americans. Families without electricity often missed them." },
+    { term: "Work relief", def: "Relief given in exchange for work, such as shoveling snow or cleaning parks. In 1932–33, cities often paid it in grocery orders instead of cash." },
+    { term: "Private charity", def: "Help from churches, the Salvation Army and community groups rather than the government. Before 1933, much of the relief for the unemployed came from charities, and many ran out of money." },
+    { term: "Rugged individualism", def: "President Herbert Hoover's belief that Americans should succeed through their own hard work, and that direct relief should come from local governments and charity, not the federal government." },
+    { term: "Bank run", def: "When many people rush to take their money out of a bank at once, fearing it will fail. In February 1933, bank runs forced Michigan and other states to close their banks." },
     { term: "Riding the rails", def: "Sneaking onto freight trains to travel for free, usually to look for work. An estimated 250,000 teenagers rode the rails during the Depression." },
     { term: "Hobo", def: "A homeless traveling worker, often riding freight trains from town to town in search of jobs." },
     { term: "Railroad bull", def: "Slang for a railroad police officer or guard who chased trespassers, coal-pickers and train-hoppers, sometimes violently." },
@@ -45,12 +45,13 @@ window.FD_DATA = {
   ],
 
   FACTS: [
-    "About 25% of American workers were unemployed in 1933, the worst year of the Depression.",
-    "There was no national unemployment insurance until the Social Security Act of 1935. A laid-off worker got no checks.",
+    "About 25% of American workers were unemployed in early 1933, the worst point of the Depression.",
+    "There was no national unemployment insurance. A laid-off worker got no checks.",
+    "President Hoover believed relief should come mainly from local governments and private charity. By the winter of 1932–33, many cities and charities had run out of relief money.",
     "Many families were evicted. Some moved in with relatives; others built shacks in Hoovervilles.",
     "Relief was often given as grocery orders, coal or clothing rather than cash, and investigators visited homes to check need.",
     "Many people felt ashamed to ask for relief and waited until they were desperate.",
-    "In November 1933 the new Civil Works Administration began hiring. By January 1934 it employed about 4 million people.",
+    "In February 1933, panicked depositors pulled money out of banks so fast that Michigan closed all of its banks, and other states soon followed.",
     "Many teenagers left school to work, and an estimated 250,000 teens rode freight trains looking for work.",
     "Antibiotics were not available yet, so childhood illnesses like pneumonia were far more dangerous than today."
   ]

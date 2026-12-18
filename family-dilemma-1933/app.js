@@ -8,13 +8,13 @@
 
   var STEPS = [
     { key: "intro", label: "The family", min: 2 },
-    { key: "nov", label: "November budget", min: 4 },
-    { key: "novResult", label: "November", min: 2 },
+    { key: "nov", label: "January budget", min: 4 },
+    { key: "novResult", label: "January", min: 2 },
     { key: "twist", label: "Twist card", min: 3 },
     { key: "relief", label: "Relief office", min: 1 },
-    { key: "dec", label: "December budget", min: 4 },
-    { key: "decResult", label: "December", min: 2 },
-    { key: "ending", label: "January 1934", min: 3 }
+    { key: "dec", label: "February budget", min: 4 },
+    { key: "decResult", label: "February", min: 2 },
+    { key: "ending", label: "March 1933", min: 3 }
   ];
 
   var S;           // game state
@@ -80,7 +80,7 @@
   }
 
   /* =====================================================================
-     NOVEMBER 1933: the budget menu (fixed)
+     JANUARY 1933: the budget menu (fixed)
      ===================================================================== */
   function novCategories() {
     return [
@@ -94,7 +94,7 @@
         { id: "lean", cost: 7, label: "Stretch it: flour, dried beans, day-old bread" },
         { id: "bare", cost: 4, label: "Rely on soup kitchens; the parents skip meals" }
       ] },
-      { key: "heat", icon: "🔥", title: "Coal / heating", full: 4, desc: "Winter is coming. The coal stove heats the flat.", options: [
+      { key: "heat", icon: "🔥", title: "Coal / heating", full: 4, desc: "It's the middle of winter, and the coal bin is almost empty. The coal stove heats the flat.", options: [
         { id: "buy", cost: 4, label: "Buy a month of coal" },
         { id: "half", cost: 2, label: "Buy half; heat one room and wear coats indoors" },
         { id: "scavenge", cost: 0, label: "Send Joe to pick up coal along the railroad tracks" }
@@ -116,12 +116,12 @@
     ];
   }
 
-  function resolveNovember() {
+  function resolveJanuary() {
     var c = S.nov, f = S.f, R = [];
     // rent
     if (c.rent === "pay") fx(R, "Rent is paid. The landlord nods. The roof is safe, for now.", { shelter: 8 }, "good");
-    else if (c.rent === "half") { f.owed = 6; fx(R, "The landlord takes $6 and warns: \"The other $6 by Christmas, or you're out.\"", { shelter: -12, spirits: -3 }, "bad"); }
-    else { f.owed = 12; fx(R, "An eviction notice is nailed to your door: pay what you owe by the end of December or leave.", { shelter: -28, spirits: -6 }, "bad"); }
+    else if (c.rent === "half") { f.owed = 6; fx(R, "The landlord takes $6 and warns: \"The other $6 by the end of February, or you're out.\"", { shelter: -12, spirits: -3 }, "bad"); }
+    else { f.owed = 12; fx(R, "An eviction notice is nailed to your door: pay what you owe by the end of February or leave.", { shelter: -28, spirits: -6 }, "bad"); }
     f.novOwed = f.owed;
     // food
     if (c.food === "full") fx(R, "Meals are plain but filling: potatoes, bread, beans and a little milk.", { health: 4 }, "good");
@@ -132,7 +132,7 @@
     else if (c.heat === "half") fx(R, "You heat only the kitchen. Everyone wears coats indoors and sleeps in their clothes.", { health: -4, spirits: -3 });
     else { f.joeWarned = true; fx(R, "Joe fills sacks with coal that fell from passing trains, missing school to do it. A railroad \"bull\" (guard) catches him and warns: next time, jail.", { future: -6, spirits: -3 }, "bad"); }
     // light
-    if (c.light === "keep") fx(R, "The family gathers around the radio for FDR's fireside chat. Mom says it helps to hear someone in Washington is trying.", { spirits: 3 }, "good");
+    if (c.light === "keep") fx(R, "The family gathers around the radio for music and comedy shows in the evenings. It's the only entertainment they can afford.", { spirits: 3 }, "good");
     else { f.lightsOff = true; fx(R, "The electric company shuts off the power. Evenings are dark and smoky. Dottie does homework by candlelight, and there's no radio.", { spirits: -4, future: -2 }); }
     // shoes
     if (c.shoes === "buy") { f.boots = "new"; fx(R, "Dottie loves her new boots and shows them to everyone at school.", { health: 2, spirits: 3 }, "good"); }
@@ -150,13 +150,13 @@
 
     var spent = total(novCategories(), S.nov);
     S.leftover = S.novCash - spent;
-    if (S.leftover > 0) fx(R, "You saved " + money(S.leftover) + ". Mom hides it in a coffee can for December.", { spirits: 2 }, "good");
+    if (S.leftover > 0) fx(R, "You saved " + money(S.leftover) + ". Mom hides it in a coffee can for February.", { spirits: 2 }, "good");
     S.novResults = R;
     applyResults(R);
   }
 
   /* =====================================================================
-     TWIST CARD (December 1): options change with earlier choices
+     TWIST CARD (February 1): options change with earlier choices
      ===================================================================== */
   function twistOptions() {
     var f = S.f, o = [];
@@ -179,27 +179,27 @@
     o.push({ id: "none", card: "Decline", icon: "🚪", title: "Say no to both",
       text: "Keep the family together, keep your privacy, and keep Joe in school.",
       gain: "Pride, privacy and Joe's education.",
-      cost: "No new money for December." + (f.owed === 12 ? " The eviction notice is still on the door." : "") });
+      cost: "No new money for February." + (f.owed === 12 ? " The eviction notice is still on the door." : "") });
     return o;
   }
 
   /* =====================================================================
-     DECEMBER 1933: the menu changes with earlier choices
+     FEBRUARY 1933: the menu changes with earlier choices
      ===================================================================== */
   function decCategories() {
     var f = S.f, t = S.twist, cats = [];
     var owed = f.owed, rentOpts = [];
-    if (owed > 0) rentOpts.push({ id: "all", cost: 12 + owed, label: "Pay December's rent AND what you owe (" + money(owed) + ")" });
-    rentOpts.push({ id: "month", cost: 12, label: owed > 0 ? "Pay December's rent only (still owe " + money(owed) + ")" : "Pay the full rent" });
+    if (owed > 0) rentOpts.push({ id: "all", cost: 12 + owed, label: "Pay February's rent AND what you owe (" + money(owed) + ")" });
+    rentOpts.push({ id: "month", cost: 12, label: owed > 0 ? "Pay February's rent only (still owe " + money(owed) + ")" : "Pay the full rent" });
     rentOpts.push({ id: "half", cost: 6, label: "Pay half" });
     rentOpts.push({ id: "skip", cost: 0, label: "Pay nothing this month" });
     cats.push({ key: "rent", icon: "🏠", title: "Rent", full: 12 + owed,
-      desc: owed > 0 ? "December's $12, plus the " + money(owed) + " you owe from November. The landlord is watching you closely." : "$12 is due on December 1.",
+      desc: owed > 0 ? "February's $12, plus the " + money(owed) + " you owe from January. The landlord is watching you closely." : "$12 is due on February 1.",
       options: rentOpts });
 
     var gone = t === "rails";
     cats.push({ key: "food", icon: "🍞", title: "Food", full: gone ? 8 : 10,
-      desc: gone ? "With Joe gone, groceries for three cost less." : (f.adultsHungry ? "Mom and Dad skipped meals all November. Dad is lightheaded." : "Groceries for four for a month."),
+      desc: gone ? "With Joe gone, groceries for three cost less." : (f.adultsHungry ? "Mom and Dad skipped meals all January. Dad is lightheaded." : "Groceries for four for a month."),
       options: [
         { id: "full", cost: gone ? 8 : 10, label: "Buy basic groceries" },
         { id: "lean", cost: gone ? 5 : 7, label: "Stretch it: flour, beans, day-old bread" },
@@ -210,9 +210,9 @@
     var heatOpts = [{ id: "buy", cost: 5, label: "Buy a month of coal" }, { id: "half", cost: 3, label: "Buy half; heat one room, coats indoors" }];
     if (!gone) heatOpts.push({ id: "scavenge", cost: 0, label: "Send Joe to the railroad tracks for coal" + (f.joeWarned ? " (he's already been warned once)" : "") });
     else heatOpts.push({ id: "burn", cost: 0, label: "Burn old furniture and wear coats indoors" });
-    cats.push({ key: "heat", icon: "🔥", title: "Coal / heating", full: 5, desc: "December is bitter cold. Coal costs more now: $5 for the month.", options: heatOpts });
+    cats.push({ key: "heat", icon: "🔥", title: "Coal / heating", full: 5, desc: "February brings the worst cold snap of the winter. Coal costs more now: $5 for the month.", options: heatOpts });
 
-    if (f.lightsOff) cats.push({ key: "light", icon: "💡", title: "Electricity", full: 3, desc: "The power was shut off in November. Turning it back on costs $2 plus a $1 reconnection fee.", options: [
+    if (f.lightsOff) cats.push({ key: "light", icon: "💡", title: "Electricity", full: 3, desc: "The power was shut off in January. Turning it back on costs $2 plus a $1 reconnection fee.", options: [
       { id: "reconnect", cost: 3, label: "Pay to turn the power back on" },
       { id: "dark", cost: 0, label: "Stay with candles and the oil lamp" }
     ] });
@@ -242,17 +242,17 @@
       { id: "wait", cost: 0, label: "Keep waiting" }
     ] });
 
-    cats.push({ key: "xmas", icon: "🎄", title: "Christmas", full: 1, desc: "Christmas is coming. Dottie still believes in Santa Claus.", options: [
-      { id: "gift", cost: 1, label: "An orange, peppermint candy and a secondhand doll" },
+    cats.push({ key: "xmas", icon: "🎂", title: "Dottie's birthday", full: 1, desc: "Dottie turns 10 this month. She has been asking about it for weeks.", options: [
+      { id: "gift", cost: 1, label: "A small cake, peppermint candy and a secondhand doll" },
       { id: "homemade", cost: 0, label: "Homemade gifts: Mom sews a doll from flour sacks" },
-      { id: "skip", cost: 0, label: "Skip Christmas this year" }
+      { id: "skip", cost: 0, label: "Skip the birthday this year" }
     ] });
     return cats;
   }
 
   function reliefAmount() { return (S.twist === "boarder" || S.twist === "job") ? 4 : 8; }
 
-  function startDecember() {
+  function startFebruary() {
     var income = 4; // Mom's mending and laundry money
     if (S.twist === "boarder") income += 12;
     if (S.twist === "job") income += 15;
@@ -260,7 +260,7 @@
     S.voucher = S.relief === "apply" ? reliefAmount() : 0;
   }
 
-  function resolveDecember() {
+  function resolveFebruary() {
     var c = S.dec, f = S.f, R = [], t = S.twist;
     // twist + relief consequences
     if (t === "boarder") {
@@ -290,7 +290,7 @@
     f.decOwed = newOwed;
     if (f.novOwed > 0 && newOwed >= 12) {
       f.evicted = true;
-      fx(R, "Two days before Christmas, the landlord and a constable put your furniture out on the sidewalk. You've been evicted.", { shelter: -60, spirits: -15 }, "bad");
+      fx(R, "In the last week of February, the landlord and a constable put your furniture out on the sidewalk. You've been evicted.", { shelter: -60, spirits: -15 }, "bad");
     } else if (newOwed === 0) fx(R, f.novOwed > 0 ? "You pay off everything you owe. The landlord tears up his warning." : "Rent is paid again. The roof is safe.", { shelter: f.novOwed > 0 ? 18 : 8 }, "good");
     else if (newOwed <= 6) fx(R, "You owe the landlord " + money(newOwed) + ". He grumbles but gives you until January.", { shelter: -8 });
     else fx(R, "You owe the landlord " + money(newOwed) + ". He gives you a final warning: pay up in January or you're out.", { shelter: -18, spirits: -4 }, "bad");
@@ -311,7 +311,7 @@
 
     // light
     if (c.light === "reconnect") fx(R, "The lights are back on, and so is the radio.", { spirits: 4 }, "good");
-    else if (c.light === "keep") fx(R, "The radio plays Christmas music in the evenings.", { spirits: 3 }, "good");
+    else if (c.light === "keep") fx(R, "The radio keeps the family company on long winter evenings.", { spirits: 3 }, "good");
     else if (c.light === "cut") { f.lightsOff = true; fx(R, "The power is shut off. The flat is dark by 4:30 in the afternoon.", { spirits: -4, future: -2 }); }
     else fx(R, "Another dark month of candles and oil lamps.", { spirits: -3, future: -2 });
 
@@ -319,7 +319,7 @@
     if (c.shoes === "buy") { f.boots = "new"; fx(R, "Dottie has dry feet at last.", { health: 3, spirits: 2 }, "good"); }
     else if (c.shoes === "repair") { f.boots = "patched"; fx(R, "The cobbler's patches keep the snow out, mostly.", { health: 1 }); }
     else if (c.shoes === "home") { f.missedSchool = true; fx(R, "Dottie misses 8 days of school because she has nothing to wear in the snow.", { future: -8, health: -2 }, "bad"); }
-    else if (c.shoes === "leave") fx(R, "The patches give out by mid-December. Dottie's feet are wet again.", { health: -3 });
+    else if (c.shoes === "leave") fx(R, "The patches give out by mid-February. Dottie's feet are wet again.", { health: -3 });
 
     // medical
     if (f.sick > 0) {
@@ -332,10 +332,10 @@
       } else fx(R, "More tonic, same cough. Dottie is pale and tired.", { health: -3 });
     }
 
-    // Christmas
-    if (c.xmas === "gift") fx(R, "Christmas morning: Dottie peels her orange slowly to make it last. She names the doll Shirley.", { spirits: 7 }, "good");
-    else if (c.xmas === "homemade") fx(R, "Christmas morning: Dottie hugs her flour-sack doll. Joe carved her a wooden whistle.", { spirits: 4 }, "good");
-    else fx(R, "There's no Christmas this year. Dottie doesn't understand why Santa skipped them.", { spirits: -6 }, "bad");
+    // birthday
+    if (c.xmas === "gift") fx(R, "Dottie's birthday: she eats her cake slowly to make it last. She names the doll Shirley.", { spirits: 7 }, "good");
+    else if (c.xmas === "homemade") fx(R, "Dottie's birthday: she hugs her flour-sack doll. Joe carved her a wooden whistle.", { spirits: 4 }, "good");
+    else fx(R, "Dottie's birthday comes and goes with nothing. She pretends she doesn't mind.", { spirits: -6 }, "bad");
 
     // combinations
     if (f.sick > 0 && c.heat !== "buy") fx(R, "Combined effect: a cold flat and a sick child.", { health: -2 }, "bad");
@@ -357,7 +357,7 @@
     cats.forEach(function (c) { if (c.key === "food") c.options.forEach(function (o) { if (picks.food === o.id) x = o.cost; }); });
     return x;
   }
-  // cash spent in December: the grocery order can pay for food only
+  // cash spent in February: the grocery order can pay for food only
   function cashSpent(cats, picks) {
     var food = foodCost(cats, picks);
     return total(cats, picks) - food + Math.max(0, food - S.voucher);
@@ -403,7 +403,7 @@
       el("section", { class: "hero" }, [
         el("p", { class: "eyebrow", text: "Great Depression · Decision simulation · about 15–20 minutes" }),
         el("h1", { text: "The 1933 Family Dilemma" }),
-        el("p", { class: "lead", text: "It is November 1933, the fourth year of the Great Depression. One in four American workers has no job. Your family of four has $18 left to live on for the whole month, and the bills add up to $34." })
+        el("p", { class: "lead", text: "It is January 1933, the fourth winter of the Great Depression. One in four American workers has no job. Your family of four has $18 left to live on for the whole month, and the bills add up to $34." })
       ]),
       el("div", { class: "card" }, [
         el("h2", { text: "Meet your family" }),
@@ -415,15 +415,15 @@
         el("h2", { text: "How it works" }),
         el("ol", { class: "steps" }, [
           el("li", { text: "Work with your partner or group. Talk through every decision before you click. You must agree!" }),
-          el("li", { text: "Make a budget for November. You can't afford everything, so you'll have to cut and trade off." }),
+          el("li", { text: "Make a budget for January. You can't afford everything, so you'll have to cut and trade off." }),
           el("li", { text: "See what happens to your family. Watch out: choices combine and carry over into the next month." }),
-          el("li", { text: "Draw a Twist Card, decide whether to ask for relief, then budget for December with the choices you're left with." }),
-          el("li", { text: "Find out where your family stands in January 1934, then compare your choices with another group." })
+          el("li", { text: "Draw a Twist Card, decide whether to ask for relief, then budget for February with the choices you're left with." }),
+          el("li", { text: "Find out where your family stands in March 1933, then compare your choices with another group." })
         ]),
         el("p", { class: "muted small", text: "There is no perfect answer. Real families faced these choices every month. Unfamiliar word? Check the Vocabulary tab." })
       ]),
       el("div", { class: "card" }, [el("h2", { text: "Your family right now" }), meters(false)]),
-      el("div", { class: "actions" }, btn("Start the November budget →", function () { go("nov"); }, "btn primary big"))
+      el("div", { class: "actions" }, btn("Start the January budget →", function () { go("nov"); }, "btn primary big"))
     ]);
   }
 
@@ -440,13 +440,13 @@
     var fullCost = cats.reduce(function (s, c) { return s + c.full; }, 0);
 
     var head = el("div", { class: "card round-head" }, [
-      el("p", { class: "eyebrow", text: isNov ? "November 1933" : "December 1933" }),
-      el("h1", { text: isNov ? "Make the November budget" : "Make the December budget" }),
+      el("p", { class: "eyebrow", text: isNov ? "January 1933" : "February 1933" }),
+      el("h1", { text: isNov ? "Make the January budget" : "Make the February budget" }),
       isNov ? el("p", { class: "lead", text: "You have $18. Paying for everything costs $34. Choose one option in every category, and spend no more than you have." })
         : el("div", {}, [
-          el("p", { class: "lead", text: "Winter has arrived. Your choices in November changed what's on the menu this month." }),
+          el("p", { class: "lead", text: "Winter drags on. Your choices in January changed what's on the menu this month." }),
           el("ul", { class: "income" }, [
-            el("li", { text: "Saved from November: " + money(S.leftover >= 0 ? S.leftover : 0) }),
+            el("li", { text: "Saved from January: " + money(S.leftover >= 0 ? S.leftover : 0) }),
             el("li", { text: "Mom's mending and laundry work: $4" }),
             S.twist === "boarder" ? el("li", { text: "Mr. Becker's rent: $12" }) : null,
             S.twist === "job" ? el("li", { text: "Joe's wages: about $15" }) : null,
@@ -458,8 +458,8 @@
     ]);
 
     var bar = el("div", { class: "budgetbar", role: "status", "aria-live": "polite" });
-    var nextBtn = btn(isNov ? "Lock in November →" : "Lock in December →", function () {
-      if (isNov) { resolveNovember(); go("novResult"); } else { resolveDecember(); go("decResult"); }
+    var nextBtn = btn(isNov ? "Lock in January →" : "Lock in February →", function () {
+      if (isNov) { resolveJanuary(); go("novResult"); } else { resolveFebruary(); go("decResult"); }
     }, "btn primary big");
 
     function update() {
@@ -501,9 +501,9 @@
     var isNov = month === "nov", R = isNov ? S.novResults : S.decResults;
     add(main, [
       el("div", { class: "card round-head" }, [
-        el("p", { class: "eyebrow", text: isNov ? "End of November 1933" : "End of December 1933" }),
-        el("h1", { text: isNov ? "How November went" : "How December went" }),
-        el("p", { class: "lead", text: isNov ? "Here's what your choices meant for your family. Some of these will follow you into December." : "Here's what happened after the Twist Card, the relief office and your December budget." })
+        el("p", { class: "eyebrow", text: isNov ? "End of January 1933" : "End of February 1933" }),
+        el("h1", { text: isNov ? "How January went" : "How February went" }),
+        el("p", { class: "lead", text: isNov ? "Here's what your choices meant for your family. Some of these will follow you into February." : "Here's what happened after the Twist Card, the relief office and your February budget." })
       ]),
       el("div", { class: "card" }, [el("h2", { text: "Your family now" }), meters(true)]),
       el("div", { class: "card" }, [
@@ -518,9 +518,9 @@
       ]),
       el("div", { class: "card discuss" }, [
         el("h2", { text: "Talk it over (30 seconds)" }),
-        el("p", { text: isNov ? "Which cut hurt your family the most? Would you make the same choice again?" : "Which December choice was only possible (or only necessary) because of something you chose in November?" })
+        el("p", { text: isNov ? "Which cut hurt your family the most? Would you make the same choice again?" : "Which February choice was only possible (or only necessary) because of something you chose in January?" })
       ]),
-      el("div", { class: "actions" }, btn(isNov ? "December 1: Draw the Twist Card →" : "Go to January 1934 →", function () {
+      el("div", { class: "actions" }, btn(isNov ? "February 1: Draw the Twist Card →" : "Go to March 1933 →", function () {
         if (isNov) go("twist"); else go("ending");
       }, "btn primary big"))
     ]);
@@ -548,7 +548,7 @@
     go2.disabled = !S.twist;
     add(main, [
       el("div", { class: "card round-head twist-head" }, [
-        el("p", { class: "eyebrow", text: "December 1, 1933 · Twist Card" }),
+        el("p", { class: "eyebrow", text: "February 1, 1933 · Twist Card" }),
         el("h1", { text: "🃏 Two offers arrive on the same day" }),
         el("p", { class: "lead", text: twistLead() }),
         el("p", { class: "muted small", text: "Choose ONE. Discuss: what matters most to your family right now?" })
@@ -564,37 +564,37 @@
     if (f.sick === 2) bits.push("Dottie's fever is getting worse");
     if (f.adultsHungry) bits.push("Mom and Dad are weak from skipping meals");
     if (f.lightsOff) bits.push("the flat is dark at night");
-    var start = "December has come. You have " + money(Math.max(0, S.leftover)) + " saved";
+    var start = "February has come. You have " + money(Math.max(0, S.leftover)) + " saved";
     if (bits.length > 1) bits[bits.length - 1] = "and " + bits[bits.length - 1];
     return bits.length ? start + ", " + bits.join(bits.length > 2 ? ", " : " ") + "." : start + ", and things are tight but holding.";
   }
 
   function renderRelief() {
     var amt = reliefAmount();
-    var go2 = btn("Go to the December budget →", function () { startDecember(); go("dec"); }, "btn primary big");
+    var go2 = btn("Go to the February budget →", function () { startFebruary(); go("dec"); }, "btn primary big");
     go2.disabled = !S.relief;
     var opts = [
       { id: "apply", card: "Apply", icon: "📋", title: "Apply for relief",
         text: "Stand in line at the relief office. An investigator will visit your home, check your cupboards and ask about every penny.",
-        gain: "A grocery order worth " + money(amt) + " (food only)." + (amt < 8 ? " It's been cut from $8 because the means test counts your " + (S.twist === "boarder" ? "boarder's rent." : "son's wages.") : "") + " Dad's name goes on the list for government work programs.",
+        gain: "A grocery order worth " + money(amt) + " (food only)." + (amt < 8 ? " It's been cut from $8 because the means test counts your " + (S.twist === "boarder" ? "boarder's rent." : "son's wages.") : "") + " Dad can also sign up for the city's work-relief shifts.",
         cost: "Pride. Neighbors will see you in line, and Dad hates asking for \"charity.\"" },
       { id: "refuse", card: "Refuse", icon: "✋", title: "Don't apply",
         text: "Many families waited until they were desperate before asking for help. Dad says you'll get by on your own.",
         gain: "Your family keeps its pride and privacy.",
-        cost: "No grocery order, and Dad won't be on the relief list if new work programs start hiring." }
+        cost: "No grocery order, and Dad can't get any of the city's work-relief shifts." }
     ];
     add(main, [
       el("div", { class: "card round-head" }, [
-        el("p", { class: "eyebrow", text: "December 1933 · The relief office" }),
+        el("p", { class: "eyebrow", text: "February 1933 · The relief office" }),
         el("h1", { text: "Will you ask for help?" }),
-        el("p", { class: "lead", text: "President Roosevelt's New Deal is sending federal money (through FERA) to cities and counties for relief. But there's no unemployment insurance yet. Families have to apply, and prove they need it." })
+        el("p", { class: "lead", text: "There is no unemployment insurance, and the federal government gives families almost no direct help. Relief comes from the city and private charities, and their money is running low. Families have to apply, and prove they need it." })
       ]),
       choiceCards("relief", opts, S.relief, function (id) { S.relief = id; go2.disabled = false; }),
       el("div", { class: "actions" }, go2)
     ]);
   }
 
-  /* ---------- January 1934 ending ---------- */
+  /* ---------- March 1933 ending ---------- */
   function renderEnding() {
     var f = S.f;
     if (f.evicted && !S.evictChoice) { renderEviction(); return; }
@@ -605,13 +605,13 @@
     if (minStat < 10) level = Math.max(0, level - 1); // one part of family life in crisis drags everything down
     if (f.evicted && S.evictChoice === "hooverville") level = 0;
     var title = ["At the Breaking Point", "Scraping By", "Holding On Together"][level];
-    var sub = title === "Holding On Together" ? "Your family is battered but intact, like millions of others who made it through the winter of 1933–34." :
+    var sub = title === "Holding On Together" ? "Your family is battered but intact, like millions of others who made it through the winter of 1932–33." :
       title === "Scraping By" ? "Your family is surviving, but one more bad month could change everything." :
       "Your family has lost a great deal. Many real families ended up exactly here.";
 
     add(main, [
       el("div", { class: "card round-head ending-head" }, [
-        el("p", { class: "eyebrow", text: "January 1934" }),
+        el("p", { class: "eyebrow", text: "Early March 1933" }),
         el("h1", { text: title }),
         el("p", { class: "lead", text: sub })
       ]),
@@ -661,7 +661,7 @@
     ];
     add(main, [
       el("div", { class: "card round-head" }, [
-        el("p", { class: "eyebrow", text: "December 23, 1933 · Evicted" }),
+        el("p", { class: "eyebrow", text: "Late February 1933 · Evicted" }),
         el("h1", { text: "Your furniture is on the sidewalk" }),
         el("p", { class: "lead", text: "You couldn't pay what you owed. The constable has put your family's belongings out on the curb in the snow. Where will you go tonight?" })
       ]),
@@ -678,11 +678,11 @@
     else L.push(["🏠", "Home", "You're still in your flat, but you owe the landlord " + money(f.decOwed) + ". January's rent is due."]);
     // Dad
     if (f.onRelief && !(f.evicted && S.evictChoice === "aunt")) {
-      L.push(["👨", "Dad", (f.dadSick ? "Still weak from hunger, but " : "") + "because he's on the relief list, Dad is hired by the new Civil Works Administration (CWA) to repair city roads for about $15 a week. It's his first paycheck in eight months, though the CWA will shut down in the spring."]);
+      L.push(["👨", "Dad", (f.dadSick ? "Still weak from hunger, but " : "") + "because the family is on the relief rolls, Dad is given \"work relief\": two days a week shoveling snow and clearing city lots, paid in grocery orders, not cash. It isn't a real job, but it's something."]);
     } else if (f.onRelief) {
-      L.push(["👨", "Dad", "Dad was on the city's relief list, but after moving away he lost his place. He chops wood for farmers for meals."]);
+      L.push(["👨", "Dad", "Dad was on the city's relief rolls, but after moving away he lost his place. He chops wood for farmers in exchange for meals."]);
     } else {
-      L.push(["👨", "Dad", (f.dadSick ? "Weak from skipped meals, " : "") + "Dad still walks to factory gates every morning. Because he never registered for relief, he isn't on the list when the new CWA work program starts hiring. He shovels snow for a quarter."]);
+      L.push(["👨", "Dad", (f.dadSick ? "Weak from skipped meals, " : "") + "Dad still walks to factory gates every morning. Because the family never applied for relief, he can't get the city's work-relief shifts. He shovels snow for a quarter when he can."]);
     }
     // Mom
     L.push(["👩", "Mom", f.adultsHungry ? "Mom has lost so much weight her dress hangs loose. She still says she \"isn't hungry\" at dinner." :
@@ -716,10 +716,10 @@
         return o ? c.title + ": " + o.label + " (" + money(o.cost) + ")" : null;
       }).filter(Boolean);
     }
-    rows.push(["November", lbl(novCategories(), S.nov)]);
+    rows.push(["January", lbl(novCategories(), S.nov)]);
     var tw = twistOptions().filter(function (o) { return o.id === S.twist; })[0];
     rows.push(["Twist Card", [tw ? tw.title : "-", S.relief === "apply" ? "Applied for relief" : "Did not apply for relief"]]);
-    rows.push(["December", lbl(decCategories(), S.dec)]);
+    rows.push(["February", lbl(decCategories(), S.dec)]);
     if (S.f.evicted) rows.push(["Evicted", [S.evictChoice === "aunt" ? "Moved to Aunt Helen's basement" : "Moved to the Hooverville"]]);
     return el("div", { class: "log" }, rows.map(function (r) {
       return el("div", { class: "log-row" }, [el("h3", { text: r[0] }), el("ul", {}, r[1].map(function (x) { return el("li", { text: x }); }))]);
@@ -734,10 +734,10 @@
     if (S.twist === "rails") q.push("Joe left on a freight train. Why would a family let a 16-year-old go?");
     if (S.twist === "boarder") q.push("You took in a boarder. Was the money worth losing your privacy? Why did the relief office count his rent against you?");
     if (S.relief === "refuse") q.push("Your family refused relief. Why did so many Americans feel ashamed to ask for help in the 1930s?");
-    if (S.relief === "apply") q.push("Applying for relief put Dad on the list for a CWA job. How did New Deal programs change what families could hope for?");
+    if (S.relief === "apply") q.push("You applied for relief. Was the help you got enough for your family to live on? Why do you think it was so small?");
     if (f.sick >= 2) q.push("Dottie got sicker. How did poverty turn an ordinary illness into an emergency?");
     q.push("Which family member paid the highest price for the family's survival? Was that fair?");
-    q.push("If you were President Roosevelt and heard your family's story, what would you want the government to do?");
+    q.push("In early 1933, the federal government gave families almost no direct help. Should it have? What would you want the government to do for families like yours?");
     return q.slice(0, 5);
   }
 

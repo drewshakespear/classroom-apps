@@ -51,7 +51,7 @@ window.CLASSROOM_APPS = [
   { slug: "great-depression", name: "Boom to Bust: Causes of the Great Depression", path: "/great-depression/", group: "The Great Depression", icon: "📉",
     description: "Make 1920s decisions, live through the crash, and see how five causes fed each other into the Great Depression." },
   { slug: "family-dilemma-1933", name: "The 1933 Family Dilemma", path: "/family-dilemma-1933/", group: "The Great Depression", icon: "🏚️",
-    description: "Budget $18 for a family of four in the winter of 1933. Cut, trade off, draw a Twist Card and see how your choices change your family's fate." },
+    description: "Budget $18 for a family of four in the hard winter of early 1933. Cut, trade off, draw a Twist Card and see how your choices change your family's fate." },
   { slug: "nuclear-deterrence", name: "Balance of Terror", path: "/nuclear-deterrence/", group: "Cold War", icon: "☢️",
     description: "A simulation of nuclear deterrence: Massive Retaliation, first and second strike, and Mutually Assured Destruction." },
   { slug: "cold-war-map", name: "The Cold War World, 1939–2001", path: "/cold-war-map/", group: "Cold War", icon: "🌐",
