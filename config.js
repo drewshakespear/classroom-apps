@@ -24,6 +24,8 @@ window.CLASSROOM_CONFIG = {
 // Fields: slug, name, path, description, group, icon (one emoji),
 //         usesSessions (true only if the app uses class codes), hidden (true = not on home page yet)
 window.CLASSROOM_APPS = [
+  { slug: "nation-on-the-move", name: "A Nation on the Move: Immigration, Cities & the West, 1850–1920", path: "/nation-on-the-move/", group: "The Industrial Revolution", icon: "🚂",
+    description: "Interactive map and charts of how America changed during the Industrial Revolution: where immigrants came from and settled, the growth of cities, and the population moving west, census by census." },
   { slug: "ww1-trenches", name: "The Trenches of the Western Front", path: "/ww1-trenches/", group: "World War I", icon: "⛏️",
     description: "Interactive trench map of a British and German trench system, 1915–1918: front, support and reserve lines, no man's land, wire, machine guns, artillery, HQs, dugouts and mines, with tours and an attack simulator." },
   { slug: "ww1-western-front", name: "The Western Front, 1914–1918", path: "/ww1-western-front/", group: "World War I", icon: "🎖️",

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A Nation on the Move: Immigration, Cities &amp; the West, 1850–1920</title>
+  <meta name="description" content="Interactive map and charts of U.S. population change during the Industrial Revolution: immigration, where immigrants came from and settled, urbanization and westward movement, 1850–1920.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚂</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#charts">Skip to the charts</a>
+  <header class="top">
+    <h1>🚂 A Nation on the Move <small>Immigration, cities &amp; the West, 1850 – 1920</small></h1>
+    <div class="topbtns">
+      <button class="tbtn" id="btn-study" aria-haspopup="dialog">📖 Study guide</button>
+      <button class="tbtn" id="btn-quiz" aria-haspopup="dialog">✅ Quiz</button>
+      <button class="tbtn" id="btn-about" aria-haspopup="dialog">ℹ️ About the data</button>
+      <button class="tbtn" id="btn-help" aria-haspopup="dialog">How to use</button>
+      <button class="tbtn icon" id="btn-theme" aria-label="Color theme: automatic" title="Color theme">🌓</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- ================= MAP ================= -->
+    <section class="card mapcard" aria-labelledby="map-title">
+      <div class="yearbar">
+        <h2 id="map-title" class="vh">Map</h2>
+        <span class="flabel" id="year-label">Census year</span>
+        <div class="seg years" id="seg-year" role="group" aria-labelledby="year-label"></div>
+        <button class="tbtn play" id="play" aria-label="Play through the years">▶ Play</button>
+      </div>
+      <div class="maptools">
+        <label class="field">
+          <span class="flabel">Color states by</span>
+          <select id="layer"></select>
+        </label>
+        <label class="field" id="growth-field" hidden>
+          <span class="flabel">Growth since</span>
+          <select id="growth-since"></select>
+        </label>
+        <label class="field" id="group-field" hidden>
+          <span class="flabel">Immigrant group</span>
+          <select id="group"></select>
+        </label>
+        <div class="field">
+          <span class="flabel" id="ov-label">Show on the map</span>
+          <div class="chips" role="group" aria-labelledby="ov-label">
+            <button class="chip" id="ov-cities" aria-pressed="false">🏙️ Largest cities</button>
+            <select id="ov-cities-n" aria-label="How many cities" hidden>
+              <option value="10">Top 10</option><option value="25" selected>Top 25</option><option value="50">Top 50</option>
+            </select>
+            <button class="chip" id="ov-arrows" aria-pressed="false">🚢 Immigrant arrivals</button>
+            <button class="chip" id="ov-center" aria-pressed="false">⊕ Center of population</button>
+            <button class="chip" id="ov-labels" aria-pressed="true">🔤 Labels</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mapgrid">
+        <div class="mapwrap">
+          <p class="maphead"><b id="map-head"></b> <span id="map-sub" class="muted"></span></p>
+          <div class="svgbox" id="svgbox">
+            <svg id="map" viewBox="0 0 975 610" role="img" aria-labelledby="map-head map-sub"></svg>
+            <div class="tooltip" id="tip" hidden></div>
+          </div>
+          <div class="legend" id="legend" aria-label="Map key"></div>
+          <p class="hint" id="layer-help"></p>
+          <div class="groupnote" id="group-note" hidden></div>
+        </div>
+        <aside class="info" id="info" aria-live="polite" aria-label="Details"></aside>
+      </div>
+    </section>
+
+    <!-- ================= CHARTS ================= -->
+    <section id="charts" class="charts" tabindex="-1" aria-label="Charts">
+      <div class="viewtabs" role="tablist" aria-label="Charts">
+        <button role="tab" id="tab-arrivals" data-chart="arrivals" aria-selected="true" aria-controls="chartpanel">🚢 Arrivals</button>
+        <button role="tab" id="tab-stock" data-chart="stock" aria-selected="false" aria-controls="chartpanel">🧳 Immigrants living here</button>
+        <button role="tab" id="tab-cities" data-chart="cities" aria-selected="false" aria-controls="chartpanel">🏙️ Cities</button>
+        <button role="tab" id="tab-west" data-chart="west" aria-selected="false" aria-controls="chartpanel">🧭 Moving west</button>
+        <button role="tab" id="tab-compare" data-chart="compare" aria-selected="false" aria-controls="chartpanel">📈 Compare states</button>
+        <button role="tab" id="tab-table" data-chart="table" aria-selected="false" aria-controls="chartpanel">🔢 Table</button>
+      </div>
+      <div id="chartpanel" role="tabpanel" aria-labelledby="tab-arrivals"></div>
+    </section>
+
+    <section class="card fact">
+      <h2>💡 Did you know?</h2>
+      <p id="fact-text"></p>
+      <button class="tbtn sm" id="fact-next">Another fact ▶</button>
+    </section>
+  </main>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="dhead"><h2 id="help-title">How to use this page</h2><button class="close" data-close="help" aria-label="Close">×</button></div>
+    <p>Between 1850 and 1920 the United States grew from 23 million to 106 million people. More than 30 million immigrants arrived, cities exploded in size, and settlers, railroads and farms spread across the West. This page lets you see those changes for yourself.</p>
+    <h3>The map</h3>
+    <ul>
+      <li><b>Census year:</b> pick a year, or press <b>▶ Play</b> to watch the changes census by census. You can also use the ← → keys when a year button is selected.</li>
+      <li><b>Color states by:</b> choose what the colors show: population, people per square mile (the frontier), growth, urban %, immigrants, where immigrant groups settled, enslaved people (1850–1860) or which areas were states and territories. The colors use the same scale in every year, so you can compare years fairly.</li>
+      <li><b>🏙️ Largest cities:</b> circles sized by population. Click a city for its history.</li>
+      <li><b>🚢 Immigrant arrivals:</b> arrows show how many immigrants arrived from each part of the world in the ten years before the census you picked, and where many of them entered the country. Click a port for its story.</li>
+      <li><b>⊕ Center of population:</b> the balance point of the whole population, census by census since 1790.</li>
+      <li><b>Point at or tap a state</b> to see its numbers, and <b>click it</b> to see its whole story in the panel beside the map.</li>
+    </ul>
+    <h3>The charts</h3>
+    <ul>
+      <li><b>🚢 Arrivals:</b> how many immigrants came each decade and from where. Click a region to see its countries. Choose <b>Number</b> or <b>Share %</b>.</li>
+      <li><b>🧳 Immigrants living here:</b> the census count of people born in other countries, by birthplace.</li>
+      <li><b>🏙️ Cities:</b> the growth of cities and the urban share of each region.</li>
+      <li><b>🧭 Moving west:</b> each region's share of the population, the center of population, and the fastest-growing states.</li>
+      <li><b>📈 Compare states:</b> put up to six states on one line graph for any measure.</li>
+      <li><b>🔢 Table:</b> every state's numbers for the year you picked. Click a heading to sort.</li>
+    </ul>
+    <p>Point at (or tap) any bar, line or circle to see exact numbers. Click names in a chart's key to hide or show them.</p>
+    <p class="muted">This page collects no information, uses no sign-in and saves nothing. Your choices are kept only in the page address, so you can bookmark or share a view.</p>
+  </dialog>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <div class="dhead"><h2 id="about-title">ℹ️ About the data</h2><button class="close" data-close="about" aria-label="Close">×</button></div>
+    <h3>Where the numbers come from</h3>
+    <ul>
+      <li><b>Population of each state:</b> U.S. Census Bureau, decennial census 1850–1920, for each state as its borders are today.</li>
+      <li><b>Urban %:</b> U.S. Census Bureau. "Urban" means living in a city or town of 2,500 or more people.</li>
+      <li><b>Immigrants (foreign-born) % by state and by country of birth:</b> U.S. Census Bureau Working Papers 29 and 81 (Campbell Gibson, Emily Lennon and Kay Jung), "Historical Census Statistics on the Foreign-Born Population of the United States, 1850–2000."</li>
+      <li><b>Immigrant arrivals by decade and by year:</b> U.S. Department of Homeland Security, <i>Yearbook of Immigration Statistics</i>, Tables 1 and 2 (people who became permanent residents, by country of last residence, fiscal years 1820–1929).</li>
+      <li><b>Largest cities:</b> U.S. Census Bureau Working Paper 27 (Gibson), "Population of the 100 Largest Cities and Other Urban Places in the United States: 1790 to 1990."</li>
+      <li><b>Center of population:</b> U.S. Census Bureau.</li>
+      <li><b>Map:</b> U.S. Census Bureau state boundaries (public domain), simplified.</li>
+      <li><b>Where immigrant groups settled</b> and the history notes are general patterns described in standard U.S. history sources. They are not exact census counts.</li>
+    </ul>
+    <h3>Read the numbers like a historian</h3>
+    <ul>
+      <li><b>Borders are today's borders.</b> Before statehood, many western areas had very different borders (for example, Dakota Territory covered both Dakotas). The census numbers have been re-counted to fit today's states so years can be compared. Choose <b>State or territory?</b> to see what each area was in each year.</li>
+      <li><b>The census missed people.</b> Before 1890, most Native Americans living on reservations or in Indian Territory were not counted, and western territories were hard to count. Areas the census did not count are shown with stripes.</li>
+      <li><b>Arrivals are counted by the country people left from</b> ("last residence"), and immigrants living here are counted by the country they were born in, so the two charts don't match exactly. For many years people crossing the land borders were counted only partly or not at all, so arrivals from Canada and Mexico are too low, especially in the 1890s, when almost no Canadians were recorded.</li>
+      <li><b>Countries changed.</b> Germany and Italy were not united until 1871 and 1861. Poland did not exist as a country until 1918, so Poles were counted under Russia, Germany or Austria-Hungary. Many people counted as "Russian" or "Austrian" were Jews, Poles, Lithuanians, Ukrainians, Slovaks and other peoples.</li>
+      <li><b>The number of immigrants in each state is an estimate (≈)</b> made from the state's population and the census percentage, which is rounded to one decimal place.</li>
+      <li><b>People per square mile</b> uses each state's area on this map (≈), so it may differ slightly from official land areas.</li>
+      <li><b>Cities changed their borders.</b> Philadelphia took in its neighboring districts (Spring Garden, Kensington, Northern Liberties and others) in 1854; Brooklyn joined New York City in 1898; Allegheny joined Pittsburgh in 1907. That is why some city numbers jump.</li>
+      <li><b>The arrival arrows are simplified.</b> They show where many people from each part of the world entered the country, but immigrants from every region arrived at many ports.</li>
+    </ul>
+    <h3>Not shown</h3>
+    <p>Forced migration (the slave trade, the removal of Native nations) and internal migration such as the Great Migration of Black Americans are not counted as immigration, though they shaped where Americans lived. The notes and events mention them where they matter.</p>
+  </dialog>
+
+  <dialog id="study" aria-labelledby="study-title">
+    <div class="dhead"><h2 id="study-title">📖 Study guide</h2><button class="close" data-close="study" aria-label="Close">×</button></div>
+    <h3>Questions to investigate</h3>
+    <p class="muted">Use the map and charts to find evidence. Click <b>Set it up</b> to load the view the hint describes.</p>
+    <ol id="study-questions" class="questions"></ol>
+    <h3>Key terms</h3>
+    <dl id="study-terms" class="terms"></dl>
+  </dialog>
+
+  <dialog id="quiz" aria-labelledby="quiz-title">
+    <div class="dhead"><h2 id="quiz-title">✅ Check your understanding</h2><button class="close" data-close="quiz" aria-label="Close">×</button></div>
+    <p class="muted">Use the map and charts to find each answer. Nothing is saved or sent anywhere.</p>
+    <ol id="quiz-list" class="quizlist"></ol>
+    <p id="quiz-score" class="score" aria-live="polite"></p>
+    <button class="tbtn" id="quiz-reset">↺ Start over</button>
+  </dialog>
+
+  <script src="map.js"></script>
+  <script src="data.js"></script>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
