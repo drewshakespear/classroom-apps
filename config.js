@@ -30,6 +30,8 @@ window.CLASSROOM_APPS = [
     description: "Interactive trench map of a British and German trench system, 1915–1918: front, support and reserve lines, no man's land, wire, machine guns, artillery, HQs, dugouts and mines, with tours and an attack simulator." },
   { slug: "ww1-western-front", name: "The Western Front, 1914–1918", path: "/ww1-western-front/", group: "World War I", icon: "🎖️",
     description: "Interactive map and timeline of the Western Front, August 1914 – November 1918: 1914 borders, front lines that move month by month, and about 100 battles and events by campaign." },
+  { slug: "ww1-eastern-front", name: "The Eastern Front, 1914–1918", path: "/ww1-eastern-front/", group: "World War I", icon: "🦅",
+    description: "Interactive map and timeline of the Eastern Front, August 1914 – November 1918: 1914 borders, front lines that move from the Baltic to the Black Sea, Romania, the Russian Revolution, Brest-Litovsk, and over 110 battles and events by campaign." },
   { slug: "europe-war-map", name: "World War II in Europe", path: "/europe-war-map/", group: "World War II", icon: "🗺️",
     description: "Interactive map and timeline, August 1939 – May 1945: battles, bombing, occupation and the Holocaust." },
   { slug: "barbarossa-map", name: "Operation Barbarossa, 1941", path: "/barbarossa-map/", group: "World War II", icon: "❄️",
