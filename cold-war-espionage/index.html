@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cold War Espionage Atlas</title>
+  <meta name="description" content="Interactive map, timeline and reference on Cold War espionage: the CIA and KGB, military liaison missions, tradecraft, and known spies on both sides.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕵️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <a class="home" href="../" aria-label="All classroom apps">←</a>
+      <div>
+        <h1>Cold War Espionage Atlas</h1>
+        <p class="sub">Spies, agencies and operations, 1943–2001</p>
+      </div>
+    </div>
+    <div class="topbtns">
+      <button type="button" id="textBtn" class="ghost" title="Text size" aria-label="Change text size">A<span class="big">A</span></button>
+      <button type="button" id="themeBtn" class="ghost" title="Light / dark mode">◐ <span id="themeName">Auto</span></button>
+      <button type="button" id="customBtn" class="ghost">⚙ Customize &amp; share</button>
+    </div>
+  </header>
+  <nav class="tabbar" role="tablist" aria-label="Sections" id="tabbar"></nav>
+
+  <main id="main">
+    <!-- ================= ATLAS ================= -->
+    <section class="view atlas" id="view-atlas" role="tabpanel" aria-labelledby="tab-atlas">
+      <div class="atlas-top">
+        <div class="mapwrap" id="mapwrap">
+          <svg id="map" role="img" aria-labelledby="mapTitle">
+            <title id="mapTitle">World map of Cold War espionage events</title>
+            <rect id="ocean" x="-5000" y="-5000" width="10000" height="10000"></rect>
+            <path id="sphere"></path>
+            <g id="gGrat"></g>
+            <g id="gLand"></g>
+            <g id="gUnits"></g>
+            <g id="gLabels"></g>
+            <g id="gSites"></g>
+            <g id="gEvents"></g>
+            <g id="gSel"></g>
+          </svg>
+          <svg id="berlin" role="img" aria-labelledby="berlinTitle" hidden>
+            <title id="berlinTitle">Simplified diagram of divided Berlin</title>
+            <rect class="bg" x="-5000" y="-5000" width="10000" height="10000"></rect>
+            <g id="bBase"></g>
+            <g id="bSites"></g>
+            <g id="bEvents"></g>
+            <g id="bSel"></g>
+          </svg>
+          <div class="mapdate" aria-live="polite"><span id="mapDate">1961</span> <span class="muted small" id="mapEra"></span></div>
+          <div class="viewbtns" role="group" aria-label="Map view">
+            <button type="button" data-view="world" aria-pressed="true">World</button>
+            <button type="button" data-view="europe" aria-pressed="false">Europe</button>
+            <button type="button" data-view="germany" aria-pressed="false">Germany</button>
+            <button type="button" data-view="berlin" aria-pressed="false">Berlin</button>
+          </div>
+          <div class="zoom" role="group" aria-label="Zoom">
+            <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" id="zoomReset" aria-label="Reset view" title="Reset view">⌂</button>
+          </div>
+          <details class="legend" id="legendBox" open>
+            <summary>Key</summary>
+            <div id="legend"></div>
+          </details>
+          <div class="tip" id="tip" role="tooltip" hidden></div>
+          <div class="loading" id="loading">Loading map…</div>
+        </div>
+
+        <aside class="side" id="side" aria-label="Atlas panels">
+          <div class="subtabs" role="tablist" aria-label="Atlas panels">
+            <button type="button" role="tab" id="st-detail" aria-controls="sp-detail" aria-selected="true">Details</button>
+            <button type="button" role="tab" id="st-list" aria-controls="sp-list" aria-selected="false">Events</button>
+            <button type="button" role="tab" id="st-filter" aria-controls="sp-filter" aria-selected="false">Filters</button>
+            <button type="button" role="tab" id="st-tours" aria-controls="sp-tours" aria-selected="false">Tours</button>
+          </div>
+          <div class="spanel" role="tabpanel" id="sp-detail" aria-labelledby="st-detail">
+            <div id="detail"></div>
+          </div>
+          <div class="spanel" role="tabpanel" id="sp-list" aria-labelledby="st-list" hidden>
+            <label class="sr" for="search">Search events</label>
+            <input id="search" type="search" placeholder="Search (e.g. Berlin, U-2, Philby)" maxlength="40" autocomplete="off">
+            <p class="muted small" id="listCount"></p>
+            <ol id="eventList" class="eventlist"></ol>
+          </div>
+          <div class="spanel" role="tabpanel" id="sp-filter" aria-labelledby="st-filter" hidden>
+            <section class="card">
+              <h3>Intelligence discipline</h3>
+              <div class="rowbtns"><button type="button" class="small" id="tagAll">All</button><button type="button" class="small" id="tagNone">None</button></div>
+              <div id="tagList" class="checklist"></div>
+            </section>
+            <section class="card">
+              <h3>Whose operation</h3>
+              <div id="sideList" class="checklist"></div>
+            </section>
+            <section class="card">
+              <h3>Kind of event</h3>
+              <div id="typeList" class="checklist cols2"></div>
+            </section>
+            <section class="card">
+              <h3>Which dates</h3>
+              <label for="optMode">Show events:</label>
+              <select id="optMode">
+                <option value="all">All events in the timeline range</option>
+                <option value="upto">Up to the timeline date (older ones fade)</option>
+                <option value="year">Only in the timeline year</option>
+                <option value="active">Only ones active on the timeline date</option>
+              </select>
+              <div class="range">
+                <label>From <select id="optFrom"></select></label>
+                <label>to <select id="optTo"></select></label>
+              </div>
+              <div class="rowbtns" id="rangePresets"></div>
+            </section>
+            <section class="card">
+              <h3>Map layers</h3>
+              <label class="inline"><input type="checkbox" id="lyrBloc" checked> Color countries by Cold War bloc</label>
+              <label class="inline"><input type="checkbox" id="lyrLabels" checked> Country names</label>
+              <label class="inline"><input type="checkbox" id="lyrSites" checked> Intelligence headquarters &amp; listening stations</label>
+              <label class="inline"><input type="checkbox" id="lyrMlm"> Military liaison mission sites</label>
+              <label class="inline"><input type="checkbox" id="lyrEvents" checked> Events</label>
+              <label for="optColor">Color event markers by:</label>
+              <select id="optColor">
+                <option value="tag">Main intelligence discipline</option>
+                <option value="side">Side (West / East)</option>
+              </select>
+            </section>
+            <section class="card">
+              <h3>Timeline</h3>
+              <label for="optLanes">Rows:</label>
+              <select id="optLanes">
+                <option value="tag">One row per discipline</option>
+                <option value="side">One row per side</option>
+                <option value="type">One row per kind of event</option>
+                <option value="none">A single row</option>
+              </select>
+              <label class="inline"><input type="checkbox" id="optEras" checked> Show eras</label>
+              <label class="inline"><input type="checkbox" id="optLeadersSpy"> CIA directors &amp; Soviet security chiefs</label>
+              <label class="inline"><input type="checkbox" id="optLeadersPol"> U.S. presidents &amp; Soviet leaders</label>
+            </section>
+            <button type="button" id="resetFilters">Reset all filters</button>
+          </div>
+          <div class="spanel" role="tabpanel" id="sp-tours" aria-labelledby="st-tours" hidden>
+            <div id="tourBox"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="timeline" id="timeline">
+        <div class="tl-controls">
+          <button type="button" id="play" class="play" aria-label="Play">▶</button>
+          <button type="button" id="prevYear" class="small" aria-label="Back one year" title="Back one year">«</button>
+          <button type="button" id="nextYear" class="small" aria-label="Forward one year" title="Forward one year">»</button>
+          <label class="sr" for="dateSlider">Timeline date</label>
+          <input type="range" id="dateSlider" min="0" max="708" step="1" value="0">
+          <span class="tl-date" id="tlDate">1943</span>
+          <button type="button" id="prevEvent" class="small" title="Previous event">◀ Event</button>
+          <button type="button" id="nextEvent" class="small" title="Next event">Event ▶</button>
+          <button type="button" id="sideToggle" class="small mobile-only">Panel</button>
+        </div>
+        <div class="tl-scroll" id="tlScroll">
+          <svg id="tl" aria-label="Timeline of events. Use the Events list for a keyboard-friendly version." role="img"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= REFERENCE PAGES (filled by app.js) ================= -->
+    <section class="view page" id="view-cia" role="tabpanel" aria-labelledby="tab-cia" hidden></section>
+    <section class="view page" id="view-kgb" role="tabpanel" aria-labelledby="tab-kgb" hidden></section>
+    <section class="view page" id="view-compare" role="tabpanel" aria-labelledby="tab-compare" hidden></section>
+    <section class="view page" id="view-others" role="tabpanel" aria-labelledby="tab-others" hidden></section>
+    <section class="view page" id="view-mlm" role="tabpanel" aria-labelledby="tab-mlm" hidden></section>
+    <section class="view page" id="view-tradecraft" role="tabpanel" aria-labelledby="tab-tradecraft" hidden></section>
+
+    <!-- ================= SPIES ================= -->
+    <section class="view page spies" id="view-spies" role="tabpanel" aria-labelledby="tab-spies" hidden>
+      <div class="pagehead">
+        <p class="kicker">Known spies</p>
+        <h2>Spies on both sides</h2>
+        <p class="intro">Who they were, how they were recruited, how they operated, what they gave away, and what happened to them. "Spied for the USSR" means they worked for Soviet or Soviet-bloc intelligence; "Spied for the West" means for the U.S., Britain or their allies.</p>
+      </div>
+      <div class="spytools card">
+        <div class="seg" role="radiogroup" aria-label="Which side">
+          <label><input type="radio" name="spySide" value="all" checked> Both sides</label>
+          <label><input type="radio" name="spySide" value="east"> Spied for the USSR / East</label>
+          <label><input type="radio" name="spySide" value="west"> Spied for the West</label>
+        </div>
+        <div class="spyfilters">
+          <label>Motive <select id="spyMotive"><option value="">Any</option></select></label>
+          <label>Fate <select id="spyFate"><option value="">Any</option></select></label>
+          <label>Sort <select id="spySort"><option value="y0">By year they began</option><option value="name">By name</option><option value="side">By side</option></select></label>
+          <label class="grow"><span class="sr">Search spies</span><input id="spySearch" type="search" placeholder="Search names, agencies, roles" maxlength="40" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="spygrid">
+        <div>
+          <section class="card">
+            <h3>When were they active?</h3>
+            <p class="muted small">Each bar shows the years a spy was active. Click a bar to read about them.</p>
+            <div id="spyGantt" class="gantt"></div>
+          </section>
+          <section class="card">
+            <h3>Patterns: motives and fates</h3>
+            <p class="muted small">Counts for the spies currently shown. Many spies had more than one motive.</p>
+            <div id="spyStats" class="stats"></div>
+          </section>
+          <section class="card">
+            <h3 id="spyCountH">Spies</h3>
+            <p class="muted small">Tick "Compare" on two spies to see them side by side.</p>
+            <ul id="spyCards" class="spycards"></ul>
+          </section>
+        </div>
+        <aside class="spydetail card" id="spyDetail" aria-live="polite"></aside>
+      </div>
+      <div id="spyCompare"></div>
+    </section>
+
+    <!-- ================= GLOSSARY ================= -->
+    <section class="view page" id="view-glossary" role="tabpanel" aria-labelledby="tab-glossary" hidden>
+      <div class="pagehead">
+        <p class="kicker">Reference</p>
+        <h2>Glossary of intelligence terms</h2>
+      </div>
+      <label class="sr" for="glossSearch">Search the glossary</label>
+      <input id="glossSearch" type="search" placeholder="Search terms" maxlength="40" autocomplete="off">
+      <dl id="glossary" class="glossary"></dl>
+    </section>
+
+    <section class="view page" id="view-sources" role="tabpanel" aria-labelledby="tab-sources" hidden></section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view page" id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+      <div class="pagehead">
+        <p class="kicker">Check your understanding</p>
+        <h2>Self-check quiz</h2>
+        <p class="intro">Choose an answer to see if you're right. Nothing is saved or sent anywhere.</p>
+      </div>
+      <div class="rowbtns"><button type="button" id="quizShuffle">Shuffle questions</button><button type="button" id="quizReset">Start over</button></div>
+      <p class="score" id="quizScore" aria-live="polite"></p>
+      <ol id="quiz" class="quiz"></ol>
+    </section>
+  </main>
+
+  <!-- ================= CUSTOMIZE DIALOG ================= -->
+  <dialog id="custom" aria-labelledby="customTitle">
+    <form method="dialog" class="dlg">
+      <h2 id="customTitle">Customize &amp; share</h2>
+      <p class="muted">Make a link that opens this atlas set up for a lesson. Students who open it see the same filters, map view, date, and only the sections you choose. Nothing is saved on any server: everything is in the link itself.</p>
+      <fieldset>
+        <legend>Sections to show</legend>
+        <div id="customTabs" class="checklist cols2"></div>
+      </fieldset>
+      <label>Open on <select id="customStart"></select></label>
+      <fieldset>
+        <legend>Also include</legend>
+        <label class="inline"><input type="checkbox" id="customFilters" checked> The atlas's current filters, layers, map view and date</label>
+        <label class="inline"><input type="checkbox" id="customEvent" checked> The event or spy that is open now</label>
+        <label class="inline"><input type="checkbox" id="customTour"> Start a guided tour: <select id="customTourSel"></select></label>
+        <label class="inline"><input type="checkbox" id="customLarge"> Larger text</label>
+      </fieldset>
+      <label for="customLink">Link</label>
+      <input id="customLink" type="text" readonly>
+      <div class="dlgbtns">
+        <button type="button" id="customCopy" class="primary">Copy link</button>
+        <button type="button" id="customApply">Apply here</button>
+        <span id="customMsg" class="muted small" aria-live="polite"></span>
+        <button value="close">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="basemap.js"></script>
+  <script src="data-events.js"></script>
+  <script src="data-spies.js"></script>
+  <script src="data-agencies.js"></script>
+  <script src="data-more.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
