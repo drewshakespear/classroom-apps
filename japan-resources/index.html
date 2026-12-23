@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Explore a map of Asia in 1935 to see which raw materials Japan had, which it lacked, and who it bought them from.">
+<title>Japan's Resource Problem Before WWII</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛢️</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#map-section">Skip to the map</a>
+<main>
+  <header>
+    <h1>Japan's Resource Problem <span>Asia in 1935</span></h1>
+    <p>By the 1930s Japan was a modern industrial power with busy factories and a large navy. Factories and navies run on raw materials.
+      <strong>As you explore, ask: What did Japan need? Who had it?</strong></p>
+  </header>
+
+  <section id="map-section" aria-labelledby="h-map">
+    <h2 id="h-map"><span class="num">1</span> Who had what?</h2>
+    <p class="lead">Point at a country to see its raw materials. Click or tap it to learn more. Start with Japan.</p>
+    <div class="filters" id="filters" role="group" aria-label="Show major sources of one resource"></div>
+    <div class="mapgrid">
+      <div class="mapbox" id="mapbox">
+        <svg id="map" role="group" aria-label="Map of Japan and Asia in 1935"></svg>
+        <div id="tip" class="tip" hidden></div>
+      </div>
+      <aside id="panel" class="panel" aria-live="polite"></aside>
+    </div>
+    <ul class="legend" id="legend"></ul>
+  </section>
+
+  <section aria-labelledby="h-need">
+    <h2 id="h-need"><span class="num">2</span> What did Japan have to bring in?</h2>
+    <p class="lead">The bar shows how much of Japan's supply came from outside its home islands in 1936. Below each bar is where the imports came from.</p>
+    <div id="needs" class="rows"></div>
+  </section>
+
+  <section aria-labelledby="h-trade">
+    <h2 id="h-trade"><span class="num">3</span> Who did Japan buy from?</h2>
+    <p class="lead">Japan's eight biggest suppliers in 1935, by share of everything it imported, with the main goods it bought from each (in millions of yen).</p>
+    <div id="partners" class="rows"></div>
+    <p class="note"><strong>Small in value, big in importance:</strong> British Malaya made up only about 2% of Japan's imports, but it was Japan's top source of rubber, tin and iron ore.</p>
+    <p class="note">Korea and Taiwan aren't in this chart. Japan ruled them, so it didn't count buying from them as foreign trade.</p>
+  </section>
+
+  <section aria-labelledby="h-worry">
+    <h2 id="h-worry"><span class="num">4</span> Why did this worry Japan's leaders?</h2>
+    <div class="facts">
+      <div><b>More than 60%</b><p>of Japan's imports in 1935 came from just two sources: the United States and the British Empire. Either could choose to stop selling.</p></div>
+      <div><b>Cut in half</b><p>Japan paid for imports by selling goods like silk. When the Great Depression hit, its sales to the United States fell from 914 million yen (1929) to 425 million yen (1931).</p></div>
+      <div><b>+13 million people</b><p>Japan's population grew from 56 million in 1920 to 69 million in 1935. More people needed more food, fuel and jobs.</p></div>
+    </div>
+  </section>
+
+  <section class="questions" aria-labelledby="h-q">
+    <h2 id="h-q">Starter questions</h2>
+    <p class="lead">Answer on paper or the way your teacher asks. Use evidence from the map and charts.</p>
+    <ol>
+      <li>Which resources did Japan have enough of? Which three shortages do you think were most serious, and why?</li>
+      <li>Pick one resource Japan lacked. Who supplied it, and who controlled that place?</li>
+      <li>What could happen to Japan's factories and military if the United States stopped selling to it?</li>
+      <li>Japan took control of Manchuria in 1931. What did Manchuria have that Japan needed? What did it <em>not</em> have?</li>
+      <li>Many countries lacked resources but did not try to conquer their neighbors. What choices did Japan have for getting what it needed? What might be the costs of each, for Japan and for other people?</li>
+    </ol>
+  </section>
+
+  <details class="sources">
+    <summary>Sources and notes</summary>
+    <ul>
+      <li><strong>Imports by country and product, 1935:</strong> <cite>Statistical Yearbook of Imperial Japan</cite>, 55th ed. (1936), Tables 147 and 151, Statistics Bureau, Imperial Cabinet; digitized by the Institute of Economic Research, Hitotsubashi University. Only major goods are listed. "Manchuria" adds together Manchukuo and the Kwantung Leased Territory. "Oil" adds crude, heavy and refined oil. "British Malaya" is the yearbook's "Straits Settlements" line, which appears to leave out part of Malaya in 1935, so Malaya's true share was probably larger. China's tin includes tin shipped through Hong Kong.</li>
+      <li><strong>Share of supply imported, 1936:</strong> table by Haruhito Takeda (University of Tokyo), printed in R. Nakagawa, "Japan–U.S. Trade and Rethinking the Point of No Return toward the Pearl Harbor" (Ritsumeikan University, 2010). It counts goods from Japan's colonies as imports. Rubber isn't in that table; it's shown as 100% because rubber trees grow only in the tropics.</li>
+      <li><strong>Iron ore, 1935 (by weight):</strong> B. Nagura, "The Prewar Japanese Steel Industry and Iron Ore Resources in Southeast Asia" (United Nations University, 1981), Table 1.</li>
+      <li><strong>Scrap iron, 1936:</strong> T. Okazaki, "Economic Warfare of Japan in the 1930s and the Early 1940s" (University of Tokyo, 2024), Table 3.</li>
+      <li><strong>Trade with the United States, 1929–1931:</strong> Japanese trade statistics reprinted in a study of Japan's Brazilian cotton imports (<cite>História Econômica &amp; História de Empresas</cite>).</li>
+      <li><strong>Population:</strong> Japanese censuses of 1920 and 1935 (home islands).</li>
+      <li><strong>Map:</strong> made from Natural Earth data. Borders are approximate for 1935. Places in gray aren't covered in this activity. The United States is not drawn to scale.</li>
+    </ul>
+  </details>
+
+  <footer>This app doesn't ask for your name or save anything you do.</footer>
+</main>
+<script src="map.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
