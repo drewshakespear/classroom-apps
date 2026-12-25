@@ -50,6 +50,8 @@ window.CLASSROOM_APPS = [
     description: "Interactive map of D-Day: beaches, paratroopers, the Allied and German plans, and Omaha Beach's layered defenses." },
   { slug: "battle-of-tarawa", name: "The Battle of Tarawa, 1943", path: "/battle-of-tarawa/", group: "World War II", icon: "🏝️",
     description: "Interactive map of Betio Island: Japanese defenses with side views, the U.S. plan and landing beaches, the battle day by day, and the lessons that shaped island hopping." },
+  { slug: "battle-of-peleliu", name: "The Battle of Peleliu, 1944", path: "/battle-of-peleliu/", group: "World War II", icon: "🪸",
+    description: "An interactive map of the Battle of Peleliu: Japanese defenses with side views of the reef, the Point and the cave-filled ridges, the U.S. plan and landing beaches, the battle day by day, context, strength, outcome, a student guide and a quiz." },
   { slug: "battle-of-iwo-jima", name: "The Battle of Iwo Jima, 1945", path: "/battle-of-iwo-jima/", group: "World War II", icon: "🌋",
     description: "Interactive map of Iwo Jima: Japanese defenses with side views, the U.S. order of battle and landing beaches, the first three days and the weeks that followed, and the cost." },
   { slug: "battle-of-britain", name: "Battle of Britain Simulation", path: "/battle-of-britain/", group: "World War II", icon: "✈️",
