@@ -1,0 +1,123 @@
+// The Battle of Stalingrad: text for the Context, Strength, Outcome, Student Guide and Quiz tabs.
+window.STALINGRAD_PAGES = (() => {
+  "use strict";
+
+  // front-page briefings on the map tabs
+  const BRIEF = {
+    overview: { title: "The city on the Volga",
+      lead: "From August 1942 to February 1943, German and Soviet armies fought for this long, narrow city. It was one of the bloodiest battles in history, and a turning point of World War II in Europe.",
+      sections: [["Reading the map", ["The city stretched for about 40 km (25 miles) along the west bank of the Volga, but was only a few kilometers wide.", "South: a grain elevator, a railway station and housing. Center: shops, offices and the main station. North: three giant factories.", "The hill Mamayev Kurgan overlooks it all. Use the Region button to see the wider battlefield between the Don and the Volga."]],
+        ["Soviet or Russian?", ["The defenders are often called \"Russians.\" In fact the Red Army included Russians, Ukrainians, Kazakhs, Tatars, Georgians, Uzbeks, Jews and people of many other nationalities. This app uses the word Soviet for all of them."]]] },
+    defenses: { title: "Soviet defenses",
+      lead: "The Soviets had no concrete fortress here. They made one from ruins, factories, ravines and a steep riverbank. Click a symbol or a name to learn about each type of defense.",
+      sections: [["How the defense worked", ["Outside the city: four belts of trenches and anti-tank ditches, dug by civilians but never finished.", "Inside the city: strongpoints in solid buildings, linked by trenches and covered by mines, anti-tank guns and snipers.", "Behind the city: the high riverbank for shelter, boats for supply, and heavy artillery on the far side of the Volga."]]] },
+  };
+
+  const CONTEXT = {
+    title: "Context: why Stalingrad?",
+    intro: "Germany invaded the Soviet Union in June 1941 and nearly reached Moscow, but was thrown back that winter. In 1942 Hitler tried again, this time in the south.",
+    sections: [
+      ["The war so far", ["On June 22, 1941, Germany and its allies broke their treaty with the Soviet Union and invaded with more than three million troops. It was a war of conquest and extermination. Nazi leaders planned to take the land, starve millions of people and murder the Jews of eastern Europe.",
+        "By the end of 1941 the Soviet Union had lost millions of soldiers, but Moscow and Leningrad had not fallen. Germany could no longer attack along the whole front at once."]],
+      ["Case Blue: a war for oil", ["Germany was short of oil. Its 1942 offensive, Case Blue, began on June 28 and aimed at the oil fields of the Caucasus, which supplied most of the Soviet Union's fuel.",
+        "Stalingrad was at first a secondary goal. Taking it would protect the flank of the drive south and cut the Volga, the great river road for oil, grain and Allied aid coming up from Iran. On July 23 Hitler ordered his armies to take the Caucasus and Stalingrad at the same time."]],
+      ["Why the city mattered", ["Industry: its factories made T-34 tanks, guns and steel.", "Transport: railways and the Volga met here.", "Symbol: the city carried Stalin's name. Stalin could not afford to lose it, and Hitler announced in public that he would take it. As the battle went on, pride mattered more and more."]],
+      ["Civilians in the battle", ["Stalingrad had more than 400,000 people before the war, plus many refugees. Evacuation began late and was incomplete, partly because leaders did not want to spread panic and wanted the factories to keep working.",
+        "On August 23 and the days that followed, bombing destroyed most of the city. Survivors lived in cellars and ravines, without enough food or water. German forces also deported tens of thousands of civilians to the west, many as forced laborers, and murdered Jews and others they saw as enemies."]],
+      ["Order No. 227", ["Stalin's order of July 28, 1942, became known as \"Not a step back!\" It banned retreat without permission and set up penal units and blocking detachments behind the front.",
+        "Historians disagree about how much fear, patriotism, hatred of the invader and loyalty to friends each explain why Soviet soldiers kept fighting. Most agree that all of them played a part."]],
+    ],
+    mapNote: "Eastern Europe in 1942, simplified. The dashed line shows roughly where the front was in the middle of November 1942.",
+    front: [[29.9, 59.9], [31.2, 59.6], [31.5, 58.2], [32.2, 57.2], [32.3, 56.3], [34.3, 56.1], [35.0, 55.2], [34.3, 54.0], [36.4, 53.3], [37.2, 52.3], [38.9, 51.6], [39.6, 50.6], [41.0, 49.8], [42.8, 49.5], [43.9, 49.2], [44.6, 48.8], [44.6, 48.0], [44.6, 46.5], [45.0, 44.5], [44.5, 43.2], [42.0, 43.4], [39.5, 44.1], [37.8, 44.7]],
+    arrows: [[[36.5, 50.6], [40.0, 49.7], [43.6, 48.8]], [[38.5, 47.8], [41.0, 46.2], [44.3, 43.8]]],
+    places: [["Berlin", 13.4, 52.5, "ge", 7, 4], ["Warsaw", 21.0, 52.2, "ge", 7, 4], ["Leningrad", 30.3, 59.9, "su", -7, 4], ["Moscow", 37.6, 55.75, "su", 7, 4], ["Kyiv", 30.5, 50.45, "ge", 7, 4], ["Kharkiv", 36.25, 50.0, "ge", -2, 16], ["Rostov", 39.7, 47.2, "ge", -7, 12], ["Stalingrad", 44.5, 48.7, "target", 9, -7], ["Grozny (oil)", 45.7, 43.3, "su", 7, 4], ["Baku (oil)", 49.9, 40.4, "su", -8, -4], ["Astrakhan", 48.0, 46.35, "su", -7, 14]],
+    timeline: [["Jun 22, 1941", "Germany invades the Soviet Union (Operation Barbarossa)"], ["Dec 1941", "Soviet counterattack at Moscow. The United States enters the war"], ["Jun 28, 1942", "Case Blue begins"], ["Jul 17", "First clashes in the Don bend"], ["Jul 23", "Hitler orders attacks on the Caucasus and Stalingrad at once"], ["Jul 28", "Order No. 227: \"Not a step back!\""],
+      ["Aug 23", "Germans reach the Volga. Massive air raid on the city"], ["Sep 13", "First assault on the city"], ["Oct 14", "Biggest German attack, at the factories"], ["Nov 8", "Allies land in North Africa. Some German planes are sent there"], ["Nov 19", "Operation Uranus begins"], ["Nov 23", "Sixth Army is surrounded"], ["Dec 12–23", "Rescue attempt fails"], ["Jan 10, 1943", "Final Soviet attack begins"], ["Feb 2, 1943", "Last German troops surrender"], ["Jul 1943", "Battle of Kursk"]],
+    people: [["Friedrich Paulus", "ge", "Commander of Sixth Army. A careful staff officer who had never led a large unit in battle before 1942. He obeyed Hitler's order to stay."], ["Adolf Hitler", "ge", "Dictator of Germany. He made more and more military decisions himself and refused every request to break out or surrender."], ["Erich von Manstein", "ge", "Field marshal who led the failed attempt to rescue Sixth Army."], ["Hermann Göring", "ge", "Head of the Luftwaffe. He promised that his planes could supply the trapped army."],
+      ["Vasily Chuikov", "su", "Commander of the 62nd Army in the city. He developed the \"hugging\" tactics and storm groups."], ["Georgy Zhukov", "su", "Stalin's top general. With Vasilevsky he planned Operation Uranus."], ["Aleksandr Vasilevsky", "su", "Chief of the General Staff. He coordinated the attacks that closed the ring."], ["Konstantin Rokossovsky", "su", "Commander of the Don Front, who destroyed the pocket. He had been arrested and tortured in Stalin's purges only a few years before."], ["Joseph Stalin", "su", "Dictator of the Soviet Union. In this battle he learned to listen more to his generals."]],
+    glossary: [["Airlift", "Bringing in supplies and people by plane"], ["Axis", "Germany, Italy, Japan and their allies, including Romania and Hungary"], ["Bridgehead", "An area held on the enemy's side of a river"], ["Encircle", "To surround completely"], ["Flank", "The side of an army, usually weaker than its front"], ["Front (Soviet)", "A group of armies under one commander"], ["Guards", "A title of honor for Soviet units that fought well"], ["Kessel", "German for cauldron: a pocket of surrounded troops"], ["Luftwaffe", "The German air force"], ["NKVD", "The Soviet interior ministry and secret police, which also had combat units"], ["Panzer", "German for tank or armor"], ["Pocket", "An area where troops are surrounded"], ["Red Army", "The army of the Soviet Union"], ["Salient", "A part of the front that bulges toward the enemy"], ["Steppe", "Flat, open grassland with few trees"], ["Stavka", "The Soviet high command in Moscow"]],
+  };
+
+  const STRENGTH = {
+    lead: "The balance changed completely during the battle. In September the Germans were stronger in and around the city. By late November the Soviets were stronger, above all in the places where they chose to attack.",
+    moments: [
+      { id: "sept", name: "September 13, 1942", sub: "The assault on the city begins", rows: [["Troops", 170000, 90000], ["Tanks", 500, 120], ["Guns & mortars", 1700, 2000]],
+        note: "Soviet figures for the main attack area. The Soviet side counts the 62nd and 64th Armies together. The 62nd Army alone had about 54,000 men, 900 guns and 110 tanks (Erickson), and Chuikov wrote that the real number fit to fight was closer to 20,000." },
+      { id: "nov", name: "November 19, 1942", sub: "Operation Uranus begins", rows: [["Troops", 1011000, 1143000], ["Tanks", 675, 894], ["Guns & mortars", 10290, 13450], ["Aircraft", 1216, 1500]],
+        note: "Soviet figures for the whole region. The German side includes Romanian and Italian troops, and many historians think this Axis total is too high. The totals look close, but the Soviets gathered most of their tanks at a few narrow points." },
+      { id: "jan", name: "January 10, 1943", sub: "The final attack on the pocket", rows: [["Troops", 250000, 212000], ["Tanks", 300, 257], ["Guns & mortars", 4130, 6860], ["Aircraft", 100, 300]],
+        note: "Soviet figures for the Don Front and the trapped army. The historian David Glantz gives a different count: about 281,000 Soviet and 212,000 Axis troops. On paper the sides look nearly equal. In fact most German tanks and guns had no fuel or ammunition, and the soldiers were starving." },
+    ],
+    rows: [["Leadership", "Paulus, Hoth and Manstein. Hitler decided more and more himself", "Chuikov in the city; Zhukov and Vasilevsky for the big plan. Stalin began to trust his generals"],
+      ["Best at", "Fast attacks in open country with tanks and planes working together", "Stubborn defense, night fighting, deception, massed artillery"],
+      ["Tanks", "Panzer III and IV: good crews and radios, but too few", "T-34: strong armor, wide tracks for snow and mud, made in huge numbers"],
+      ["Air power", "Ruled the sky until October. Later weakened by losses, fog and the airlift", "Weak at first, flying at night. Much stronger by December"],
+      ["Supply", "One or two railways and long roads. The nearest railheads were far behind", "Boats across the Volga under fire; railways built to the east of the river"],
+      ["Allies", "Romanian, Italian and Hungarian armies, short of heavy weapons", "Trucks, food and materials from the U.S. and Britain, with more arriving in 1943"],
+      ["Winter", "Little winter clothing had arrived when the ring closed", "Padded jackets, felt boots and white camouflage, though not for everyone"],
+      ["Reserves", "Very few. New units were taken from the flanks", "Large new armies formed in secret during the fall"]],
+    adv: { ge: ["Strong air force that could strike anywhere in September", "Experienced officers and soldiers", "Good teamwork between tanks, infantry, artillery and planes", "More tanks in the city battle"],
+      su: ["Ruins, factories and ravines that gave cover", "Heavy artillery safe on the east bank", "Willing to pay a terrible price in lives to hold the city", "Bigger reserves and rising factory production", "Used to winter conditions"] },
+    challenges: { ge: ["Supply lines that stretched back more than a thousand miles", "City fighting that canceled out the strengths of tanks and planes", "Long flanks held by weaker armies", "Two goals at the same time: Stalingrad and the Caucasus", "Hitler's orders against any retreat"],
+      su: ["Every soldier and shell had to cross the Volga under fire", "New troops with little training, and very high losses", "Few planes and tanks in the city", "Drifting ice in November", "Harsh discipline and poor communication early in the battle"] },
+    oob: {
+      ge: ["Army Group B (Weichs); from late November Army Group Don (Manstein)", [
+        ["Sixth Army (Paulus): in and west of the city", ["LI Corps (Seydlitz): 71st, 79th, 94th, 100th Jäger, 295th, 305th, 389th Infantry; 14th and 24th Panzer Divisions", "XIV Panzer Corps (Hube): 3rd and 60th Motorized, 16th Panzer Divisions", "VIII Corps (Heitz): 76th, 113th Infantry Divisions", "XI Corps (Strecker): 44th, 376th, 384th Infantry Divisions"]],
+        ["Fourth Panzer Army (Hoth): south", ["IV Corps (Jaenecke): 29th Motorized, 297th, 371st Infantry Divisions", "Romanian VI Corps"]],
+        ["Allied armies on the flanks", ["Romanian Third Army (Dumitrescu)", "Romanian Fourth Army (Constantinescu)", "Italian Eighth Army (Gariboldi)", "Hungarian Second Army (Jány)"]],
+        ["Air Fleet 4 (Richthofen)", []]]],
+      su: ["Stavka: Stalin, with Zhukov and Vasilevsky", [
+        ["Stalingrad Front (Yeryomenko)", ["62nd Army (Chuikov): in the city. Among its divisions: 13th, 37th and 39th Guards; 95th, 112th, 138th, 193rd, 284th, 308th Rifle; 10th NKVD", "64th Army (Shumilov): Beketovka", "57th Army (Tolbukhin) and 51st Army (Trufanov): south"]],
+        ["Don Front (Rokossovsky)", ["65th Army (Batov)", "24th Army (Galanin)", "66th Army (Zhadov)"]],
+        ["Southwestern Front (Vatutin)", ["5th Tank Army (Romanenko)", "21st Army (Chistyakov)", "1st Guards Army (Lelyushenko)"]],
+        ["Volga Military Flotilla (Rogachev)", []]]],
+    },
+    think: "In November both sides had about a million troops in the region. Why did the Axis front collapse in only four days? Look at the Uranus plan on the Battle Plans tab and find at least three reasons.",
+  };
+
+  const OUTCOME = {
+    lead: "The Soviet Union won. An entire German field army was destroyed, and four more Axis armies were broken. The price was one of the highest of any battle in history.",
+    stats: [["200 days", "from July 17, 1942, to February 2, 1943"], ["About 2 million", "killed, wounded, missing or captured on both sides (common estimate)"], ["About 91,000", "Axis soldiers captured at the final surrender"], ["5,000–6,000", "of those prisoners who ever returned home"], ["22 or more", "German generals captured, with one field marshal"], ["Over 90%", "of the city's buildings destroyed or badly damaged"]],
+    lossBars: { max: 1200000, su: [["Soviet killed or missing", 478741, "su"], ["Soviet wounded or sick", 650878, "su"]], ge: [["Axis losses, all types (low estimate)", 800000, "ge"]] },
+    lossNote: "Soviet numbers come from records published in the 1990s and add up to 1,129,619. Some newer research says about 1.35 million. Axis estimates run from about 800,000 to 1.5 million, and the highest are probably too high. Each source counts different places, dates and kinds of losses.",
+    axis: [["German Sixth Army", "About 283,000 from August 21, 1942"], ["Romanian armies", "About 109,000–159,000"], ["Italian Eighth Army", "About 114,000"], ["Hungarian Second Army", "About 105,000–143,000"]],
+    equip: [["Tanks", "About 500 (Germans only)", "About 4,300"], ["Guns & mortars", "About 6,000 (Germans only)", "About 15,700"], ["Aircraft", "About 900 (Germans only)", "About 2,800"]],
+    equipNote: "Soviet losses cover the whole campaign from July 1942 to February 1943. For the Axis, only German losses are listed, so the columns are not a perfect match.",
+    civ: ["No one knows how many civilians died. A Soviet count listed about 43,000 deaths from bombing and shelling. Historians who include hunger, disease, executions and deportation give totals of 185,000 or more.",
+      "When the fighting ended, a count found about 1,500 civilians living in the central and northern districts. Another count, covering more of the city, gives nearly 10,000 survivors, among them 994 children. Most had lost their parents.",
+      "People began to return within weeks. They lived in dugouts and cellars while they cleared mines, rubble and the dead. Women's volunteer brigades led by Aleksandra Cherkasova helped to rebuild Pavlov's House and other buildings."],
+    results: [["For the war", "Germany lost the initiative in the east. After one more major attempt, at Kursk in July 1943, its armies were mostly in retreat."], ["For Germany", "Three days of national mourning. Many Germans began to doubt that the war could be won. Propaganda minister Goebbels called for \"total war.\""], ["For Germany's allies", "Romania, Italy and Hungary lost whole armies, and their leaders began to look for a way out of the war."], ["For the Soviet Union", "New confidence in the Red Army and its generals. Stalin's image also grew. The city became a national symbol and received the title Hero City."], ["For the prisoners", "Most were already starving and ill when captured. Typhus and poor conditions in the camps killed most of them within months."], ["The name", "Stalingrad was renamed Volgograd in 1961, when Stalin's successors turned against his memory."]],
+    lessons: [["Cities favor the defender", "Rubble made tanks, planes and artillery less effective."], ["Flanks matter", "Putting the best troops at the center and the weakest at the sides invited disaster."], ["Supply decides", "An army that cannot be fed or fueled cannot fight, however skilled it is."], ["Listen to bad news", "Warnings about the flanks and the airlift were ignored by the people at the top."]],
+    debate: [["Was Stalingrad the turning point of the war?", ["Yes: Germany never regained the initiative in the east, and its allies lost faith.", "Partly: Moscow (1941) had already ended the hope of a quick victory, and Kursk (1943) ended Germany's last big offensive. El Alamein, Midway and Guadalcanal happened around the same time."]],
+      ["Could Sixth Army have escaped?", ["Perhaps in the last days of November, though at a high cost.", "Probably not by late December: it had fuel for only about 30 km, and many soldiers were too weak to march."]],
+      ["Who was to blame for the German defeat?", ["After the war many German generals blamed Hitler alone.", "Historians point out that the generals also underestimated the Red Army, supported the plan and took part in a criminal war."]]],
+    quotes: [["Gen. Hans Doerr, German officer and historian", "A bitter battle for every house, workshop, water tower, railway embankment, wall, cellar and every pile of rubble was waged."], ["Lt. Weiner, 24th Panzer Division, October 1942", "The street is no longer measured by meters but by corpses… Stalingrad is no longer a town."], ["Soviet slogan, linked to the sniper Vasily Zaitsev", "For us, there is no land beyond the Volga."], ["Field Marshal Ewald von Kleist, after the war", "At the start, Stalingrad was no more than a name on the map to us."]],
+    questions: ["How did the city itself change the way the battle was fought? Give two examples.", "Why did Hitler refuse to let Sixth Army leave the city? Was this a military or a political decision?", "Compare Order No. 227 with Hitler's orders to Paulus. How were they alike, and how did the results differ?", "Which mattered most for the Soviet victory: the soldiers in the city, the planning of Uranus, or German mistakes? Defend your answer with evidence.", "Look at the range of casualty numbers. Why do historians disagree, and how should we use such numbers?", "Whose stories are missing from a map like this one?"],
+  };
+
+  const QUIZ = [
+    ["What was the main goal of Germany's summer offensive in 1942 (Case Blue)?", ["The city of Moscow", "The oil fields of the Caucasus", "The port of Leningrad", "The Suez Canal"], 1, "Germany needed oil. Stalingrad was meant to protect the flank of the drive to the Caucasus."],
+    ["Why was the Volga so important to the defenders?", ["It was too shallow for boats", "It marked the border with Germany", "All their supplies and reinforcements crossed it", "It kept the city warm"], 2, "Soldiers, food and ammunition came over from the east bank, mostly at night."],
+    ["What does \"hugging\" the enemy mean?", ["Making peace with him", "Staying so close that he cannot use bombers and artillery safely", "Surrounding him from far away", "Following him when he retreats"], 1, "German pilots could not bomb Soviet troops who were only a few meters from German soldiers."],
+    ["Who fired at the German tanks that reached the northern edge of the city on August 23?", ["Anti-aircraft crews, many of them young women", "The Volga Flotilla's submarines", "A Romanian division", "American volunteers"], 0, "The 1077th Anti-Aircraft Regiment lowered its guns and fought until its positions were destroyed."],
+    ["Why were the ruins an advantage for the defenders?", ["They were bright at night", "They blocked tanks and gave soldiers places to hide", "They kept out the cold", "They were easy to drive through"], 1, "The bombing turned the city into a maze that slowed attackers and hid defenders."],
+    ["Where did the Soviets keep most of their heavy artillery?", ["On top of Mamayev Kurgan", "In the railway station", "On the east bank of the Volga", "In the Tractor Factory"], 2, "It was safe from German infantry there, and observers in the ruins directed its fire by radio."],
+    ["What was the plan of Operation Uranus?", ["Attack the strong German center in the city", "Break through the weak flanks and meet behind Sixth Army", "Bomb Berlin", "Retreat across the Volga"], 1, "Two attacks broke through the mostly Romanian flanks and met near Kalach and Sovetsky on November 23."],
+    ["Why did the airlift fail?", ["Paulus refused the supplies", "The planes landed in the wrong city", "Too few planes, bad weather and Soviet fire", "The pocket had no airfields"], 2, "Sixth Army needed at least 300 tons a day but got only about 100 to 120."],
+    ["What was Operation Winter Storm?", ["The German attempt to reach the trapped army", "The Soviet attack on the Tractor Factory", "A plan to flood the Volga", "The evacuation of civilians"], 0, "Hoth's tanks came within about 48 km of the pocket and then had to turn back."],
+    ["What did Paulus do on January 31, 1943?", ["He flew to Berlin", "He broke out with his tanks", "He was captured in a department store cellar", "He took Mamayev Kurgan"], 2, "One day earlier Hitler had made him a field marshal, expecting him not to be taken alive."],
+    ["Why do numbers for losses at Stalingrad differ so much?", ["Nobody wrote anything down", "Sources count different places, dates and kinds of losses", "The battle never really happened as described", "Only one historian has studied it"], 1, "Good historians explain what a number includes, and say \"about\" when they are not sure."],
+    ["Which statement best describes the result of the battle?", ["It ended the war at once", "Germany lost the initiative on the Eastern Front", "Germany captured the Caucasus oil", "Both sides signed a truce"], 1, "The war went on for more than two years, but Germany was mostly on the defensive in the east after 1943."],
+  ];
+
+  const GUIDE = [
+    ["Before the battle", "context", ["Why did Germany attack in the south in 1942? Name the main goal.", "Give two reasons why Stalingrad mattered to each side.", "What was Order No. 227?"]],
+    ["The city and its defenses", "defenses", ["Choose three types of Soviet defenses. Explain how each one worked.", "How did the shape of the land (river, ravines, hill) help or hurt the defenders?"]],
+    ["Side view", "side", ["How could about 25 soldiers hold one house for so long?", "What does the drawing of the river show about supply? How did winter change it?"]],
+    ["The battle plans", "plan", ["Compare the German plan of September 13 with the Soviet plan for Uranus. What did each one try to cut?", "Which troops held the Axis flanks? Why was that a problem?"]],
+    ["The battle, step by step", "battle", ["Choose one step in the city. Describe one tactic and one challenge for each side.", "What happened between November 19 and 23? Explain it in your own words.", "What choices did Paulus have on November 23? What would you have done, and why?"]],
+    ["Strength and outcome", "strength", ["How did the balance of forces change between September and November?", "Was Stalingrad the turning point of World War II? Give two pieces of evidence for your answer."]],
+  ];
+
+  return { BRIEF, CONTEXT, STRENGTH, OUTCOME, QUIZ, GUIDE };
+})();

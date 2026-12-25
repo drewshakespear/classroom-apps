@@ -38,6 +38,8 @@ window.CLASSROOM_APPS = [
     description: "Interactive map and timeline, August 1939 – May 1945: battles, bombing, occupation and the Holocaust." },
   { slug: "barbarossa-map", name: "Operation Barbarossa, 1941", path: "/barbarossa-map/", group: "World War II", icon: "❄️",
     description: "Interactive map and timeline of the German invasion of the Soviet Union, June – December 1941: the German plan and army group objectives, the front line day by day, about 60 battles and events, the losses on both sides and why it failed." },
+  { slug: "battle-of-stalingrad", name: "The Battle of Stalingrad, 1942–43", path: "/battle-of-stalingrad/", group: "World War II", icon: "🏚️",
+    description: "Interactive map of Stalingrad: Soviet defenses with side views, the German and Soviet battle plans, the battle step by step, and the cost." },
   { slug: "mediterranean-war-map", name: "War in the Mediterranean & North Africa", path: "/mediterranean-war-map/", group: "World War II", icon: "🗺️",
     description: "Interactive map and timeline of the war in the Mediterranean, North Africa and the Middle East, 1939 – 1945." },
   { slug: "pacific-war-map", name: "Island Hopping in the Pacific", path: "/pacific-war-map/", group: "World War II", icon: "🗺️",
