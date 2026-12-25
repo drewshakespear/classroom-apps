@@ -87,12 +87,12 @@ window.OKINAWA = (() => {
       text: ["At dawn on April 9, soldiers of the 383rd Infantry climbed the ridge and were cut off by mortars and machine guns firing from the reverse slope, the side they could not see.", "On April 19 tanks tried to go around the ridge without their infantry, because Japanese fire had separated the two. Mines, anti-tank guns and soldiers carrying explosives destroyed 22 of them. The Japanese left the ridge on the night of April 23–24."] },
     { id: "maeda", kind: "ridge", layer: "defenses", side: "jp", x: 127.7317, y: 26.247, name: "Maeda Escarpment (\"Hacksaw Ridge\")", short: "Hacksaw Ridge", minZ: 1.6,
       sub: "A cliff-topped ridge honeycombed with tunnels", view: ["cliff", "cliff"],
-      facts: [["Fought over", "April 26 – May 6, by the 96th and then the 77th Division"], ["Height", "a steep slope topped by a sheer cliff of about 30–40 feet"], ["Medal of Honor", "Pfc. Desmond Doss, medic"]],
+      facts: [["Fought over", "April 26 – May 6, by the 96th and then the 77th Division"], ["Height", "a steep slope topped by a sheer cliff of roughly 30–50 feet"], ["Medal of Honor", "Pfc. Desmond Doss, medic"]],
       text: ["Soldiers climbed the cliff with ladders and cargo nets, only to be driven off the flat top again and again by defenders coming up out of tunnels.", "Desmond Doss, a medic who refused to carry a weapon because of his religious beliefs, stayed on top under fire and lowered wounded men down the cliff one at a time with a rope. He is credited with saving about 75."],
       know: "Doss was the first conscientious objector to receive the Medal of Honor. The 2016 film \"Hacksaw Ridge\" tells his story." },
     { id: "sugarloaf", kind: "ridge", layer: "defenses", side: "jp", x: 127.696, y: 26.222, name: "Sugar Loaf Hill", short: "Sugar Loaf", minZ: 1.6,
       sub: "Western anchor of the Shuri Line", view: ["ridge", "crossfire"],
-      facts: [["Fought over", "May 12–18, by the 6th Marine Division"], ["Size", "only about 50 feet high and 300 yards long"], ["Cost", "over 2,600 Marines killed or wounded in the area, plus about 1,300 cases of combat fatigue"]],
+      facts: [["Fought over", "May 12–18, by the 6th Marine Division"], ["Size", "a low hill, only a few hundred yards long"], ["Cost", "over 2,600 Marines killed or wounded in the area, plus about 1,300 cases of combat fatigue"]],
       text: ["Sugar Loaf looked like nothing: a small, bare hill. But two other hills, Half Moon and the Horseshoe, covered it with fire, and tunnels linked them. Attack one and the other two shot at you.", "Marines reached the top many times and were driven off before finally holding it on May 18."] },
     { id: "wana", kind: "ridge", layer: "defenses", side: "jp", x: 127.716, y: 26.2255, name: "Wana Ridge & Wana Draw", short: "Wana Draw", minZ: 4,
       sub: "A narrow valley leading straight to Shuri", view: ["ridge", "mgcave"],
@@ -150,7 +150,7 @@ window.OKINAWA = (() => {
       text: ["Minesweepers had to clear a huge area of sea before battleships and transports could come close. It was dangerous work and it started a week before the landing."] },
     { id: "boats", kind: "boat", layer: "obstacles", side: "jp", name: "Suicide motorboats", sub: "Hidden in caves, mainly in the Kerama Islands", minZ: 0, view: ["beach", "suicideboat"],
       pts: [[127.352, 26.19], [127.31, 26.245], [127.60, 26.15]],
-      facts: [["Weapon", "a small plywood boat carrying explosives"], ["Captured or destroyed in the Keramas", "more than 300 boats"]],
+      facts: [["Weapon", "a small plywood boat carrying explosives"], ["Captured or destroyed in the Keramas", "more than 350 boats"]],
       text: ["Small, fast boats were meant to come out at night and ram or drop depth charges beside the crowded American transports. By taking the Kerama Islands first, on March 26–29, the 77th Division captured most of them before they could be used. A few sank or damaged ships later."] },
     { id: "kamikaze", kind: "kami", layer: "obstacles", side: "jp", x: 127.76, y: 26.905, name: "Kamikaze attacks", short: "Kamikaze attacks from Japan ↓", minZ: 0, view: ["beach", "kamikaze"],
       sub: "Suicide planes from Kyushu (about 350 miles north) and Formosa",
@@ -159,7 +159,7 @@ window.OKINAWA = (() => {
 
     // ---------- places
     { id: "yontan", kind: "airfield", layer: "places", side: "nt", x: 127.746, y: 26.394, name: "Yontan airfield", short: "Yontan", minZ: 1.6,
-      facts: [["Captured", "April 1, before noon"], ["May 24", "Japanese commandos crash-landed here in a suicide raid, destroying nine planes and 70,000 gallons of fuel"]],
+      facts: [["Captured", "April 1, before noon"], ["May 24", "Japanese commandos crash-landed here in a suicide raid, destroying eight or nine planes and 70,000 gallons of fuel"]],
       text: ["Airfields were the main reason to take Okinawa. Yontan and Kadena were supposed to take three days to capture. Both fell in a few hours."] },
     { id: "kadena", kind: "airfield", layer: "places", side: "nt", x: 127.768, y: 26.355, name: "Kadena airfield", short: "Kadena", minZ: 1.6,
       facts: [["Captured", "April 1, before noon"], ["Today", "Kadena Air Base, one of the largest U.S. air bases in Asia"]],
@@ -185,7 +185,7 @@ window.OKINAWA = (() => {
       text: ["Rows of black stone walls face the sea at Mabuni. They carry the names of about 149,000 Okinawans, 77,000 Japanese from other prefectures and 14,000 Americans, as well as British, Korean and Taiwanese dead. New names are still added."] },
     { id: "buckner", kind: "memorial", layer: "places", side: "us", x: 127.686, y: 26.1145, name: "Where General Buckner was killed", short: "Buckner killed", minZ: 4,
       sub: "June 18, 1945 (position approximate)", facts: [["Rank", "Lt. Gen. Simon Bolivar Buckner Jr., commander of Tenth Army"]],
-      text: ["Buckner went forward to watch the Marines attack. A Japanese shell hit a coral outcrop beside him, and fragments struck him in the chest. He was the highest-ranking U.S. officer killed by enemy fire in the war."] },
+      text: ["Buckner went forward to watch the Marines attack. A Japanese shell exploded close by, and a piece of broken coral struck him in the chest. He was the highest-ranking U.S. officer killed by enemy fire in the war."] },
 
     // ---------- U.S. plan
     { id: "u6m", kind: "unit", layer: "plan", side: "us", x: 127.615, y: 26.425, size: "XX", name: "6th Marine Division", short: "6th Marine Div.", sub: "III Amphibious Corps · Green and Red beaches", to: [[127.64, 26.42], [127.704, 26.401]],
@@ -230,7 +230,7 @@ window.OKINAWA = (() => {
       facts: [["Job", "keep airfields in the Sakishima Islands out of action"], ["Countries", "Britain, Australia, New Zealand and Canada"]],
       text: ["The Royal Navy guarded the southwest side. Its carriers had armored flight decks, so kamikaze hits did less lasting harm than on American carriers, which had wooden decks."] },
     { id: "pickets", kind: "ship", layer: "plan", side: "nv", x: 127.36, y: 26.70, name: "Radar picket ships", short: "Radar pickets", minZ: 0, sub: "Destroyers in a ring around Okinawa, up to about 100 miles out",
-      facts: [["Stations", "16, in a circle around the island"], ["Job", "spot incoming planes on radar and send fighters to meet them"], ["Risk", "the first ships the kamikazes saw"]],
+      facts: [["Stations", "a ring around the island, most within 100 miles"], ["Job", "spot incoming planes on radar and send fighters to meet them"], ["Risk", "the first ships the kamikazes saw"]],
       text: ["Small ships stood guard alone, far from help. They gave the fleet warning, and they paid for it: most of the ships sunk at Okinawa were destroyers and other small vessels."] },
   ];
 
@@ -354,7 +354,7 @@ window.OKINAWA = (() => {
     { phase: "p3", day: "Jun 4–14", date: "June 4–14, 1945", title: "Oroku and the final line", view: VIEW.south,
       held: [northOf(F.jun12)], front: F.jun12,
       arrows: [[[[127.64, 26.235], [127.645, 26.208]], "us"], [[[127.69, 26.15], [127.68, 26.118]], "us"], [[[127.735, 26.16], [127.728, 26.131]], "us"]],
-      marks: [[127.6763, 26.1863, "Oroku Peninsula", "The 6th Marine Division lands from the sea on June 4. The Japanese navy base falls by June 14."], [127.678, 26.111, "Kunishi Ridge", "The 1st Marine Division crosses open ground at night, June 11–12, to get onto the ridge."], [127.718, 26.126, "Yaeju Dake", "Two Army divisions climb the big escarpment."]],
+      marks: [[127.6763, 26.1863, "Oroku Peninsula", "The 6th Marine Division lands from the sea on June 4. The Japanese navy base falls by June 14."], [127.678, 26.111, "Kunishi Ridge", "The 1st Marine Division crosses open ground in the dark, before dawn on June 12, to get onto the ridge."], [127.718, 26.126, "Yaeju Dake", "Two Army divisions climb the big escarpment."]],
       us: "Marines and soldiers followed the retreating army to its last line, a wall of coral cliffs. They used night attacks, tanks as armored ambulances, and flamethrowers.",
       jp: "The defenders had few heavy guns, little food and little medicine left. They still refused to surrender. On June 6 Admiral Ota sent his telegram about the suffering of the Okinawan people.",
       challenge: "Tens of thousands of civilians were trapped in the same caves as the soldiers. Troops often could not tell who was inside. Loudspeakers and leaflets saved some people, but many died." },
@@ -477,8 +477,8 @@ window.OKINAWA = (() => {
     stats: [["82 days", "from L-Day to the end of organized resistance"], ["about 12,500", "Americans killed or missing"], ["about 36,600", "Americans wounded"], ["about 100,000", "Japanese troops and Okinawan conscripts killed"], ["40,000–150,000", "Okinawan civilians killed (estimates vary widely)"], ["36 / 368", "Allied ships sunk / damaged"], ["7,401", "prisoners taken by June 30"], ["24", "Medals of Honor listed for the campaign"]],
     dead: [["Okinawan civilians (one common estimate)", 94000, "ok"], ["Japanese troops, including Okinawan conscripts", 100000, "jp"], ["Americans killed or missing", 12520, "us"]],
     branch: [["Navy", 4907, 4824], ["Army", 4675, 18099], ["Marine Corps", 2938, 13708]],
-    materiel: [["Aircraft", "about 760 U.S.", "at least 1,400; some estimates are far higher"], ["Ships", "36 sunk, 368 damaged", "16 sunk, including the Yamato"], ["Tanks", "about 375 damaged or destroyed", "27 (all)"]],
-    note: "Why do the numbers differ? Many Japanese units kept no records that survived. Okinawan men drafted into the militia are sometimes counted as soldiers and sometimes as civilians. Whole families died with nobody left to report them. Always check who is being counted.",
+    materiel: [["Aircraft", "about 760 U.S.", "U.S. forces claimed about 7,800; other estimates are far lower"], ["Ships", "36 sunk, 368 damaged", "16 sunk, including the Yamato"], ["Tanks", "more than 150 lost by Tenth Army", "27 (all)"]],
+    note: "Why do the numbers differ? Many Japanese units kept no records that survived. Okinawan men drafted into the militia are sometimes counted as soldiers and sometimes as civilians. The U.S. Army's 1948 history counted about 110,000 enemy dead; other estimates are lower. Whole families died with nobody left to report them. Always check who is being counted.",
     civ: ["Unlike most island battles of the Pacific War, this one was fought in the middle of a large civilian population. By many estimates, about one in four Okinawans died.", "People were killed by shells and bombs, by hunger and malaria, and in caves where soldiers and families hid together. Some were driven out of shelters or killed by Japanese soldiers, who suspected them of spying. Others were forced or pressured into group suicide after being told that the Americans would torture them.", "Many others were saved. U.S. troops, including Japanese American interpreters, coaxed thousands out of caves. By the end of the battle most of the survivors were living in American-run camps."],
     results: [
       ["The end of the war", "The losses at Okinawa and Iwo Jima shaped the debate over invading Japan, which President Truman and his advisers discussed on June 18, 1945. Historians disagree about how much Okinawa influenced the decision to use the atomic bombs in August."],

@@ -562,8 +562,8 @@
     if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "center", behavior: "auto" });
     apply();
   }
-  // first two sentences, for the "Short" reading setting (does not split after abbreviations such as "Gen.")
-  const firstSentences = (t) => { const m = t.match(/^(?:.*?(?<!\b(?:Gen|Col|Adm|Maj|Lt|Pfc|U\.S|St))[.!?]["”]?(?:\s|$)){1,2}/); return m ? m[0].trim() : t; };
+  // the opening sentence or two (at least 60 characters), for the "Short" reading setting; does not split after "Gen." etc.
+  const firstSentences = (t) => { let out = ""; for (const p of t.split(/(?<=(?<!\b(?:Gen|Col|Adm|Maj|Lt|Pfc|U\.S|St))[.!?]["”]?)\s+/)) { out += (out ? " " : "") + p; if (out.length >= 60) break; } return out; };
   function renderStep() {
     const st = D.STEPS[state.step];
     panel.replaceChildren();
@@ -892,4 +892,9 @@
   const start = (location.hash || "").slice(1);
   setTab(MAP_TABS.has(start) || views[start] ? start : "overview", { keepView: true });
   homeView(0);
+  // links such as #battle also work while the app is already open
+  window.addEventListener("hashchange", () => {
+    const tab = location.hash.slice(1);
+    if (tab !== state.tab && (MAP_TABS.has(tab) || views[tab])) setTab(tab);
+  });
 })();

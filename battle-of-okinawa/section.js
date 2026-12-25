@@ -23,7 +23,7 @@ window.OKINAWA_SECTION = (() => {
       facts: [["Before L-Day", "a week of shelling"], ["On L-Day", "the heaviest naval bombardment ever to support a landing"], ["Afterward", "fired for the troops every day and lit the battlefield at night"]],
       text: ["At Tarawa the ships had fired for about three hours. Here they fired for a week, at closer range and with better information.", "But on the west coast they were mostly hitting empty ground. The Japanese army was inland, underground."] },
     suicideboat: { name: "Suicide motorboat", side: "jp", sub: "A small plywood boat carrying explosives",
-      facts: [["Based", "in caves, mostly in the Kerama Islands"], ["Captured there", "more than 300"]],
+      facts: [["Based", "in caves, mostly in the Kerama Islands"], ["Captured there", "more than 350"]],
       text: ["The boats were to attack at night among the anchored transports. The early landing in the Keramas ruined the plan. Ushijima had already turned some boat crews into infantry because he doubted the boats would work."] },
     seamines: { name: "Sea mines", side: "jp", sub: "Explosives anchored below the surface",
       facts: [["Cleared by", "minesweepers, March 24–31"], ["First ship lost", "USS Halligan, March 26"]],
@@ -38,7 +38,7 @@ window.OKINAWA_SECTION = (() => {
       facts: [["When", "March 29–31"], ["Gear", "swim trunks, face mask, fins, knife and explosives"], ["Origin", "formed after Tarawa"]],
       text: ["Swimmers left fast boats offshore, in water cold enough to cause cramps, measured the depth with marked lines and tied charges to the posts. Ships fired over their heads to keep Japanese riflemen down.", "Today's Navy SEALs trace their history to these teams."] },
     lvt: { mode: "after", name: "Amphibian tractors (LVTs)", side: "us", sub: "The first waves",
-      facts: [["Carried", "about 18–25 troops, depending on the model"], ["In front", "armored LVTs with 75 mm guns"], ["At Tarawa", "about 125 tractors; at Okinawa, well over 1,000"]],
+      facts: [["Carried", "about 18–25 troops, depending on the model"], ["In front", "armored LVTs with 75 mm guns"], ["At Tarawa", "about 125 tractors, too few for every wave; at Okinawa, many hundreds"]],
       text: ["On L-Day, line after line of LVTs, stretching for miles, crossed the reef in about half an hour. They drove through gaps blasted in the seawall and kept going inland instead of stopping at the beach."] },
     seawall: { name: "Seawall", side: "nt", sub: "A stone and concrete wall behind the beach",
       facts: [["Height", "up to about 10 feet in places"], ["Breached by", "naval guns, engineers and bulldozers"]],
@@ -94,7 +94,7 @@ window.OKINAWA_SECTION = (() => {
       facts: [["Seen from", "Japanese posts to the front and sides"]],
       text: ["Just reaching the cliff was dangerous. Everything the men needed, including water, ammunition and explosives, had to be carried up by hand."] },
     cliff: { name: "The cliff", side: "nt", sub: "The Maeda Escarpment",
-      facts: [["Sheer part", "about 30–40 feet"], ["Fought over", "April 26 – May 6"]],
+      facts: [["Sheer part", "roughly 30–50 feet"], ["Fought over", "April 26 – May 6"]],
       text: ["The escarpment runs across the island's center like a wall. American troops nicknamed it \"Hacksaw Ridge.\" From the top, the Japanese could see all the way back to the landing beaches."] },
     nets: { name: "Cargo nets and ladders", side: "us", sub: "The only way up",
       facts: [["Nets", "rope nets like those used to climb down from ships"], ["Used by", "77th Division, from the end of April"]],
@@ -366,7 +366,7 @@ window.OKINAWA_SECTION = (() => {
     item("cliff", 470, 440, "middle", (g) => {
       el("path", { d: "M396 314 L404 176 L418 176 L420 206 L414 250 L420 290 L412 316 Z", class: "o-cliff" }, g);
       el("path", { d: "M424 180 L432 180 M424 314 L432 314 M428 180 L428 314", class: "o-dim" }, g);
-      el("text", { x: 436, y: 252, class: "o-tiny strong", text: "30–40 ft" }, g);
+      el("text", { x: 436, y: 252, class: "o-tiny strong", text: "30–50 ft" }, g);
     }, [420, 318]);
     item("levels", 700, 440, "middle", (g) => {
       el("path", { d: "M560 176 L560 236 L500 238 M560 236 L760 240 L870 240 M640 238 L640 326 L760 330 L972 330 M720 172 L720 240 M700 328 L700 392 L840 392", class: "o-tunnel" }, g);
