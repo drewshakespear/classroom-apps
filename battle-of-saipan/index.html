@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Battle of Saipan, 1944</title>
+  <meta name="description" content="Interactive map of the Battle of Saipan, June 15 – July 9, 1944: Japanese defenses with side views, the U.S. order of battle and landing beaches, the first three days and the weeks that followed, context, strength and outcome.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-text">The Battle of Saipan <small>Operation Forager · June 15 – July 9, 1944</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Sections">
+      <button type="button" data-tab="overview" aria-current="page">Map</button>
+      <button type="button" data-tab="context">Context</button>
+      <button type="button" data-tab="defenses">Japanese Defenses</button>
+      <button type="button" data-tab="side">Side View</button>
+      <button type="button" data-tab="plan">U.S. Plan</button>
+      <button type="button" data-tab="strength">Strength</button>
+      <button type="button" data-tab="battle">The Battle</button>
+      <button type="button" data-tab="outcome">Outcome</button>
+      <button type="button" data-tab="guide">Student Guide</button>
+      <button type="button" data-tab="quiz">Quiz</button>
+      <button type="button" data-tab="sources">Sources</button>
+    </nav>
+    <div class="tools">
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Display options" aria-expanded="false" aria-controls="settings" title="Display options">⚙</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+      <div class="settings" id="settings" hidden>
+        <h2>Display options</h2>
+        <div class="opt">
+          <span id="sizeLbl">Text size</span>
+          <div class="seg" id="textSize" role="group" aria-labelledby="sizeLbl">
+            <button type="button" data-size="s" aria-pressed="false">A−</button>
+            <button type="button" data-size="m" aria-pressed="true">A</button>
+            <button type="button" data-size="l" aria-pressed="false">A+</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="detLbl">Reading</span>
+          <div class="seg" id="detail" role="group" aria-labelledby="detLbl">
+            <button type="button" data-detail="short" aria-pressed="false">Short</button>
+            <button type="button" data-detail="full" aria-pressed="true">Full</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="unitLbl">Map scale</span>
+          <div class="seg" id="units" role="group" aria-labelledby="unitLbl">
+            <button type="button" data-units="mi" aria-pressed="true">Miles</button>
+            <button type="button" data-units="km" aria-pressed="false">Km</button>
+          </div>
+        </div>
+        <label class="opt">Play speed
+          <select id="speed"><option value="20">Slow (20 s)</option><option value="12" selected>Normal (12 s)</option><option value="7">Fast (7 s)</option></select>
+        </label>
+        <label class="opt"><input type="checkbox" id="optLabels" checked> Show labels on the map</label>
+        <label class="opt"><input type="checkbox" id="optMotion"> Turn off map animations</label>
+        <p class="small muted">Tip: link to a section by adding its name after #, for example <code>#battle</code> or <code>#side</code>.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="mapView" class="mapview">
+      <div class="mapwrap" id="mapWrap">
+        <svg id="map" role="application" tabindex="0" aria-label="Map of Saipan. Use the arrow keys to move and plus or minus to zoom; tab to a feature and press Enter for details."></svg>
+        <div class="map-title" id="mapTitle">Saipan, June 1944</div>
+        <div class="zoom">
+          <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" id="zoomHome" aria-label="Show the whole island" title="Whole island">⌂</button>
+          <button type="button" id="zoomBeaches" class="wide" title="Zoom to the landing beaches">Beaches</button>
+          <button type="button" id="zoom-south" class="wide" title="Zoom to the airfield and Nafutan Point">South</button>
+          <button type="button" id="zoom-center" class="wide" title="Zoom to Mount Tapotchau and Death Valley">Center</button>
+          <button type="button" id="zoom-north" class="wide" title="Zoom to Tanapag and Marpi Point">North</button>
+        </div>
+        <div class="map-overlay" id="mapOverlay" aria-hidden="true">
+          <div class="compass"><span id="compass">N<br>↑</span></div>
+          <div class="scale"><div class="scale-bar" id="scaleBar"></div><span id="scaleTxt"></span></div>
+        </div>
+        <div class="stepper" id="stepper" hidden></div>
+        <p class="credit">© OpenStreetMap contributors · Terrain: Mapzen/AWS · Positions approximate</p>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </section>
+
+    <section id="sideView" class="sideview" hidden>
+      <div class="o-main">
+        <div class="o-bar">
+          <h1>Side view of the defenses</h1>
+          <div class="seg" id="sideModes" role="group" aria-label="Choose a side view">
+            <button type="button" data-view="beach" aria-pressed="true">Water &amp; beach</button>
+            <button type="button" data-view="coast" aria-pressed="false">Coastal gun</button>
+            <button type="button" data-view="valley" aria-pressed="false">Death Valley</button>
+          </div>
+        </div>
+        <p class="small muted" id="sideHelp"></p>
+        <div class="o-diagram">
+          <svg id="sideSvg" role="group" aria-label="Side view of the defenses"></svg>
+        </div>
+        <p class="scroll-hint">Swipe sideways on the drawing to see all of it.</p>
+        <div class="tide">
+          <div class="tide-row" id="sideStates" role="group" aria-label="Change the scene"></div>
+          <p id="sideMsg" class="small" aria-live="polite"></p>
+        </div>
+      </div>
+      <aside class="panel" id="sidePanel" aria-live="polite"></aside>
+    </section>
+
+    <section id="contextView" hidden></section>
+    <section id="strengthView" hidden></section>
+    <section id="outcomeView" hidden></section>
+    <section id="guideView" hidden></section>
+    <section id="quizView" hidden></section>
+
+    <section id="sourcesView" hidden>
+      <div class="page narrow">
+        <h1>Sources &amp; notes</h1>
+        <p>The facts in this app come mainly from the official U.S. histories, which used both American and captured Japanese records. Where sources give different numbers (very common for casualties, troop strengths and times), the app uses a widely cited figure and says "about."</p>
+        <h3>Main sources</h3>
+        <ul class="sources">
+          <li>Maj. Carl W. Hoffman, <cite>Saipan: The Beginning of the End</cite>, U.S. Marine Corps (1950). The front lines on the battle map were traced from its maps.</li>
+          <li>Philip A. Crowl, <cite>Campaign in the Marianas</cite>, U.S. Army in World War II (1960).</li>
+          <li>Capt. John C. Chapin, <cite>Breaching the Marianas: The Battle for Saipan</cite>, Marines in World War II Commemorative Series (1994).</li>
+          <li>Wikipedia, "Battle of Saipan," for newer research on civilians, the effect on Japan, and memorials. It cites the works of Alexander Astroth, James Hallas and others.</li>
+        </ul>
+        <h3>Read more</h3>
+        <ul class="sources">
+          <li>Henry I. Shaw Jr., Bernard C. Nalty and Edwin T. Turnbladh, <cite>Central Pacific Drive</cite>, History of U.S. Marine Corps Operations in World War II, vol. III (1966).</li>
+          <li>American Memorial Park, Saipan (National Park Service).</li>
+        </ul>
+        <h2>Three days or twenty-four?</h2>
+        <p>The Battle of Saipan lasted 24 days. This app covers June 15, 16 and 17 most closely, because those days decided whether the landing would succeed. The rest of the battle is shown in larger steps.</p>
+        <h2>Where historians disagree</h2>
+        <ul class="sources">
+          <li><strong>Japanese strength:</strong> the Army history gives 31,629. A table in the Marine Corps history adds up to 29,662. The app uses about 31,600.</li>
+          <li><strong>American losses:</strong> totals run from about 14,200 (unit tables in the 1950 history) to about 16,600 (later counts).</li>
+          <li><strong>Civilian deaths:</strong> estimates of 8,000 to 10,000 come from recent research. Older books often give very different figures, especially for suicides.</li>
+          <li><strong>The relief of Ralph Smith:</strong> Marine and Army histories describe it differently. An Army board decided that Holland Smith had the authority to do it, but that the facts did not justify it.</li>
+        </ul>
+        <h2>About the map and drawings</h2>
+        <p>The coastline, reef and lake are from <strong>OpenStreetMap contributors</strong> (Open Database License), through Overture Maps. They are <strong>modern</strong>: the shore around Tanapag Harbor in particular has changed since 1944. Hill shading was made from the open Terrain Tiles data set on AWS, with heights exaggerated.</p>
+        <p>Front lines, gun positions, ship positions and beach limits are approximate and simplified. Symbols for guns, flags and mines are examples, not exact locations. The side views are schematic drawings, combine features from more than one place, and are not to scale.</p>
+        <h2>A note on names</h2>
+        <p>Place names are spelled as in U.S. records of 1944. Some are different today: Charan Kanoa is Chalan Kanoa, Magicienne Bay is Laulau Bay, and Maniagassa is Mañagaha. Japanese names are given with the family name last, as in most American histories.</p>
+        <h2>A note on content</h2>
+        <p>Many civilians died in this battle, including people who took their own lives or were forced to. The app describes these events briefly and without graphic detail. If anything here is upsetting, talk to your teacher or another adult you trust.</p>
+        <h2>Privacy</h2>
+        <p>This page needs no account, collects no information and saves nothing. Nothing you click or answer leaves your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="map.js"></script>
+  <script src="data.js"></script>
+  <script src="section.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
