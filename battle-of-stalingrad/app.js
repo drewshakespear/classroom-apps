@@ -1,0 +1,930 @@
+// The Battle of Stalingrad: interactive map (based on the Battle of Okinawa app). No database, no storage, no network requests.
+(() => {
+  "use strict";
+  const M = window.STALINGRAD_MAP, D = window.STALINGRAD, T = window.STALINGRAD_PAGES, SEC = window.STALINGRAD_SECTION, NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+
+  function el(tag, attrs, parent, svg) {
+    const e = svg ? document.createElementNS(NS, tag) : document.createElement(tag);
+    for (const k in attrs || {}) {
+      if (attrs[k] === undefined || attrs[k] === null) continue;
+      if (k === "text") e.textContent = attrs[k];
+      else if (k === "class") e.setAttribute("class", attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  const h = (tag, attrs, parent) => el(tag, attrs, parent, false);
+  const s = (tag, attrs, parent) => el(tag, attrs, parent, true);
+  const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const narrow = () => matchMedia("(max-width: 860px)").matches;
+
+  // ---------- side colours as CSS variables (light + dark) ----------
+  (function injectColors() {
+    const light = Object.entries(D.SIDES).map(([k, v]) => `--s-${k}:${v.light};`).join("");
+    const dark = Object.entries(D.SIDES).map(([k, v]) => `--s-${k}:${v.dark};`).join("");
+    const st = document.createElement("style");
+    st.textContent = `:root{${light}}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${dark}}}:root[data-theme="dark"]{${dark}}`;
+    document.head.appendChild(st);
+  })();
+
+  // ---------- settings: theme, text size, labels ----------
+  const root = document.documentElement;
+  function isDark() { return root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+  function syncThemeBtn() { $("themeBtn").textContent = isDark() ? "☀" : "☾"; }
+  $("themeBtn").addEventListener("click", () => { root.dataset.theme = isDark() ? "light" : "dark"; syncThemeBtn(); });
+  syncThemeBtn();
+  document.querySelectorAll("#textSize button").forEach((b) => b.addEventListener("click", () => {
+    root.dataset.size = b.dataset.size;
+    document.querySelectorAll("#textSize button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+  $("optLabels").addEventListener("change", () => { $("map").classList.toggle("no-labels", !$("optLabels").checked); });
+  document.querySelectorAll("#units button").forEach((b) => b.addEventListener("click", () => {
+    state.metric = b.dataset.units === "km";
+    document.querySelectorAll("#units button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    apply();
+  }));
+  document.querySelectorAll("#detail button").forEach((b) => b.addEventListener("click", () => {
+    state.brief = b.dataset.detail === "short";
+    document.querySelectorAll("#detail button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    if (MAP_TABS.has(state.tab)) { if (state.selected) select(state.selected); else showBriefing(); }
+    else if (state.tab === "side") drawSide();
+  }));
+  $("speed").addEventListener("change", () => { if (state.playTimer) { togglePlay(); togglePlay(); } });
+  $("optMotion").addEventListener("change", () => { root.classList.toggle("calm", $("optMotion").checked); });
+  $("settingsBtn").addEventListener("click", () => {
+    const box = $("settings"), open = box.hidden;
+    box.hidden = !open;
+    $("settingsBtn").setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", (ev) => {
+    if (!$("settings").hidden && !$("settings").contains(ev.target) && ev.target !== $("settingsBtn")) { $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", "false"); }
+  });
+
+  // header height (it wraps onto two lines on narrower screens)
+  const header = document.querySelector(".top");
+  const setHdr = () => root.style.setProperty("--hdr", header.offsetHeight + "px");
+  setHdr();
+  window.addEventListener("resize", setHdr);
+
+  // ---------- geometry helpers ----------
+  function smooth(pts, closed) { // Catmull-Rom spline through the points, as cubic Béziers
+    const n = pts.length, P = (i) => pts[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))];
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    const last = closed ? n : n - 1;
+    for (let i = 0; i < last; i++) {
+      const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0]} ${p2[1]}`;
+    }
+    return d + (closed ? "Z" : "");
+  }
+  const line = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join("");
+  const poly = (pts) => line(pts) + "Z";
+  // [longitude, latitude] -> map units
+  const P = (lon, lat) => [+((lon - M.lon0) * M.kx).toFixed(1), +((M.lat1 - lat) * M.ky).toFixed(1)];
+  const PL = (list) => list.map(([lo, la]) => P(lo, la));
+  const box = ([x0, y0, x1, y1]) => [...P(x0, y1), ...P(x1, y0)]; // [west, south, east, north] -> [left, top, right, bottom]
+
+  // ---------- state ----------
+  const state = { tab: "overview", layers: new Set(D.PRESETS.overview), selected: null, s: 1, tx: 0, ty: 0, sFit: 1, anim: null,
+    step: 0, playTimer: null, plan: "sept", view: "house", sideSel: null, mode: {}, metric: false, brief: false };
+  const byId = {};
+  D.FEATURES.forEach((f) => { byId[f.id] = f; });
+
+  // =====================================================================
+  //  MAP
+  // =====================================================================
+  const svg = $("map");
+  const defs = s("defs", {}, svg);
+  const world = s("g", { class: "world" }, svg);
+  const gBase = s("g", {}, world), gShade = s("g", { class: "layer-battle" }, world), gCity = s("g", {}, world), gFront = s("g", { class: "layer-battle" }, world), gWater = s("g", {}, world), gRail = s("g", { class: "layer-transport" }, world);
+  const gLine = s("g", {}, world), gBattle = s("g", { class: "layer-battle" }, world), gMark = s("g", {}, world);
+  const scaled = []; // groups that keep a constant screen size: {g, x, y, minZ, maxZ, layer, label, labelZ}
+  const featureEls = {};
+  const addFE = (id, e) => { (featureEls[id] = featureEls[id] || []).push(e); return e; };
+  const sideVar = (f) => `var(--s-${f.side || "nt"})`;
+  for (const k of Object.keys(D.SIDES)) {
+    const m = s("marker", { id: "arrow-" + k, viewBox: "0 0 10 10", refX: 6, refY: 5, markerWidth: 4.5, markerHeight: 4.5, orient: "auto-start-reverse" }, defs);
+    s("path", { d: "M0 0 L10 5 L0 10 Z", style: `fill:var(--s-${k})` }, m);
+  }
+  function hookClick(target, f) {
+    target.addEventListener("click", (ev) => { ev.stopPropagation(); if (!state.dragMoved) select(f.id, true); });
+    target.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(f.id, true); } });
+  }
+  function featGroup(f, parent, extraCls) {
+    const g = s("g", { class: "feat layer-" + f.layer + (extraCls ? " " + extraCls : ""), tabindex: 0, role: "button", "aria-label": f.name }, parent);
+    hookClick(g, f); addFE(f.id, g);
+    return g;
+  }
+  // a map-scaled group that is only drawn between two zoom levels
+  const between = (g, minZ, maxZ, layer) => { scaled.push({ g, minZ, maxZ, layer, fixed: true }); return g; };
+  function lab(text, lon, lat, cls, minZ, layer, maxZ, rot) {
+    const g = s("g", { class: "maplabel" + (layer ? " layer-" + layer : "") }, gMark), [x, y] = P(lon, lat);
+    s("text", { class: "lbl " + (cls || ""), "text-anchor": "middle", transform: rot ? `rotate(${rot})` : null, text }, g);
+    scaled.push({ g, x, y, minZ: minZ || 0, maxZ, layer });
+  }
+
+  // ---- base map (from map.js): land, hill shading, town, streets, water, railways
+  s("rect", { x: 0, y: 0, width: M.width, height: M.height, class: "land" }, gBase);
+  const gRelief = s("g", { class: "layer-relief", "aria-hidden": "true" }, gBase);
+  s("image", { href: "relief.webp", x: 0, y: 0, width: M.width, height: M.height, preserveAspectRatio: "none" }, gRelief);
+  const cb = box(M.city);
+  const detail = s("image", { x: cb[0], y: cb[1], width: cb[2] - cb[0], height: cb[3] - cb[1], preserveAspectRatio: "none" }, gRelief);
+  s("path", { d: M.town.map(poly).join(""), class: "town" }, gCity);
+  const gStreet = s("g", { class: "layer-transport", "aria-hidden": "true" }, gCity);
+  s("path", { d: M.minor.map(line).join(""), class: "street" }, between(s("g", {}, gStreet), 9));
+  s("path", { d: M.major.map(line).join(""), class: "street major" }, between(s("g", {}, gStreet), 4));
+  s("path", { d: M.streams.map(line).join(""), class: "stream" }, between(s("g", {}, gWater), 4));
+  s("path", { d: M.rivers.map(line).join(""), class: "stream" }, gWater);
+  s("path", { d: M.don.map(line).join(""), class: "don" }, gWater);
+  s("path", { d: M.lakes.map(poly).join("") + M.volga.map(poly).join(""), class: "water", "fill-rule": "evenodd" }, gWater);
+  s("path", { d: M.railRegion.map(line).join(""), class: "rail region" }, gRail);
+  s("path", { d: M.rail.map(line).join(""), class: "rail" }, between(s("g", {}, gRail), 2));
+
+  lab("Volga", 44.99, 49.42, "sea", 0, null, 5, -63);
+  lab("Don", 42.42, 49.66, "sea", 0, null, 5);
+  lab("Don", 43.72, 48.99, "sea", 1.8, null, 7);
+  lab("VOLGA", 44.533, 48.690, "sea big", 3.5, null, 60, -58);
+  lab("VOLGA", 44.648, 48.795, "sea big", 14, null, 60, -62);
+  lab("VOLGA", 44.553, 48.722, "sea big", 30, null, undefined, -58);
+  lab("Sarpa lakes", 44.73, 48.12, "sea small", 1.2, null, 5);
+  lab("Sarpinsky Island", 44.494, 48.622, "small", 6, "places");
+  lab("Zaitsevsky Island", 44.622, 48.771, "small", 9, "places");
+  lab("Tsaritsa", 44.468, 48.7165, "sea small", 9, null);
+  lab("DON STEPPE", 42.55, 48.82, "steppe", 0, "places", 5);
+  lab("KALMYK STEPPE", 44.25, 47.55, "steppe", 0, "places", 5);
+  lab("STALINGRAD", 44.76, 48.705, "cityname", 0, null, 3.6);
+
+  // ---- features
+  for (const f of D.FEATURES) {
+    const vis = { minZ: f.z || 0, maxZ: f.max, layer: f.layer, plan: f.plan };
+    if (f.kind === "dline") {
+      const pts = PL(f.line), g = featGroup(f, gLine, "dline");
+      f.center = pts[Math.floor(pts.length / 2)];
+      for (const c of ["dline-halo", "dline-line", "hitline"]) s("path", { d: smooth(pts, false), class: c }, g);
+      scaled.push({ g, ...vis, fixed: true });
+      const lg = featGroup(f, gMark), [x, y] = pts[f.id === "lineG" ? 3 : f.center === pts[0] ? 0 : Math.floor(pts.length * 0.45)];
+      s("text", { class: "lbl dline-l", x: -9, y: 5, "text-anchor": "end", text: f.short }, lg);
+      scaled.push({ g: lg, x, y, ...vis });
+    } else if (f.kind === "ravine") {
+      const g = featGroup(f, gLine, "ravine"), d = f.lines.map((l) => smooth(PL(l), false)).join("");
+      f.center = PL(f.lines[2])[1];
+      for (const c of ["ravine-halo", "ravine-line", "hitline"]) s("path", { d, class: c }, g);
+      scaled.push({ g, ...vis, fixed: true });
+      f.lines.forEach((l, i) => { const [x, y] = PL(l)[1], lg = featGroup(f, gMark); s("text", { class: "lbl small ravine-l", y: -5, "text-anchor": "middle", text: ["Tsaritsa ravine", "Dolgy ravine", "Banny ravine", "Mokraya Mechetka"][i] }, lg); scaled.push({ g: lg, x, y, ...vis, minZ: 16 }); });
+    } else if (f.kind === "unit") {
+      f.center = P(f.x, f.y);
+      if (f.to.length) {
+        const ag = s("g", { class: "plan-moves layer-" + f.layer, "aria-hidden": "true" }, gLine);
+        for (const t of f.to) for (const c of ["plan-halo", "plan-arrow"]) s("path", { d: smooth(PL(t), false), class: c, style: c === "plan-arrow" ? `stroke:var(--s-${f.side})` : null, "marker-end": c === "plan-arrow" ? `url(#arrow-${f.side})` : null }, ag);
+        scaled.push({ g: ag, ...vis, fixed: true });
+        addFE(f.id, ag);
+      }
+      const g = featGroup(f, gMark, "marker k-unit"), [x, y] = f.center, c = sideVar(f);
+      s("circle", { r: 19, class: "hit" }, g);
+      s("rect", { x: -13, y: -8, width: 26, height: 17, class: "u-box", style: `stroke:${c}` }, g);
+      const sym = { inf: "M-13 -8 L13 9 M13 -8 L-13 9", art: "", hq: "", air: "M-9 0.5 q4.5 -7 9 0 q4.5 7 9 0 q0 -4 -2 -5 M-9 0.5 q0 4 2 5", arm: "M-6 -4 h12 a4.5 4.5 0 0 1 0 9 h-12 a4.5 4.5 0 0 1 0 -9 Z" }[f.type];
+      if (sym) s("path", { d: sym, class: "u-sym", style: `stroke:${c}` }, g);
+      if (f.type === "art") s("circle", { cy: 0.5, r: 3.5, style: `fill:${c}` }, g);
+      if (f.type === "hq") { s("text", { y: 4.5, "text-anchor": "middle", class: "u-hq", style: `fill:${c}`, text: "HQ" }, g); }
+      s("text", { y: -11, class: "u-size", "text-anchor": "middle", style: `fill:${c}`, text: f.size }, g);
+      const pos = f.label || "right";
+      const l = s("text", { x: pos === "right" ? 17 : pos === "left" ? -17 : 0, y: pos === "below" ? 22 : 5, class: "lbl mk-l unit-l", style: `fill:${c}`, "text-anchor": pos === "right" ? "start" : pos === "left" ? "end" : "middle", text: f.short }, g);
+      scaled.push({ g, x, y, ...vis, label: l, labelZ: 0 });
+    } else if (f.pts) {
+      const pts = PL(f.pts), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      f.center = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+      f.spread = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+      for (const l of f.line2 || []) { const g = s("g", { class: "layer-" + f.layer }, gLine); s("path", { d: line(PL(l)), class: "ferry-line" }, g); scaled.push({ g, ...vis, fixed: true }); }
+      pts.forEach(([x, y], i) => {
+        const g = s("g", { class: "feat marker k-" + f.kind + " layer-" + f.layer, tabindex: i ? -1 : 0, role: "button", "aria-label": f.name }, gMark);
+        hookClick(g, f); addFE(f.id, g);
+        s("circle", { r: 12, class: "hit" }, g);
+        icon(f.kind, g, f);
+        scaled.push({ g, x, y, ...vis });
+      });
+    } else {
+      if (f.poly) { const g = featGroup(f, gLine, "works"), v = M.factories[f.poly]; s("path", { d: (Array.isArray(v[0][0]) ? v : [v]).map(poly).join(""), class: "works-area" }, g); scaled.push({ g, ...vis, layer: null, always: true, fixed: true }); g.setAttribute("class", "feat works"); }
+      const g = featGroup(f, gMark, "marker k-" + f.kind), [x, y] = f.center = P(f.x, f.y);
+      s("circle", { r: 14, class: "hit" }, g);
+      icon(f.kind, g, f);
+      const mid = f.below || f.above;
+      const l = s("text", { class: "lbl mk-l", x: mid ? 0 : f.kind === "place" ? 8 : 13, y: f.below ? 20 : f.above ? -11 : 4, "text-anchor": mid ? "middle" : "start", text: f.short || f.name }, g);
+      scaled.push({ g, x, y, ...vis, label: l, labelZ: f.lz || 0, mem: !!f.mem });
+    }
+  }
+  function icon(kind, g, f) {
+    const c = sideVar(f), fill = { class: "m-fill", style: `fill:${c}` }, ln = { class: "m-line", style: `stroke:${c}` };
+    switch (kind) {
+      case "gun": s("circle", { r: 6, ...fill }, g); s("path", { d: "M0 0 L-9 -8", class: "m-gun" }, g); break;
+      case "flak": s("path", { d: "M-7 6 H7 L0 -2 Z", ...fill }, g); s("path", { d: "M0 0 V-10 M-4 -1 L-7 -8 M4 -1 L7 -8", ...ln }, g); break;
+      case "antitank": s("path", { d: "M-7 5 L0 -7 L7 5 Z", ...fill }, g); break;
+      case "tank": s("rect", { x: -8, y: -5, width: 16, height: 10, rx: 5, class: "m-ring", style: `stroke:${c}` }, g); break;
+      case "bunker": s("rect", { x: -7, y: -7, width: 14, height: 14, ...fill }, g); s("rect", { x: -3, y: -3, width: 6, height: 6, class: "m-dot" }, g); break;
+      case "factory": s("path", { d: "M-9 7 V-2 L-4 -6 V-2 L1 -6 V-2 L5 -5 V-10 H9 V7 Z", ...fill }, g); break;
+      case "hill": s("circle", { r: 9, class: "m-bg" }, g); s("path", { d: "M-7 4 L-2 -5 L1 0 L3 -3 L7 4 Z", style: `fill:${c}` }, g); break;
+      case "mines": s("circle", { r: 4.5, class: "m-ring", style: `stroke:${c}` }, g); s("path", { d: "M0 -8 V-4 M0 4 V8 M-8 0 H-4 M4 0 H8", ...ln }, g); break;
+      case "sniper": s("circle", { r: 6.5, class: "m-ring", style: `stroke:${c}` }, g); s("path", { d: "M0 -10 V-3 M0 3 V10 M-10 0 H-3 M3 0 H10", ...ln, "stroke-width": 1.5 }, g); break;
+      case "storm": s("path", { d: "M-9 -5 L0 0 L-9 5 Z M0 -5 L9 0 L0 5 Z", ...fill }, g); break;
+      case "dugout": s("path", { d: "M-9 6 V0 A9 9 0 0 1 9 0 V6 H4 V1 H-4 V6 Z", ...fill }, g); break;
+      case "ferry": s("circle", { r: 9, class: "m-bg" }, g); s("path", { d: "M0 -6 V6 M-3 -4 H3 M-6 1 Q-5 6 0 6 Q5 6 6 1", ...ln }, g); break;
+      case "rocket": s("path", { d: "M-8 7 L6 -7 M-8 2 L1 -7 M-3 7 L6 -2", ...ln, "stroke-width": 3 }, g); break;
+      case "boat": s("path", { d: "M-10 0 L9 0 L6 6 L-7 6 Z M-4 0 V-5 H4 V0", ...fill }, g); break;
+      case "airfield": s("circle", { r: 8, class: "m-bg" }, g); s("path", { d: "M0 -6 V6 M-6 -1 H6 M-3 5 H3", ...ln }, g); break;
+      case "memorial": s("path", { d: "M0 -8 L7 0 L0 8 L-7 0 Z", ...fill }, g); break;
+      case "place": s("circle", { r: 3.5, ...fill }, g); break;
+      default: s("circle", { r: 7, ...fill }, g);
+    }
+  }
+
+  // ---------- view transform ----------
+  // "Level" describes how far in the map is, on any screen: 1 shows the whole region on a laptop, about 7 the whole city.
+  const LEVEL = 0.058, SMAX = LEVEL * 110;
+  function size() { const r = svg.getBoundingClientRect(); return [r.width || 800, r.height || 600]; }
+  function apply() {
+    world.setAttribute("transform", `translate(${state.tx.toFixed(2)} ${state.ty.toFixed(2)}) scale(${state.s.toFixed(5)})`);
+    const z = state.s / LEVEL, inv = 1 / state.s, onBattle = state.tab === "battle";
+    svg.classList.toggle("near", z > 14);
+    svg.classList.toggle("far", z < 3.5);
+    for (const m of scaled) {
+      const vis = z >= m.minZ && (m.maxZ === undefined || z < m.maxZ) && (!m.layer || state.layers.has(m.layer)) && !(m.skip && onBattle) && (!m.plan || (state.tab === "plan" && m.plan === state.plan));
+      m.g.style.display = vis ? "" : "none";
+      if (!vis || m.fixed) continue;
+      m.g.setAttribute("transform", `translate(${m.x.toFixed(1)} ${m.y.toFixed(1)}) scale(${inv.toFixed(5)})`);
+      if (m.label) m.label.style.display = z >= m.labelZ || m.g.classList.contains("sel") ? "" : "none";
+    }
+    if (state.tab === "plan" && size()[0] < 700) spreadLabels();
+    if (z > 2.4 && !detail.hasAttribute("href")) detail.setAttribute("href", "relief-city.webp"); // sharper hills, loaded when needed
+    // scale bar: pick a round length that is 60–140 px on screen
+    const per = (state.metric ? 1000 : 1609.34) / M.unitMeters * state.s;
+    let n = 0.1;
+    for (const c of [0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100]) { n = c; if (c * per >= 60) break; }
+    $("scaleBar").style.width = (n * per).toFixed(0) + "px";
+    $("scaleTxt").textContent = state.metric ? `${n} km` : `${n} mile${n === 1 ? "" : "s"}`;
+    $("zoomOut").disabled = state.s <= state.sFit * 1.001;
+    $("zoomIn").disabled = state.s >= SMAX * 0.999;
+  }
+  // small screens: hide a unit's name while it would cover another name or symbol. The symbol still works, and zooming in brings the name back
+  function spreadLabels() {
+    const units = scaled.filter((m) => m.plan && m.plan === state.plan && m.label && m.g.style.display !== "none");
+    const at = (m, b) => [m.x * state.s + b.x, m.y * state.s + b.y, m.x * state.s + b.x + b.width, m.y * state.s + b.y + b.height];
+    const taken = units.map((m) => [m, at(m, { x: -13, y: -14, width: 26, height: 23 })]);
+    for (const m of units) {
+      if (!m.labelBox) { const b = m.label.getBBox(); if (!b.width) continue; m.labelBox = b; }
+      const a = at(m, m.labelBox);
+      const hit = taken.some(([o, b]) => o !== m && a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]);
+      if (hit && !m.g.classList.contains("sel")) m.label.style.display = "none"; else taken.push([m, a]);
+    }
+  }
+  // the map fills the frame on wide screens; on phones the whole region can be seen at once. Leaves out the part where the battle controls cover the bottom
+  function fit() { const [w, hh] = size(); state.sFit = (w < 700 ? Math.min : Math.max)(w / M.width, (hh - bottomPad()) / M.height); return state.sFit; }
+  // the battle controls cover the bottom of the map
+  const bottomPad = () => (state.tab === "battle" ? $("stepper").offsetHeight + 18 : 0);
+  function clampPan() {
+    const [w, hh] = size(), pad = bottomPad();
+    const mw = M.width * state.s, mh = M.height * state.s;
+    state.tx = mw <= w ? (w - mw) / 2 : Math.min(0, Math.max(w - mw, state.tx));
+    state.ty = mh + pad <= hh ? (hh - pad - mh) / 2 : Math.min(0, Math.max(hh - pad - mh, state.ty));
+  }
+  // cx, cy are in map coordinates
+  function setView(cx, cy, sc) {
+    const [w, hh] = size();
+    sc = Math.max(state.sFit, Math.min(SMAX, sc));
+    state.s = sc;
+    state.tx = w / 2 - (cx - 0) * sc;
+    state.ty = hh / 2 - (cy - 0) * sc;
+    clampPan(); apply();
+  }
+  const center = () => { const [w, hh] = size(); return [(w / 2 - state.tx) / state.s + 0, (hh / 2 - state.ty) / state.s + 0]; };
+  function flyTo(cx, cy, sc, ms, done) {
+    if (state.anim) cancelAnimationFrame(state.anim);
+    const [x0, y0] = center(), s0 = state.s;
+    sc = Math.max(state.sFit, Math.min(SMAX, sc));
+    if (reduceMotion() || root.classList.contains("calm") || !ms) { setView(cx, cy, sc); if (done) done(); return; }
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      setView(x0 + (cx - x0) * e, y0 + (cy - y0) * e, Math.exp(Math.log(s0) + (Math.log(sc) - Math.log(s0)) * e));
+      if (k < 1) state.anim = requestAnimationFrame(step); else { state.anim = null; if (done) done(); }
+    };
+    state.anim = requestAnimationFrame(step);
+  }
+  function fitBox(x0, y0, x1, y1, ms) {
+    const [w, hh] = size(), pad = bottomPad(), sc = Math.max(state.sFit, Math.min(w / (x1 - x0), (hh - pad) / (y1 - y0)) * 0.96);
+    flyTo((x0 + x1) / 2, (y0 + y1) / 2 + pad / 2 / sc, sc, ms);
+  }
+  function zoomBy(f, px, py) {
+    const [w, hh] = size();
+    if (px === undefined) { px = w / 2; py = hh / 2; }
+    const ns = Math.max(state.sFit, Math.min(SMAX, state.s * f));
+    const mx = (px - state.tx) / state.s, my = (py - state.ty) / state.s;
+    state.s = ns; state.tx = px - mx * ns; state.ty = py - my * ns;
+    clampPan(); apply();
+  }
+  const boxOf = (name) => box(D.VIEWS[name]);
+  function homeView(ms) {
+    if (state.tab === "battle") fitBox(...box(D.STEPS[state.step].view), ms);
+    else if (state.tab === "plan") fitBox(...box(D.PLANMAPS.find((p) => p.id === state.plan).view), ms);
+    else fitBox(...boxOf("city"), ms);
+  }
+  $("zoomIn").addEventListener("click", () => zoomBy(1.5));
+  $("zoomOut").addEventListener("click", () => zoomBy(1 / 1.5));
+  for (const [id, v] of [["zoomRegion", "region"], ["zoomCity", "city"], ["zoomFactories", "factories"], ["zoomCenter", "center"]]) $(id).addEventListener("click", () => fitBox(...boxOf(v), 700));
+  svg.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    const r = svg.getBoundingClientRect();
+    zoomBy(Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.0018)), ev.clientX - r.left, ev.clientY - r.top);
+  }, { passive: false });
+  const ptrs = new Map();
+  let drag = null, pinch = null;
+  svg.addEventListener("pointerdown", (ev) => {
+    ptrs.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    state.dragMoved = false;
+    if (ptrs.size === 1) drag = { x: ev.clientX, y: ev.clientY, tx: state.tx, ty: state.ty };
+    else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: state.s }; drag = null; }
+  });
+  svg.addEventListener("pointermove", (ev) => {
+    if (!ptrs.has(ev.pointerId)) return;
+    ptrs.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (pinch && ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], r = svg.getBoundingClientRect();
+      zoomBy((pinch.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d) / state.s, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
+      state.dragMoved = true;
+    } else if (drag) {
+      const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { if (!state.dragMoved) svg.setPointerCapture(ev.pointerId); state.dragMoved = true; svg.classList.add("dragging"); }
+      if (state.dragMoved) { state.tx = drag.tx + dx; state.ty = drag.ty + dy; clampPan(); apply(); }
+    }
+  });
+  const endPtr = (ev) => { ptrs.delete(ev.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) { drag = null; svg.classList.remove("dragging"); } };
+  svg.addEventListener("pointerup", endPtr);
+  svg.addEventListener("pointercancel", endPtr);
+  svg.addEventListener("click", () => { if (!state.dragMoved && state.selected) select(null); });
+  svg.addEventListener("keydown", (ev) => {
+    if (ev.target !== svg) return;
+    const st = 60, keys = { ArrowLeft: [st, 0], ArrowRight: [-st, 0], ArrowUp: [0, st], ArrowDown: [0, -st] };
+    if (keys[ev.key]) { ev.preventDefault(); state.tx += keys[ev.key][0]; state.ty += keys[ev.key][1]; clampPan(); apply(); }
+    else if (ev.key === "+" || ev.key === "=") zoomBy(1.4);
+    else if (ev.key === "-") zoomBy(1 / 1.4);
+  });
+  window.addEventListener("resize", () => { if ($("mapView").hidden) return; const [cx, cy] = center(); const k = state.s; fit(); setView(cx, cy, k); });
+
+  // ---------- layers ----------
+  function applyLayers() {
+    for (const l of D.LAYERS) svg.classList.toggle("hide-" + l.id, !state.layers.has(l.id));
+    $("mapOverlay").classList.toggle("hide-grid", !state.layers.has("grid"));
+    $("mapOverlay").classList.toggle("up", state.tab === "battle");
+    svg.classList.toggle("battle-mode", state.tab === "battle");
+    apply();
+  }
+  function buildLayerList(parent) {
+    const box = h("details", { class: "layers" }, parent);
+    if (!narrow()) box.open = state.tab !== "battle";
+    h("summary", { text: "Map layers & key" }, box);
+    const ul = h("ul", {}, box);
+    for (const l of D.LAYERS) {
+      const li = h("li", {}, ul), lab = h("label", {}, li);
+      const cb = h("input", { type: "checkbox", value: l.id }, lab);
+      cb.checked = state.layers.has(l.id);
+      cb.addEventListener("change", () => { if (cb.checked) state.layers.add(l.id); else state.layers.delete(l.id); applyLayers(); });
+      h("span", { text: " " + l.name }, lab);
+    }
+    const leg = h("ul", { class: "key" }, box);
+    const K = { overview: ["place", "hill", "airfield", "memorial", "works", "rail"], defenses: ["dline", "bunker", "factory", "ravine", "flak", "antitank", "tank", "gun", "rocket", "mines", "sniper", "storm", "dugout", "ferry", "boat"], plan: ["uge", "ual", "usu", "arm", "inf", "hq", "size"], battle: ["held", "free", "front", "old", "mge", "msu", "rail"] };
+    const NAMES = { place: "Town or landmark", hill: "Key hill", airfield: "Airfield used for the airlift", memorial: "Memorial", works: "Factory grounds", rail: "Railway", dline: "Defense line outside the city", bunker: "Strongpoint or headquarters", factory: "Factory fortress", ravine: "Ravine", flak: "Anti-aircraft guns", antitank: "Anti-tank gun", tank: "Dug-in tank", gun: "Heavy artillery", rocket: "Katyusha rockets", mines: "Mines and wire", sniper: "Snipers", storm: "Storm group", dugout: "Riverbank dugouts", ferry: "Volga crossing", boat: "Gunboats",
+      uge: "German unit", ual: "Unit of Germany's allies", usu: "Soviet unit", arm: "Oval: tanks", inf: "Cross: infantry", hq: "HQ: headquarters", size: "X = brigade, XX = division, XXX = corps, XXXX = army, XXXXX = army group or front", held: "Held by Germany and its allies", free: "Held by the Soviets", front: "Front line", old: "Earlier front line", mge: "German move (dashed: planned, failed or by air)", msu: "Soviet move" };
+    for (const k of K[state.tab]) {
+      const li = h("li", {}, leg);
+      if (/^(place|hill|airfield|memorial|bunker|factory|flak|antitank|tank|gun|rocket|mines|sniper|storm|dugout|ferry|boat)$/.test(k)) { const v = s("svg", { viewBox: "-12 -12 24 24", class: "keyicon", "aria-hidden": "true" }, li); icon(k, v, { side: state.tab === "defenses" ? "su" : k === "airfield" ? "ge" : "nt" }); }
+      else h("i", { class: "sw k-" + k, "aria-hidden": "true" }, li);
+      h("span", { text: NAMES[k] }, li);
+    }
+    h("p", { class: "small muted", text: "Positions and front lines are approximate. Streets are modern. The Volga and the Don are drawn as they were before the dams of the 1950s." }, box);
+  }
+
+  // =====================================================================
+  //  INFO PANEL
+  // =====================================================================
+  const panel = $("panel");
+  function factList(parent, facts) {
+    if (!facts || !facts.length) return;
+    const dl = h("dl", { class: "facts" }, parent);
+    for (const [k, v] of facts) { h("dt", { text: k }, dl); h("dd", { text: v }, dl); }
+  }
+  function renderInfo(parent, f) {
+    const head = h("div", { class: "info-head" }, parent);
+    if (f.side && D.SIDES[f.side] && f.side !== "nt" && f.kind !== "airfield") h("span", { class: "badge", style: `background:var(--s-${f.side})`, text: D.SIDES[f.side].name }, head);
+    h("h2", { text: f.name }, head);
+    if (f.sub) h("p", { class: "sub", text: f.sub }, head);
+    factList(parent, f.facts);
+    for (const p of (state.brief ? (f.text || []).slice(0, 1) : f.text || []).filter(Boolean)) h("p", { text: p }, parent);
+    if (f.quote) { const bq = h("blockquote", {}, parent); h("p", { text: "“" + f.quote[0] + "”" }, bq); h("cite", { text: "— " + f.quote[1] }, bq); }
+    if (f.know && !state.brief) { const k = h("div", { class: "know" }, parent); h("strong", { text: "Did you know? " }, k); k.append(f.know); }
+  }
+  function zoomRow(parent) {
+    const row = h("div", { class: "seg wrap", role: "group", "aria-label": "Zoom to an area" }, parent);
+    for (const [v, t] of [["region", "Whole region"], ["city", "City"], ["factories", "Factories"], ["center", "Center"]]) h("button", { type: "button", text: t }, row).addEventListener("click", () => fitBox(...boxOf(v), 700));
+  }
+  function pickList(parent, title, list) {
+    const sec = h("section", { class: "brief" }, parent);
+    h("h3", { text: title }, sec);
+    const ul = h("ul", { class: "pick" }, sec);
+    for (const f of list) { const li = h("li", {}, ul); h("button", { type: "button", class: "linkbtn", text: f.name }, li).addEventListener("click", () => { select(f.id); zoomToFeature(f); }); }
+  }
+  function renderPlan() {
+    const pm = D.PLANMAPS.find((p) => p.id === state.plan);
+    h("h2", { text: "Battle plans & order of battle" }, panel);
+    const row = h("div", { class: "seg wrap", role: "group", "aria-label": "Choose a plan" }, panel);
+    for (const p of D.PLANMAPS) h("button", { type: "button", "aria-pressed": String(p === pm), text: p.name }, row).addEventListener("click", () => setPlan(p.id));
+    h("h3", { class: "plan-t", text: pm.title }, panel);
+    h("p", { class: "lead", text: pm.lead }, panel);
+    const tg = h("div", { class: "toggles", role: "group", "aria-label": "Show or hide units" }, panel);
+    for (const [id, side, t] of [["german", "ge", "German"], ["allies", "al", "Germany's allies"], ["soviet", "su", "Soviet"]]) {
+      if (!D.FEATURES.some((f) => f.plan === pm.id && f.layer === id)) continue;
+      const b = h("button", { type: "button", class: "toggle " + side, "aria-pressed": String(state.layers.has(id)), text: t }, tg);
+      b.addEventListener("click", () => { if (state.layers.has(id)) state.layers.delete(id); else state.layers.add(id); applyLayers(); b.setAttribute("aria-pressed", String(state.layers.has(id))); const c = panel.querySelector(`.layers input[value="${id}"]`); if (c) c.checked = state.layers.has(id); });
+    }
+    for (const [t, x] of state.brief ? pm.points.slice(0, 2) : pm.points) { const d = h("div", { class: "tbox " + (/^German/.test(t) ? "t-ge" : /^Soviet/.test(t) ? "t-su" : "t-ch") }, panel); h("h3", { text: t }, d); h("p", { text: x }, d); }
+    for (const [side, t] of [["ge", "German units"], ["al", "Units of Germany's allies"], ["su", "Soviet units"]]) { const l = D.FEATURES.filter((f) => f.plan === pm.id && f.side === side); if (l.length) pickList(panel, t, l); }
+  }
+  function setPlan(id) {
+    state.plan = id;
+    $("mapTitle").textContent = D.PLANMAPS.find((p) => p.id === id).title;
+    if (state.selected) select(null); else showBriefing();
+    apply(); homeView(700);
+  }
+  function showBriefing() {
+    panel.replaceChildren();
+    if (state.tab === "battle") { renderStep(); return; }
+    if (state.tab === "plan") { renderPlan(); buildLayerList(panel); panel.scrollTop = 0; return; }
+    const B = T.BRIEF[state.tab];
+    h("h2", { text: B.title }, panel);
+    h("p", { class: "lead", text: B.lead }, panel);
+    if (state.tab === "overview") {
+      zoomRow(panel);
+      const acts = h("div", { class: "actions" }, panel);
+      h("button", { type: "button", class: "btn primary", text: "Start the battle, step by step →" }, acts).addEventListener("click", () => setTab("battle"));
+      h("button", { type: "button", class: "btn", text: "See the defenses" }, acts).addEventListener("click", () => setTab("defenses"));
+    } else h("button", { type: "button", class: "btn primary", text: "Open the side view of the defenses →" }, panel).addEventListener("click", () => setTab("side"));
+    for (const [title, paras] of B.sections) {
+      const sec = h("section", { class: "brief" }, panel);
+      h("h3", { text: title }, sec);
+      const ul = h("ul", {}, sec);
+      for (const p of state.brief ? paras.slice(0, 2) : paras) h("li", { text: p }, ul);
+    }
+    const F = D.FEATURES;
+    if (state.tab === "defenses") {
+      const strong = (f) => f.kind === "factory" || f.kind === "bunker";
+      pickList(panel, "Types of defenses", F.filter((f) => f.layer === "defenses" && !strong(f)));
+      pickList(panel, "Strongpoints and factories", F.filter((f) => f.layer === "defenses" && strong(f)));
+      pickList(panel, "Defense lines around the city", F.filter((f) => f.layer === "lines"));
+    } else { pickList(panel, "Places in and near the city", F.filter((f) => f.layer === "places" && f.z >= 2.5 && f.id !== "sovetsky")); pickList(panel, "Places in the region", F.filter((f) => f.layer === "places" && (f.z < 2.5 || f.id === "sovetsky"))); }
+    buildLayerList(panel);
+    panel.scrollTop = 0;
+  }
+  function select(id, fromMap) {
+    document.querySelectorAll(".feat.sel").forEach((e) => e.classList.remove("sel"));
+    state.selected = id;
+    if (!id) { showBriefing(); apply(); return; }
+    const f = byId[id];
+    if (!state.layers.has(f.layer) && f.layer !== "always") { state.layers.add(f.layer); applyLayers(); }
+    (featureEls[id] || []).forEach((e) => e.classList.add("sel"));
+    panel.replaceChildren();
+    h("button", { type: "button", class: "btn ghost back", text: state.tab === "battle" ? "← Back to the battle" : "← Back to the overview" }, panel).addEventListener("click", () => select(null));
+    renderInfo(panel, f);
+    const acts = h("div", { class: "actions" }, panel);
+    if (f.view) h("button", { type: "button", class: "btn primary", text: "See it in the side view →" }, acts).addEventListener("click", () => openSide(f.view[0], f.view[1]));
+    h("button", { type: "button", class: "btn", text: "Zoom to this" }, acts).addEventListener("click", () => zoomToFeature(f));
+    panel.scrollTop = 0;
+    if (narrow() && fromMap) panel.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+    apply();
+  }
+  function zoomToFeature(f, ms) {
+    const [x, y] = f.center, [w, hh] = size();
+    if (f.kind === "unit") { fitBox(...box(D.PLANMAPS.find((p) => p.id === f.plan).view), ms === undefined ? 600 : ms); return; }
+    const sc = f.spread ? Math.min(w, hh) / (f.spread * 1.35) : LEVEL * (f.go || 12);
+    flyTo(x, y, Math.min(sc, LEVEL * 80), ms === undefined ? 600 : ms);
+  }
+
+  // =====================================================================
+  //  THE BATTLE, STEP BY STEP
+  // =====================================================================
+  const stepper = $("stepper");
+  function buildStepper() {
+    stepper.replaceChildren();
+    const ph = h("div", { class: "phases", role: "group", "aria-label": "Phases of the battle" }, stepper);
+    for (const p of D.PHASES) {
+      const b = h("button", { type: "button", class: "phase", "data-p": p.id }, ph);
+      h("strong", { text: p.name }, b);
+      h("span", { text: p.dates }, b);
+      b.addEventListener("click", () => goStep(D.STEPS.findIndex((st) => st.phase === p.id)));
+    }
+    const bar = h("div", { class: "step-bar" }, stepper);
+    const prev = h("button", { type: "button", class: "btn", id: "stepPrev", "aria-label": "Previous step", text: "◀" }, bar);
+    const chips = h("div", { class: "chips", role: "group", "aria-label": "Events in this phase" }, bar);
+    D.STEPS.forEach((st, i) => {
+      const b = h("button", { type: "button", class: "chip", "data-i": i, title: st.title }, chips);
+      h("span", { class: "chip-day", text: st.day }, b);
+      h("span", { class: "chip-t", text: st.title }, b);
+      b.addEventListener("click", () => goStep(i));
+    });
+    const next = h("button", { type: "button", class: "btn", id: "stepNext", "aria-label": "Next step", text: "▶" }, bar);
+    const play = h("button", { type: "button", class: "btn", id: "stepPlay", text: "Play" }, bar);
+    prev.addEventListener("click", () => goStep(state.step - 1));
+    next.addEventListener("click", () => goStep(state.step + 1));
+    play.addEventListener("click", togglePlay);
+  }
+  function togglePlay() {
+    if (state.playTimer) { clearInterval(state.playTimer); state.playTimer = null; $("stepPlay").textContent = "Play"; return; }
+    if (state.step >= D.STEPS.length - 1) goStep(0);
+    $("stepPlay").textContent = "Pause";
+    state.playTimer = setInterval(() => { if (state.step >= D.STEPS.length - 1) togglePlay(); else goStep(state.step + 1, true); }, +$("speed").value * 1000);
+  }
+  function goStep(i, fromPlay) {
+    if (i < 0 || i >= D.STEPS.length) return;
+    if (!fromPlay && state.playTimer) togglePlay();
+    state.step = i;
+    drawStep();
+    homeView(700);
+    if (state.selected) select(null); else renderStep();
+  }
+  function drawStep() {
+    gBattle.replaceChildren(); gShade.replaceChildren(); gFront.replaceChildren();
+    const st = D.STEPS[state.step];
+    if (st.held.length) {
+      s("rect", { x: 0, y: 0, width: M.width, height: M.height, class: "su-held" }, gShade);
+      for (const p of st.held) s("path", { d: poly(PL(p)), class: "ax-held-base" }, gShade), s("path", { d: poly(PL(p)), class: "ax-held" }, gShade);
+    }
+    for (const p of st.old || []) s("path", { d: line(PL(p)), class: "front-old" }, gFront);
+    for (const p of st.front) { s("path", { d: line(PL(p)), class: "front-halo" }, gFront); s("path", { d: line(PL(p)), class: "front-line" }, gFront); }
+    for (const [pts, side, dashed] of st.arrows) {
+      s("path", { d: smooth(PL(pts), false), class: "battle-arrow halo" }, gBattle);
+      s("path", { d: smooth(PL(pts), false), class: "battle-arrow" + (dashed ? " dashed" : ""), style: `stroke:var(--s-${side})`, "marker-end": `url(#arrow-${side})` }, gBattle);
+    }
+    // numbered event markers (kept at constant size)
+    for (let k = scaled.length - 1; k >= 0; k--) if (scaled[k].battle) scaled.splice(k, 1);
+    st.marks.forEach(([lon, lat, label, , side], k) => {
+      const [x, y] = P(lon, lat);
+      const g = s("g", { class: "bmark", tabindex: 0, role: "button", "aria-label": `${k + 1}: ${label}` }, gBattle);
+      s("circle", { r: 11, class: "bmark-c" }, g);
+      s("text", { y: 4, "text-anchor": "middle", class: "bmark-n", text: String(k + 1) }, g);
+      const left = side ? side === "left" : lon > st.view[0] + (st.view[2] - st.view[0]) * 0.72;
+      s("text", { x: left ? -15 : 15, y: 4, class: "lbl mk-l bmark-l", "text-anchor": left ? "end" : "start", text: label }, g);
+      const go = (ev) => { ev.stopPropagation(); const li = document.querySelector(`#stepMarks li[data-k="${k}"]`); if (li) { li.classList.remove("flash"); void li.offsetWidth; li.classList.add("flash"); li.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" }); } };
+      g.addEventListener("click", go);
+      g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(ev); } });
+      scaled.push({ g, x, y, minZ: 0, layer: "battle", battle: true });
+    });
+    // on the battle map, leave out memorials and any place that a numbered marker already names
+    const spots = st.marks.map(([lon, lat]) => P(lon, lat));
+    for (const m of scaled) if (!m.battle && m.label) m.skip = m.mem || spots.some(([x, y]) => Math.hypot(x - m.x, y - m.y) < 25);
+    document.querySelectorAll("#stepper .chip").forEach((b) => { const i = +b.dataset.i, on = i === state.step; b.hidden = D.STEPS[i].phase !== st.phase; b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "step" : "false"); });
+    document.querySelectorAll("#stepper .phase").forEach((b) => { const on = b.dataset.p === st.phase; b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "step" : "false"); });
+    $("stepPrev").disabled = state.step === 0;
+    $("stepNext").disabled = state.step === D.STEPS.length - 1;
+    $("mapTitle").textContent = `${st.day} · ${st.title}`;
+    const cur = document.querySelector("#stepper .chip.on");
+    if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "center", behavior: "auto" });
+    apply();
+  }
+  // the opening sentence or two (at least 60 characters), for the "Short" reading setting; does not split after "Gen." etc.
+  const firstSentences = (t) => { let out = ""; for (const p of t.split(/(?<=(?<!\b(?:Gen|Col|Adm|Maj|Lt|Pfc|U\.S|St))[.!?]["”]?)\s+/)) { out += (out ? " " : "") + p; if (out.length >= 60) break; } return out; };
+  function renderStep() {
+    const st = D.STEPS[state.step], last = state.step === D.STEPS.length - 1;
+    panel.replaceChildren();
+    h("p", { class: "step-count", text: `${D.PHASES.find((p) => p.id === st.phase).name} · step ${state.step + 1} of ${D.STEPS.length}` }, panel);
+    h("h2", { text: st.title }, panel);
+    h("p", { class: "sub", text: st.date }, panel);
+    const cut = (t) => (state.brief ? firstSentences(t) : t);
+    const tbox = (cls, title) => { const d = h("div", { class: "tbox " + cls }, panel); h("h3", { text: title }, d); return d; };
+    h("p", { text: cut(st.ge) }, tbox("t-ge", "Germany and its allies"));
+    h("p", { text: cut(st.su) }, tbox("t-su", "Soviet Union"));
+    const ch = tbox("t-ch", st.chT || "Challenges");
+    for (const [t, x] of [["Germany: ", st.chGe], ["Soviet Union: ", st.chSu]]) { const p = h("p", {}, ch); h("strong", { text: t }, p); p.append(cut(x)); }
+    if (st.decide) {
+      const d = h("section", { class: "decide" }, panel);
+      h("h3", { text: "What would you do?" }, d);
+      h("p", { text: st.decide.q }, d);
+      const out = h("p", { class: "fb", "aria-live": "polite" });
+      const btns = st.decide.options.map(([t, why]) => { const b = h("button", { type: "button", class: "choice", "aria-pressed": "false", text: t }, d); b.addEventListener("click", () => { btns.forEach((x) => { x.classList.toggle("picked", x === b); x.setAttribute("aria-pressed", String(x === b)); }); out.textContent = why; }); return b; });
+      d.appendChild(out);
+    }
+    if (st.marks.length) {
+      h("h3", { class: "onmap", text: "On the map" }, panel);
+      const ol = h("ol", { class: "marks", id: "stepMarks" }, panel);
+      st.marks.forEach(([, , label, text], k) => { const li = h("li", { "data-k": k }, ol); h("strong", { text: label + ". " }, li); li.append(text); });
+    }
+    const nav = h("div", { class: "actions" }, panel);
+    if (state.step > 0) h("button", { type: "button", class: "btn", text: "← Previous" }, nav).addEventListener("click", () => goStep(state.step - 1));
+    if (!last) h("button", { type: "button", class: "btn primary", text: "Next: " + D.STEPS[state.step + 1].title + " →" }, nav).addEventListener("click", () => goStep(state.step + 1));
+    else h("button", { type: "button", class: "btn primary", text: "See the outcome →" }, nav).addEventListener("click", () => setTab("outcome"));
+    buildLayerList(panel);
+    panel.scrollTop = 0;
+  }
+  document.addEventListener("keydown", (ev) => {
+    if (state.tab !== "battle" || ev.target.closest("input, textarea, select") || ev.target === svg) return;
+    if (ev.key === "ArrowRight" && !ev.target.closest(".chips")) { goStep(state.step + 1); }
+    else if (ev.key === "ArrowLeft" && !ev.target.closest(".chips")) { goStep(state.step - 1); }
+  });
+
+  // =====================================================================
+  //  SIDE VIEW
+  // =====================================================================
+  const sideSvg = $("sideSvg"), sidePanel = $("sidePanel");
+  function openSide(view, id) { state.view = view; state.sideSel = id || null; setTab("side"); }
+  function drawSide() {
+    const V = SEC.VIEWS[state.view];
+    document.querySelectorAll("#sideModes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
+    $("sideHelp").textContent = V.help;
+    sideSvg.setAttribute("aria-label", "Side view: " + V.title);
+    const mode = state.mode[state.view] || V.modes[0][0];
+    SEC.draw(state.view, sideSvg, sidePick, mode);
+    const bar = $("sideStates");
+    bar.replaceChildren();
+    h("strong", { text: V.modeLabel }, bar);
+    for (const [id, name] of V.modes) h("button", { type: "button", class: "btn" + (id === mode ? " primary" : ""), "aria-pressed": String(id === mode), text: name }, bar).addEventListener("click", () => { state.mode[state.view] = id; drawSide(); });
+    $("sideMsg").textContent = V.modes.find((m) => m[0] === mode)[2];
+    if (state.sideSel && V.order.includes(state.sideSel)) sidePick(state.sideSel); else sideOverview();
+  }
+  function markSide(id) {
+    sideSvg.querySelectorAll(".o-item.sel").forEach((e) => e.classList.remove("sel"));
+    if (id) sideSvg.querySelectorAll(`.o-item[data-id="${id}"]`).forEach((e) => e.classList.add("sel"));
+  }
+  function sidePick(id) {
+    const need = SEC.DEF[id].mode, V = SEC.VIEWS[state.view];
+    if (need && need !== (state.mode[state.view] || V.modes[0][0])) { state.mode[state.view] = need; state.sideSel = id; drawSide(); return; }
+    state.sideSel = id;
+    markSide(id);
+    sidePanel.replaceChildren();
+    h("button", { type: "button", class: "btn ghost back", text: "← Side view overview" }, sidePanel).addEventListener("click", () => { state.sideSel = null; markSide(null); sideOverview(); });
+    renderInfo(sidePanel, SEC.DEF[id]);
+    const order = SEC.VIEWS[state.view].order, i = order.indexOf(id);
+    const nav = h("div", { class: "actions" }, sidePanel);
+    if (i > 0) h("button", { type: "button", class: "btn", text: "← " + SEC.DEF[order[i - 1]].name.replace(/ \(.*\)$/, "") }, nav).addEventListener("click", () => sidePick(order[i - 1]));
+    if (i < order.length - 1) h("button", { type: "button", class: "btn", text: SEC.DEF[order[i + 1]].name.replace(/ \(.*\)$/, "") + " →" }, nav).addEventListener("click", () => sidePick(order[i + 1]));
+    const onMap = D.FEATURES.find((f) => f.view && f.view[0] === state.view && f.view[1] === id);
+    if (onMap) h("button", { type: "button", class: "btn ghost", text: "Show on the map" }, sidePanel).addEventListener("click", () => { setTab("defenses", { keepView: true }); select(onMap.id); zoomToFeature(onMap, 0); });
+    sidePanel.scrollTop = 0;
+    if (narrow()) sidePanel.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+  }
+  function sideOverview() {
+    const V = SEC.VIEWS[state.view];
+    sidePanel.replaceChildren();
+    h("h2", { text: V.title }, sidePanel);
+    h("p", { class: "lead", text: V.lead }, sidePanel);
+    const sec = h("section", { class: "brief" }, sidePanel);
+    h("h3", { text: "From left to right" }, sec);
+    const ol = h("ol", { class: "pick" }, sec);
+    for (const id of V.order) { const li = h("li", {}, ol); h("button", { type: "button", class: "linkbtn", text: SEC.DEF[id].name }, li).addEventListener("click", () => sidePick(id)); }
+    h("button", { type: "button", class: "btn primary", text: "Start the tour →" }, sidePanel).addEventListener("click", () => sidePick(V.order[0]));
+  }
+  document.querySelectorAll("#sideModes button").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; state.sideSel = null; drawSide(); }));
+
+  // =====================================================================
+  //  PAGES: context, strength, outcome, quiz
+  // =====================================================================
+  function section(parent, title, paras) {
+    const sec = h("section", { class: "card" }, parent);
+    h("h2", { text: title }, sec);
+    for (const p of paras) h("p", { text: p }, sec);
+    return sec;
+  }
+  function table(parent, heads, rows, cls) {
+    const wrapT = h("div", { class: "table-wrap" }, parent), tbl = h("table", { class: "cmp " + (cls || "") }, wrapT);
+    const tr0 = h("tr", {}, h("thead", {}, tbl));
+    for (const t of heads) h("th", { scope: "col", text: t }, tr0);
+    const tb = h("tbody", {}, tbl);
+    for (const [label, ...cells] of rows) {
+      const tr = h("tr", {}, tb);
+      h("th", { scope: "row", text: label }, tr);
+      for (const c of cells) {
+        const td = h("td", { text: Array.isArray(c) ? c[0] : c }, tr);
+        if (Array.isArray(c) && c[1]) h("div", { class: "note", text: c[1] }, td);
+      }
+    }
+    return tbl;
+  }
+  function people(parent, list) {
+    const ul = h("ul", { class: "people" }, parent);
+    for (const [n, side, t] of list) { const li = h("li", {}, ul); h("span", { class: "badge", style: `background:var(--s-${side})`, text: side === "su" ? "Soviet" : "Germany" }, li); h("strong", { text: " " + n + ": " }, li); li.append(t); }
+  }
+  const list = (parent, items, tag) => { const ul = h(tag || "ul", {}, parent); for (const t of items) h("li", { text: t }, ul); return ul; };
+  function buildContext() {
+    const C = T.CONTEXT, page = h("div", { class: "page" }, $("contextView"));
+    h("h1", { text: C.title }, page);
+    h("p", { class: "lead", text: C.intro }, page);
+    const grid = h("div", { class: "two" }, page), left = h("div", {}, grid), right = h("div", {}, grid);
+    for (const [t, ps] of C.sections) section(left, t, ps);
+    // small map of Europe
+    const card = h("section", { class: "card" }, right);
+    h("h2", { text: "Where is Stalingrad?" }, card);
+    h("p", { class: "small muted", text: C.mapNote }, card);
+    const W = 560, lon0 = 10, lon1 = 53, lat1 = 61.5, k = W / (lon1 - lon0), H = Math.round((lat1 - 39) * k * 1.6);
+    const Q = ([lon, lat]) => [+((lon - lon0) * k).toFixed(1), +((lat1 - lat) * k * 1.6).toFixed(1)];
+    const loc = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "locator", role: "img", "aria-label": "Map of eastern Europe. In November 1942 the front ran from Leningrad in the north, west of Moscow, to Stalingrad on the Volga, and south to the Caucasus mountains." }, card);
+    s("rect", { width: W, height: H, class: "loc-sea" }, loc);
+    s("path", { d: M.europe.map((r) => poly(r.map(Q))).join(""), class: "loc-land", "fill-rule": "evenodd" }, loc);
+    for (const side of ["ge"]) { const m = s("marker", { id: "loc-" + side, viewBox: "0 0 10 10", refX: 6, refY: 5, markerWidth: 4, markerHeight: 4, orient: "auto" }, s("defs", {}, loc)); s("path", { d: "M0 0 L10 5 L0 10 Z", style: `fill:var(--s-${side})` }, m); }
+    s("path", { d: smooth(C.front.map(Q), false), class: "loc-front" }, loc);
+    for (const a of C.arrows) s("path", { d: smooth(a.map(Q), false), class: "loc-drive", "marker-end": "url(#loc-ge)" }, loc);
+    for (const [t, lon, lat] of [["Black Sea", 34.5, 43.3], ["Caspian Sea", 50.1, 42.1], ["Baltic Sea", 19.3, 56.6]]) { const [x, y] = Q([lon, lat]); s("text", { x, y, "text-anchor": "middle", class: "loc-small", text: t }, loc); }
+    for (const [name, lon, lat, side, dx, dy] of C.places) {
+      const [x, y] = Q([lon, lat]);
+      s("circle", { cx: x, cy: y, r: side === "target" ? 7 : 4, class: "loc-dot " + side }, loc);
+      s("text", { x: x + dx, y: y + dy, "text-anchor": dx < 0 ? "end" : "start", class: "loc-l" + (side === "target" ? " target" : ""), text: name }, loc);
+    }
+    const lg = h("p", { class: "legend-row small" }, card);
+    for (const [cls, t] of [["ge", "Held by Germany and its allies"], ["su", "Held by the Soviet Union"], ["target", "Stalingrad"]]) { const sp = h("span", {}, lg); h("i", { class: "dot " + cls }, sp); sp.append(t); }
+    const c2 = h("section", { class: "card" }, right);
+    h("h2", { text: "Timeline" }, c2);
+    const tl = h("dl", { class: "tl" }, c2);
+    for (const [t, d] of C.timeline) { h("dt", { text: t }, tl); h("dd", { text: d }, tl); }
+    const c3 = h("section", { class: "card" }, right);
+    h("h2", { text: "Key people" }, c3);
+    people(c3, C.people);
+    const gl = h("section", { class: "card", id: "glossary" }, page);
+    h("h2", { text: "Glossary" }, gl);
+    const dl = h("dl", { class: "gloss" }, gl);
+    for (const [t, d] of C.glossary) { h("dt", { text: t }, dl); h("dd", { text: d }, dl); }
+  }
+  function bars(parent, rows, max, fmt) {
+    const wrap = h("div", { class: "bars" }, parent);
+    for (const [label, val, side] of rows) {
+      const r = h("div", { class: "bar-row" }, wrap);
+      h("span", { class: "bar-l", text: label }, r);
+      const track = h("span", { class: "bar-track" }, r);
+      h("span", { class: "bar-fill", style: `width:${(val / max * 100).toFixed(1)}%;background:var(--s-${side})` }, track);
+      h("span", { class: "bar-v", text: fmt(val) }, r);
+    }
+  }
+  const about = (v) => "about " + v.toLocaleString("en-US"), exact = (v) => v.toLocaleString("en-US");
+  function buildStrength() {
+    const S = T.STRENGTH, page = h("div", { class: "page" }, $("strengthView"));
+    h("h1", { text: "Comparing the two sides" }, page);
+    h("p", { class: "lead", text: S.lead }, page);
+    const c1 = h("section", { class: "card" }, page);
+    h("h2", { text: "How the balance changed" }, c1);
+    const seg = h("div", { class: "seg wrap", role: "group", "aria-label": "Choose a date" }, c1), body = h("div", { "aria-live": "polite" }, c1);
+    const show = (m) => {
+      body.replaceChildren();
+      seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === m.id)));
+      h("h3", { class: "plan-t", text: m.sub }, body);
+      const g = h("div", { class: "two tight" }, body);
+      for (const [t, ge, su] of m.rows) { const d = h("div", {}, g); h("h3", { class: "bar-h", text: t }, d); bars(d, [["Germany & allies", ge, "ge"], ["Soviet Union", su, "su"]], Math.max(ge, su), about); }
+      h("p", { class: "small muted", text: m.note }, body);
+    };
+    for (const m of S.moments) h("button", { type: "button", "data-id": m.id, text: m.name }, seg).addEventListener("click", () => show(m));
+    show(S.moments[0]);
+    const c2 = h("section", { class: "card" }, page);
+    h("h2", { text: "Side by side" }, c2);
+    table(c2, ["", "Germany & allies", "Soviet Union"], S.rows);
+    for (const [key, a, b] of [["adv", "German advantages", "Soviet advantages"], ["challenges", "German challenges", "Soviet challenges"]]) {
+      const g2 = h("div", { class: "two" }, page);
+      for (const [side, title] of [["ge", a], ["su", b]]) { const c = h("section", { class: "card adv " + side }, g2); h("h2", { text: title }, c); list(c, S[key][side]); }
+    }
+    const c4 = h("section", { class: "card" }, page);
+    h("h2", { text: "Order of battle, mid-November 1942" }, c4);
+    h("p", { class: "small muted", text: "Who commanded what. Only the main units are listed. An army is made of corps, and a corps of divisions. Most Soviet armies in this battle had divisions directly under them." }, c4);
+    const g4 = h("div", { class: "two" }, c4);
+    for (const side of ["ge", "su"]) {
+      const [top, kids] = S.oob[side], b = h("div", { class: "oob " + side }, g4);
+      h("p", { class: "oob-top", text: top }, b);
+      const ul = h("ul", {}, b);
+      for (const [n, subs] of kids) { const li = h("li", {}, ul); h("strong", { text: n }, li); if (subs.length) list(li, subs); }
+    }
+    h("button", { type: "button", class: "btn primary", text: "See the units on the map →" }, c4).addEventListener("click", () => setTab("plan"));
+    section(page, "Think about it", [S.think]);
+  }
+  function buildOutcome() {
+    const O = T.OUTCOME, page = h("div", { class: "page" }, $("outcomeView"));
+    h("h1", { text: "Outcome" }, page);
+    h("p", { class: "lead", text: O.lead }, page);
+    const st = h("div", { class: "stats" }, page);
+    for (const [n, t] of O.stats) { const c = h("div", { class: "stat" }, st); h("span", { class: "stat-n", text: n }, c); h("span", { class: "stat-t", text: t }, c); }
+    const g0 = h("div", { class: "two" }, page), c1 = h("section", { class: "card" }, g0);
+    h("h2", { text: "Military losses" }, c1);
+    bars(c1, O.lossBars.su.concat(O.lossBars.ge), 900000, (v) => (v % 1000 ? exact(v) : about(v)));
+    h("p", { class: "small", text: O.lossNote }, c1);
+    h("h3", { text: "Axis losses by army" }, c1);
+    table(c1, ["", "Killed, wounded, missing or captured"], O.axis);
+    const c1b = h("section", { class: "card" }, g0);
+    h("h2", { text: "Equipment lost" }, c1b);
+    table(c1b, ["", "Axis", "Soviet Union"], O.equip);
+    h("p", { class: "small muted", text: O.equipNote }, c1b);
+    section(page, "The people of Stalingrad", O.civ).classList.add("civ");
+    const c4 = h("section", { class: "card" }, page);
+    h("h2", { text: "What it led to" }, c4);
+    table(c4, ["", "Consequences"], O.results);
+    const c4b = h("section", { class: "card" }, page);
+    h("h2", { text: "Military lessons" }, c4b);
+    table(c4b, ["", "What Stalingrad showed"], O.lessons);
+    const c7 = h("section", { class: "card" }, page);
+    h("h2", { text: "Historians' debates" }, c7);
+    for (const [q, a] of O.debate) { h("h3", { text: q }, c7); list(c7, a); }
+    const c5 = h("section", { class: "card" }, page);
+    h("h2", { text: "Voices from the battle" }, c5);
+    for (const [who, q] of O.quotes) { const bq = h("blockquote", {}, c5); h("p", { text: "“" + q + "”" }, bq); h("cite", { text: "— " + who }, bq); }
+    const c6 = h("section", { class: "card" }, page);
+    h("h2", { text: "Discussion questions" }, c6);
+    list(c6, O.questions, "ol");
+  }
+  function buildGuide() {
+    const page = h("div", { class: "page narrow guide" }, $("guideView"));
+    h("h1", { text: "Student guide: the Battle of Stalingrad" }, page);
+    h("p", { class: "lead noprint", text: "Print this page, or copy the questions into your notebook, and answer them as you explore. Nothing is typed or saved here." }, page);
+    h("button", { type: "button", class: "btn primary noprint", text: "Print this guide" }, page).addEventListener("click", () => window.print());
+    let n = 0;
+    for (const [title, tab, qs] of T.GUIDE) {
+      const c = h("section", { class: "card" }, page), hd = h("h2", { text: title + " " }, c);
+      h("button", { type: "button", class: "btn small noprint", text: "Go there →" }, hd).addEventListener("click", () => setTab(tab));
+      for (const q of qs) { h("p", { class: "gq", text: `${++n}. ${q}` }, c); const ln = h("div", { class: "lines", "aria-hidden": "true" }, c); for (let i = 0; i < 3; i++) h("i", {}, ln); }
+    }
+  }
+  function buildQuiz() {
+    const rootEl = $("quizView");
+    rootEl.replaceChildren();
+    const page = h("div", { class: "page narrow" }, rootEl);
+    h("h1", { text: "Check your understanding" }, page);
+    h("p", { class: "lead", text: "Answer each question to see whether you were right, and why. Nothing is saved or sent anywhere." }, page);
+    const score = h("p", { class: "score", "aria-live": "polite" }, page);
+    let answered = 0, right = 0;
+    const upd = () => { score.textContent = `Score: ${right} of ${answered} answered (${T.QUIZ.length} questions)`; };
+    upd();
+    T.QUIZ.forEach(([q, choices, ans, why], qi) => {
+      const card = h("fieldset", { class: "q" }, page);
+      h("legend", { text: `${qi + 1}. ${q}` }, card);
+      const fb = h("p", { class: "fb", "aria-live": "polite" }, card);
+      const btns = choices.map((c, ci) => {
+        const b = h("button", { type: "button", class: "choice", text: c }, card);
+        b.addEventListener("click", () => {
+          btns.forEach((x, xi) => { x.disabled = true; if (xi === ans) x.classList.add("right"); });
+          if (ci !== ans) b.classList.add("wrong");
+          answered++; if (ci === ans) right++;
+          fb.textContent = (ci === ans ? "Correct! " : "Not quite. ") + why;
+          fb.className = "fb " + (ci === ans ? "ok" : "no");
+          upd();
+          if (answered === T.QUIZ.length) {
+            const done = h("div", { class: "done" }, page);
+            h("p", { text: `You finished with ${right} out of ${T.QUIZ.length}.` + (right >= 10 ? " Excellent work!" : right >= 7 ? " Good job. Review the ones you missed." : " Explore the map, the side view and the battle steps, then try again.") }, done);
+            h("button", { type: "button", class: "btn primary", text: "Try again" }, done).addEventListener("click", () => { buildQuiz(); window.scrollTo(0, 0); });
+          }
+        });
+        return b;
+      });
+      card.appendChild(fb);
+    });
+  }
+
+  // =====================================================================
+  //  TABS
+  // =====================================================================
+  const MAP_TABS = new Set(["overview", "defenses", "plan", "battle"]);
+  const TITLES = { overview: "Stalingrad, 1942", defenses: "Soviet defenses" };
+  const views = { map: $("mapView"), side: $("sideView"), context: $("contextView"), strength: $("strengthView"), outcome: $("outcomeView"), guide: $("guideView"), quiz: $("quizView"), sources: $("sourcesView") };
+  function setTab(tab, opts) {
+    opts = opts || {};
+    if (!MAP_TABS.has(tab) && !views[tab]) tab = "overview";
+    if (state.playTimer && tab !== "battle") togglePlay();
+    state.tab = tab;
+    document.querySelectorAll(".mainnav button").forEach((b) => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+    const view = MAP_TABS.has(tab) ? "map" : tab;
+    for (const k in views) views[k].hidden = k !== view;
+    if (history.replaceState) history.replaceState(null, "", "#" + tab);
+    if (view === "map") {
+      stepper.hidden = tab !== "battle";
+      fit();
+      state.layers = new Set(D.PRESETS[tab]);
+      if (tab === "battle") drawStep(); else { gShade.replaceChildren(); gFront.replaceChildren(); gBattle.replaceChildren(); $("mapTitle").textContent = tab === "plan" ? D.PLANMAPS.find((p) => p.id === state.plan).title : TITLES[tab]; }
+      applyLayers();
+      state.selected = null;
+      document.querySelectorAll(".feat.sel").forEach((e) => e.classList.remove("sel"));
+      showBriefing();
+      if (!opts.keepView) homeView(400);
+    }
+    if (view === "side") drawSide();
+    if (!opts.keepScroll) window.scrollTo(0, 0);
+  }
+  document.querySelectorAll(".mainnav button").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+
+  // =====================================================================
+  //  START
+  // =====================================================================
+  buildStepper();
+  buildContext();
+  buildStrength();
+  buildOutcome();
+  buildGuide();
+  buildQuiz();
+  fit();
+  setView(M.width / 2, M.height / 2, state.sFit);
+  const start = (location.hash || "").slice(1);
+  setTab(MAP_TABS.has(start) || views[start] ? start : "overview", { keepView: true });
+  homeView(0);
+  // links such as #battle also work while the app is already open
+  window.addEventListener("hashchange", () => {
+    const tab = location.hash.slice(1);
+    if (tab !== state.tab && (MAP_TABS.has(tab) || views[tab])) setTab(tab);
+  });
+})();

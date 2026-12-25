@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Battle of Stalingrad, 1942–43</title>
+  <meta name="description" content="Interactive map of the Battle of Stalingrad, July 1942 – February 1943: the city, Soviet defenses with side views, German and Soviet battle plans and orders of battle, the battle step by step, context, strength and outcome.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏚️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-text">The Battle of Stalingrad <small>July 17, 1942 – February 2, 1943</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Sections">
+      <button type="button" data-tab="overview" aria-current="page">Map</button>
+      <button type="button" data-tab="context">Context</button>
+      <button type="button" data-tab="defenses">Soviet Defenses</button>
+      <button type="button" data-tab="side">Side View</button>
+      <button type="button" data-tab="plan">Battle Plans</button>
+      <button type="button" data-tab="strength">Strength</button>
+      <button type="button" data-tab="battle">The Battle</button>
+      <button type="button" data-tab="outcome">Outcome</button>
+      <button type="button" data-tab="guide">Student Guide</button>
+      <button type="button" data-tab="quiz">Quiz</button>
+      <button type="button" data-tab="sources">Sources</button>
+    </nav>
+    <div class="tools">
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Display options" aria-expanded="false" aria-controls="settings" title="Display options">⚙</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+      <div class="settings" id="settings" hidden>
+        <h2>Display options</h2>
+        <div class="opt">
+          <span id="sizeLbl">Text size</span>
+          <div class="seg" id="textSize" role="group" aria-labelledby="sizeLbl">
+            <button type="button" data-size="s" aria-pressed="false">A−</button>
+            <button type="button" data-size="m" aria-pressed="true">A</button>
+            <button type="button" data-size="l" aria-pressed="false">A+</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="detLbl">Reading</span>
+          <div class="seg" id="detail" role="group" aria-labelledby="detLbl">
+            <button type="button" data-detail="short" aria-pressed="false">Short</button>
+            <button type="button" data-detail="full" aria-pressed="true">Full</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="unitLbl">Map scale</span>
+          <div class="seg" id="units" role="group" aria-labelledby="unitLbl">
+            <button type="button" data-units="mi" aria-pressed="true">Miles</button>
+            <button type="button" data-units="km" aria-pressed="false">Km</button>
+          </div>
+        </div>
+        <label class="opt">Play speed
+          <select id="speed"><option value="20">Slow (20 s)</option><option value="12" selected>Normal (12 s)</option><option value="7">Fast (7 s)</option></select>
+        </label>
+        <label class="opt"><input type="checkbox" id="optLabels" checked> Show labels on the map</label>
+        <label class="opt"><input type="checkbox" id="optMotion"> Turn off map animations</label>
+        <p class="small muted">Tip: link to a section by adding its name after #, for example <code>#battle</code> or <code>#side</code>.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="mapView" class="mapview">
+      <div class="mapwrap" id="mapWrap">
+        <svg id="map" role="application" tabindex="0" aria-label="Map of Stalingrad and the area around it. Use the arrow keys to move and plus or minus to zoom; tab to a feature and press Enter for details."></svg>
+        <div class="map-title" id="mapTitle">Stalingrad, 1942</div>
+        <div class="zoom">
+          <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" id="zoomRegion" class="wide" title="Show the whole region between the Don and the Volga">Region</button>
+          <button type="button" id="zoomCity" class="wide" title="Show the whole city">City</button>
+          <button type="button" id="zoomFactories" class="wide" title="Zoom to the factory district">Factories</button>
+          <button type="button" id="zoomCenter" class="wide" title="Zoom to the city center">Center</button>
+        </div>
+        <div class="map-overlay" id="mapOverlay" aria-hidden="true">
+          <div class="compass"><span id="compass">N<br>↑</span></div>
+          <div class="scale"><div class="scale-bar" id="scaleBar"></div><span id="scaleTxt"></span></div>
+        </div>
+        <div class="stepper" id="stepper" hidden></div>
+        <p class="credit">© OpenStreetMap contributors, Overture Maps. Terrain: AWS Terrain Tiles. Positions approximate.</p>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </section>
+
+    <section id="sideView" class="sideview" hidden>
+      <div class="o-main">
+        <div class="o-bar">
+          <h1>Side view of the defenses</h1>
+          <div class="seg" id="sideModes" role="group" aria-label="Choose a side view">
+            <button type="button" data-view="house" aria-pressed="true">Inside a strongpoint</button>
+            <button type="button" data-view="river" aria-pressed="false">River &amp; supply</button>
+            <button type="button" data-view="hug" aria-pressed="false">"Hugging" the enemy</button>
+          </div>
+        </div>
+        <p class="small muted" id="sideHelp"></p>
+        <div class="o-diagram">
+          <svg id="sideSvg" role="group" aria-label="Side view of the defenses"></svg>
+        </div>
+        <p class="scroll-hint">Swipe sideways on the drawing to see all of it.</p>
+        <div class="tide">
+          <div class="tide-row" id="sideStates" role="group" aria-label="Change the scene"></div>
+          <p id="sideMsg" class="small" aria-live="polite"></p>
+        </div>
+      </div>
+      <aside class="panel" id="sidePanel" aria-live="polite"></aside>
+    </section>
+
+    <section id="contextView" hidden></section>
+    <section id="strengthView" hidden></section>
+    <section id="outcomeView" hidden></section>
+    <section id="guideView" hidden></section>
+    <section id="quizView" hidden></section>
+
+    <section id="sourcesView" hidden>
+      <div class="page narrow">
+        <h1>Sources &amp; notes</h1>
+        <p>The facts in this app come from the sources below. Where they give different numbers (very common for casualties, troop strengths and times), the app gives a range or the most widely cited figure and says "about." Strength numbers marked as Soviet figures come from Soviet publications and may be one-sided.</p>
+        <h3>Consulted for this app</h3>
+        <ul class="sources">
+          <li>John Spencer and Jayson Geroux, "Urban Warfare Project Case Study #1: Battle of Stalingrad," Modern War Institute at West Point (2021). Main source for city tactics.</li>
+          <li>Wikipedia, "Battle of Stalingrad," "Operation Uranus," "Operation Winter Storm," "Operation Koltso," "Axis order of battle at the Battle of Stalingrad" and "Pavlov's House": units, dates, losses and the range of estimates.</li>
+          <li>Steven Thomas, "Timeline of the Battle of Stalingrad" (balagan.info), a day-by-day summary drawn from books by Antony Beevor, Vasily Chuikov, John Erickson, Alan Clark and Will Fowler.</li>
+          <li>Robert Kirchubel, <cite>Atlas of the Eastern Front, 1941–45</cite> (Osprey), extract on the campaign.</li>
+          <li>Presidential Library of Russia, note on the start of the battle, for German strength in September 1942.</li>
+          <li>Osprey Publishing, "The Luftwaffe's Stalingrad Airlift" (2023), for supply flights and tonnage.</li>
+        </ul>
+        <h3>Read more</h3>
+        <ul class="sources">
+          <li>Antony Beevor, <cite>Stalingrad</cite> (1998). The best-known account in English.</li>
+          <li>David M. Glantz and Jonathan M. House, <cite>Stalingrad</cite> (2017). Based on both German and Soviet records.</li>
+          <li>Jochen Hellbeck, <cite>Stalingrad: The City That Defeated the Third Reich</cite> (2015). Interviews with Soviet soldiers and civilians recorded in 1943.</li>
+          <li>Vasily Chuikov, <cite>The Battle for Stalingrad</cite> (English edition 1964). A memoir by the commander of the 62nd Army.</li>
+        </ul>
+        <p class="small muted">Some of these books contain graphic descriptions of war.</p>
+        <h2>About the map and drawings</h2>
+        <p>Rivers, railways, streets and factory grounds come from OpenStreetMap by way of Overture Maps (© OpenStreetMap contributors, Open Database License). Hill shading was made from the open Terrain Tiles data set on AWS, with heights exaggerated. The outline of Europe is from Natural Earth.</p>
+        <p>The base map is <strong>modern</strong>, turned back to 1942 as far as possible. The dams of the 1950s and the Volga–Don Canal are left out. The Volga north of the city and the Don south of Kalach are drawn along their old valleys and are approximate. Streets are today's streets inside the area that was built up in 1942; many were moved when the city was rebuilt.</p>
+        <p>Front lines, defense lines, unit positions and arrows are simplified and approximate. Symbols for guns, mines, snipers and dug-in tanks are examples, not exact locations. The side views are schematic drawings and are not to scale.</p>
+        <h2>A note on names and stories</h2>
+        <p>The city was called Tsaritsyn until 1925, Stalingrad until 1961, and is Volgograd today. Some famous stories, such as the sniper duel of Vasily Zaitsev or the number of attacks on Pavlov's House, were shaped by wartime newspapers. The app says so where historians have doubts.</p>
+        <h2>A note on content</h2>
+        <p>This battle caused enormous suffering, including hunger, the bombing of civilians and mass murder behind the front. The app describes these events briefly and without graphic detail. If anything here is upsetting, talk to your teacher or another adult you trust.</p>
+        <h2>Privacy</h2>
+        <p>This page needs no account, collects no information and saves nothing. Nothing you click or answer leaves your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="map.js"></script>
+  <script src="data.js"></script>
+  <script src="pages.js"></script>
+  <script src="section.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
