@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>How the Nazi State Worked, 1933–1945</title>
+  <meta name="description" content="Interactive diagram of the government of Nazi Germany, 1933–1945: state, Party, SS and police, armed forces and occupied Europe, how each office was filled, and how it changed over time.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='34' y='8' width='32' height='22' rx='4' fill='%23486a8f'/><rect x='6' y='66' width='26' height='22' rx='4' fill='%238a6237'/><rect x='37' y='66' width='26' height='22' rx='4' fill='%23555b66'/><rect x='68' y='66' width='26' height='22' rx='4' fill='%235f7040'/><path d='M50 30V48M19 66V48H81V66M50 48V66' fill='none' stroke='%23888' stroke-width='5'/></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="./">How the Nazi State Worked <small>Interactive diagram, 1933–1945</small></a>
+    <nav class="mainnav" aria-label="Views" id="nav">
+      <button type="button" data-view="diagram">Diagram</button>
+      <button type="button" data-view="outline">Outline</button>
+      <button type="button" data-view="positions">Who's chosen how</button>
+      <button type="button" data-view="people">People</button>
+      <button type="button" data-view="processes">How it worked</button>
+      <button type="button" data-view="compare">Compare dates</button>
+      <button type="button" data-view="timeline">Timeline</button>
+      <button type="button" data-view="debates">Historians</button>
+      <button type="button" data-view="glossary">Glossary</button>
+      <button type="button" data-view="quiz">Quiz</button>
+      <button type="button" data-view="about">Sources</button>
+    </nav>
+    <button type="button" class="btn small" id="themeBtn">Light / dark</button>
+  </header>
+
+  <section class="datebar" id="datebar" aria-label="Choose a date">
+    <div class="daterow">
+      <button type="button" class="btn small" id="playBtn" aria-pressed="false">▶ Play</button>
+      <button type="button" class="btn small" id="prevEvent">← Earlier change</button>
+      <input type="date" id="dateInput" min="1933-01-01" max="1945-06-05" aria-label="Date">
+      <button type="button" class="btn small" id="nextEvent">Next change →</button>
+      <span class="phase" id="phase"></span>
+    </div>
+    <div class="rangewrap">
+      <input type="range" id="dateRange" min="0" step="1" aria-label="Date slider, January 1933 to June 1945">
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <div class="yearmarks" id="yearmarks" aria-hidden="true"></div>
+    </div>
+    <div class="snaps" id="snaps" role="group" aria-label="Key moments"></div>
+    <div class="glance" id="glance"></div>
+    <div class="changes" id="changes" aria-live="polite"></div>
+  </section>
+
+  <main id="main" tabindex="-1"></main>
+
+  <aside class="panel" id="panel" hidden aria-label="Details">
+    <button type="button" class="btn small panelclose" id="panelClose">Close ✕</button>
+    <div id="panelBody"></div>
+  </aside>
+
+  <footer class="foot">For study of how a dictatorship was built and run. Nothing you do here is saved or sent anywhere; your view is kept only in the page address.</footer>
+
+  <noscript><p class="foot">This page needs JavaScript to draw the diagram.</p></noscript>
+  <script src="data/people.js"></script>
+  <script src="data/nodes-center.js"></script>
+  <script src="data/nodes-state.js"></script>
+  <script src="data/nodes-power.js"></script>
+  <script src="data/connections.js"></script>
+  <script src="data/events.js"></script>
+  <script src="data/learn.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
