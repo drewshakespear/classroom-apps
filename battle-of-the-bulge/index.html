@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Battle of the Bulge, 1944–45</title>
+  <meta name="description" content="Interactive map of the Battle of the Bulge, December 16, 1944 – January 28, 1945: the front line at the start, German and American orders of battle and plans, the battle step by step, context, strength, tactics and outcome.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-text">The Battle of the Bulge <small>December 16, 1944 – January 28, 1945</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Sections">
+      <button type="button" data-tab="overview" aria-current="page">Map</button>
+      <button type="button" data-tab="context">Context</button>
+      <button type="button" data-tab="plan">Battle Plans</button>
+      <button type="button" data-tab="strength">Strength</button>
+      <button type="button" data-tab="battle">The Battle</button>
+      <button type="button" data-tab="tactics">Tactics</button>
+      <button type="button" data-tab="side">Side View</button>
+      <button type="button" data-tab="outcome">Outcome</button>
+      <button type="button" data-tab="guide">Student Guide</button>
+      <button type="button" data-tab="quiz">Quiz</button>
+      <button type="button" data-tab="sources">Sources</button>
+    </nav>
+    <div class="tools">
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Display options" aria-expanded="false" aria-controls="settings" title="Display options">⚙</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+      <div class="settings" id="settings" hidden>
+        <h2>Display options</h2>
+        <div class="opt">
+          <span id="sizeLbl">Text size</span>
+          <div class="seg" id="textSize" role="group" aria-labelledby="sizeLbl">
+            <button type="button" data-size="s" aria-pressed="false">A−</button>
+            <button type="button" data-size="m" aria-pressed="true">A</button>
+            <button type="button" data-size="l" aria-pressed="false">A+</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="detLbl">Reading</span>
+          <div class="seg" id="detail" role="group" aria-labelledby="detLbl">
+            <button type="button" data-detail="short" aria-pressed="false">Short</button>
+            <button type="button" data-detail="full" aria-pressed="true">Full</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="unitLbl">Map scale</span>
+          <div class="seg" id="units" role="group" aria-labelledby="unitLbl">
+            <button type="button" data-units="mi" aria-pressed="true">Miles</button>
+            <button type="button" data-units="km" aria-pressed="false">Km</button>
+          </div>
+        </div>
+        <label class="opt">Play speed
+          <select id="speed"><option value="20">Slow (20 s)</option><option value="12" selected>Normal (12 s)</option><option value="7">Fast (7 s)</option></select>
+        </label>
+        <label class="opt"><input type="checkbox" id="optLabels" checked> Show labels on the map</label>
+        <label class="opt"><input type="checkbox" id="optMotion"> Turn off map animations</label>
+        <p class="small muted">Tip: link to a section by adding its name after #, for example <code>#battle</code> or <code>#side</code>.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="mapView" class="mapview">
+      <div class="mapwrap" id="mapWrap">
+        <svg id="map" role="application" tabindex="0" aria-label="Map of the Battle of the Bulge. Use the arrow keys to move and plus or minus to zoom; tab to a feature and press Enter for details."></svg>
+        <div class="map-title" id="mapTitle">The Ardennes, December 1944</div>
+        <div class="zoom">
+          <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" id="zoomRegion" class="wide" title="Show everything from Antwerp to Trier">Region</button>
+          <button type="button" id="zoomBulge" class="wide" title="Show the whole bulge">Bulge</button>
+          <button type="button" id="zoomNorth" class="wide" title="Zoom to the northern shoulder around Elsenborn">North</button>
+          <button type="button" id="zoomBastogne" class="wide" title="Zoom to Bastogne">Bastogne</button>
+        </div>
+        <div class="map-overlay" id="mapOverlay" aria-hidden="true">
+          <div class="compass"><span id="compass">N<br>↑</span></div>
+          <div class="scale"><div class="scale-bar" id="scaleBar"></div><span id="scaleTxt"></span></div>
+        </div>
+        <div class="stepper" id="stepper" hidden></div>
+        <p class="credit">© OpenStreetMap contributors, Overture Maps. Forest: ESA WorldCover. Terrain: AWS Terrain Tiles. Positions approximate.</p>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </section>
+
+    <section id="sideView" class="sideview" hidden>
+      <div class="o-main">
+        <div class="o-bar">
+          <h1>Side view</h1>
+          <div class="seg" id="sideModes" role="group" aria-label="Choose a side view">
+            <button type="button" data-view="roadblock" aria-pressed="true">The roadblock</button>
+            <button type="button" data-view="ridge" aria-pressed="false">The attack on a thin line</button>
+          </div>
+        </div>
+        <p class="small muted" id="sideHelp"></p>
+        <div class="o-diagram">
+          <svg id="sideSvg" role="group" aria-label="Side view"></svg>
+        </div>
+        <p class="scroll-hint">Swipe sideways on the drawing to see all of it.</p>
+        <div class="tide">
+          <div class="tide-row" id="sideStates" role="group" aria-label="Change the scene"></div>
+          <p id="sideMsg" class="small" aria-live="polite"></p>
+        </div>
+      </div>
+      <aside class="panel" id="sidePanel" aria-live="polite"></aside>
+    </section>
+
+    <section id="contextView" hidden></section>
+    <section id="strengthView" hidden></section>
+    <section id="tacticsView" hidden></section>
+    <section id="outcomeView" hidden></section>
+    <section id="guideView" hidden></section>
+    <section id="quizView" hidden></section>
+
+    <section id="sourcesView" hidden>
+      <div class="page narrow">
+        <h1>Sources &amp; notes</h1>
+        <p>The facts in this app come from the sources below. Where they give different numbers (very common for casualties, tanks and times), the app gives a range or the most widely cited figure and says "about."</p>
+        <h3>Consulted for this app</h3>
+        <ul class="sources">
+          <li>Hugh M. Cole, <cite>The Ardennes: Battle of the Bulge</cite> (U.S. Army in World War II, Center of Military History, 1965). The Army's official history and the main source for this app. Free to read online.</li>
+          <li>Charles B. MacDonald, <cite>The Last Offensive</cite> (U.S. Army in World War II, Center of Military History, 1973), for January 1945 and the U.S. losses.</li>
+          <li>U.S. Army campaign maps from these two volumes. The front lines in this app were traced from them.</li>
+          <li>Wikipedia, "Battle of the Bulge," "Battle of St. Vith," "Battle of Lanzerath Ridge," "Operation Greif" and related articles, for units, the range of loss estimates, and the day-by-day strengths on the Strength page. Those strengths go back to Trevor N. Dupuy, David L. Bongard and Richard C. Anderson, <cite>Hitler's Last Gamble</cite> (1994).</li>
+        </ul>
+        <h3>Read more</h3>
+        <ul class="sources">
+          <li>Charles B. MacDonald, <cite>A Time for Trumpets</cite> (1985). By a historian who fought in the battle as a young company commander.</li>
+          <li>Antony Beevor, <cite>Ardennes 1944</cite> (2015). A detailed modern account from all sides.</li>
+          <li>Peter Schrijvers, <cite>The Unknown Dead: Civilians in the Battle of the Bulge</cite> (2005). The battle as local people lived it.</li>
+          <li>John Toland, <cite>Battle: The Story of the Bulge</cite> (1959). Based on hundreds of interviews.</li>
+        </ul>
+        <p class="small muted">Some of these books contain graphic descriptions of war.</p>
+        <h2>About the map and drawings</h2>
+        <p>Rivers, roads, railways and borders come from OpenStreetMap by way of Overture Maps (© OpenStreetMap contributors, Open Database License). Forests are from ESA WorldCover (© ESA WorldCover project, contains modified Copernicus Sentinel data, CC BY 4.0). Hill shading was made from the open Terrain Tiles data set on AWS, with heights exaggerated. The outline of Europe is from Natural Earth.</p>
+        <p>The base map is <strong>modern</strong>. Motorways and most reservoirs are left out, but some roads and forests have changed since 1944. The borders are today's borders. They match those of 1939, but in 1944 Germany claimed the area around Eupen, Malmedy and St. Vith, which it had taken from Belgium in 1940. Many people there spoke German.</p>
+        <p>Front lines follow the official U.S. Army maps, usually to within about half a mile (1 km). For December 17 and parts of December 21 and 23 they are estimates. In this battle there was often no clear line at all. Unit symbols and arrows show the general area and direction, not exact places. The side views are schematic drawings and are not to scale.</p>
+        <h2>A note on names and stories</h2>
+        <p>Place names are spelled as in most English books. Some famous stories, such as the number of German soldiers in American uniforms, were made bigger by rumors during the battle. Historians still disagree about losses and about which sector mattered most. See "Historians' debates" on the Outcome page.</p>
+        <h2>A note on content</h2>
+        <p>This battle includes the murder of prisoners and civilians. The app describes these events briefly and without graphic detail, because they are part of what happened. If anything here is upsetting, talk to your teacher or another adult you trust.</p>
+        <h2>Privacy</h2>
+        <p>This page needs no account, collects no information and saves nothing. Nothing you click or answer leaves your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="map.js"></script>
+  <script src="fronts.js"></script>
+  <script src="data.js"></script>
+  <script src="pages.js"></script>
+  <script src="section.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
