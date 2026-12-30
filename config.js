@@ -50,6 +50,8 @@ window.CLASSROOM_APPS = [
     description: "Interactive charts, tables and comparisons of aircraft, tanks, weapons, steel, GDP and military spending for the six major powers, by country, side, year and month, 1939–1945." },
   { slug: "d-day-normandy", name: "D-Day & the Battle for Normandy", path: "/d-day-normandy/", group: "World War II", icon: "🪖",
     description: "Interactive map of D-Day: beaches, paratroopers, the Allied and German plans, and Omaha Beach's layered defenses." },
+  { slug: "battle-of-the-bulge", name: "The Battle of the Bulge, 1944–45", path: "/battle-of-the-bulge/", group: "World War II", icon: "🌲",
+    description: "Interactive map of the Ardennes: the front line at the start, German and American battle plans and orders of battle, the battle step by step, tactics, strength and outcome." },
   { slug: "battle-of-tarawa", name: "The Battle of Tarawa, 1943", path: "/battle-of-tarawa/", group: "World War II", icon: "🏝️",
     description: "Interactive map of Betio Island: Japanese defenses with side views, the U.S. plan and landing beaches, the battle day by day, and the lessons that shaped island hopping." },
   { slug: "battle-of-saipan", name: "The Battle of Saipan, 1944", path: "/battle-of-saipan/", group: "World War II", icon: "🌴",
