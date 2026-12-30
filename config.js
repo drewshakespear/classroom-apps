@@ -47,7 +47,7 @@ window.CLASSROOM_APPS = [
   { slug: "wwii-timeline", name: "World War II: Three Theaters Timeline", path: "/wwii-timeline/", group: "World War II", icon: "🕰️",
     description: "Three stacked timelines (Pacific, Europe, Mediterranean & North Africa) that move together or separately, with over 600 political, military and other events." },
   { slug: "wwii-people", name: "People of World War II", path: "/wwii-people/", group: "World War II", icon: "👥",
-    description: "An illustrated encyclopedia of 110 leaders, commanders, resisters, scientists, victims and witnesses: key events, loyalties and beliefs, life before and after the war, surprising facts, with collections, comparisons, an events list, glossary and quiz." },
+    description: "An illustrated encyclopedia of 180 leaders, commanders, resisters, scientists, victims and witnesses: key events, loyalties and beliefs, life before and after the war, surprising facts, with a guide to who commanded what in major battles, collections, comparisons, an events list, glossary and quiz." },
   { slug: "nazi-government", name: "How the Nazi State Worked, 1933–1945", path: "/nazi-government/", group: "World War II", icon: "🗂️", hidden: true,
     description: "Interactive diagram of the government of Nazi Germany: state, Party, SS and police, armed forces and occupied Europe, with a day-by-day date slider, how each office was filled, who held it, rivalries, step-by-step processes and sources." },
   { slug: "wwii-production", name: "Arsenals of WWII: Production & the Economy", path: "/wwii-production/", group: "World War II", icon: "🏭",
