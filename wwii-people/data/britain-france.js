@@ -123,7 +123,7 @@ window.WW2_PEOPLE.push(
   pos: [["1942–1945", "Air Officer Commanding-in-Chief, Bomber Command"]],
   ev: [["1942-05-30", "Thousand-bomber raid on Cologne", "Gathered every available plane to show what mass bombing could do."],
     ["1943-07/1943-08", "Bombing of Hamburg", "A firestorm killed roughly 37,000 people."],
-    ["1943-11/1944-03", "Battle of Berlin", "The attack on the German capital failed to end the war and cost over 1,000 bombers."],
+    ["1943-11/1944-03", "Bombing of Berlin", "The attack on the German capital failed to end the war and cost over 1,000 bombers."],
     ["1945-02-13/1945-02-15", "Bombing of Dresden", "British and American bombers destroyed the city center, killing up to about 25,000 people."]],
   loyal: "Devoted to Bomber Command. He was angry after the war that his crews did not get their own campaign medal.",
   ideas: "He was convinced that destroying cities would break Germany's ability to fight. He rejected moral criticism, saying Germany had begun the bombing of cities.",

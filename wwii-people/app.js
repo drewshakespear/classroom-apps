@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   const REF = window.WW2_REF, CREDITS = window.WW2_CREDITS || {};
-  const PEOPLE = window.WW2_PEOPLE;
+  const PEOPLE = window.WW2_PEOPLE, BATTLES = window.WW2_BATTLES;
   const byId = new Map(PEOPLE.map((p) => [p.id, p]));
   const main = document.getElementById("main");
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -23,8 +23,8 @@
   }
   const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L").replace(/ø/g, "o").toLowerCase();
   const sortName = (p) => {
-    const special = { "de-gaulle": "de gaulle", "george-vi": "george vi", "victor-emmanuel": "victor emmanuel", "pius-xii": "pius xii", "mackenzie-king": "king, william", king: "king, ernest",
-      mao: "mao", chiang: "chiang", soong: "soong", selassie: "haile selassie", hirohito: "hirohito", "von-braun": "von braun", davis: "davis", "e-roosevelt": "roosevelt, eleanor", roosevelt: "roosevelt, franklin" };
+    const special = { "de-gaulle": "de gaulle", "george-vi": "george vi", "victor-emmanuel": "victor emmanuel", "pius-xii": "pius xii", wilhelmina: "wilhelmina", "ten-boom": "ten boom", "t-roosevelt-jr": "roosevelt, theodore", "xue-yue": "xue", "sun-li-jen": "sun", peng: "peng", "mackenzie-king": "king, william", king: "king, ernest",
+      mao: "mao", chiang: "chiang", soong: "soong", selassie: "haile selassie", hirohito: "hirohito", "von-braun": "von braun", davis: "davis", manteuffel: "manteuffel", "e-roosevelt": "roosevelt, eleanor", roosevelt: "roosevelt, franklin" };
     return special[p.id] || fold(p.name.split(" ").pop());
   };
   PEOPLE.sort((a, b) => sortName(a).localeCompare(sortName(b)));
@@ -49,9 +49,11 @@
     return d[0] - b[0] - (d[1] < b[1] || (d[1] === b[1] && (d[2] || 28) < b[2]) ? 1 : 0);
   }
 
+  const initials = (p) => h("span", { class: "noimg", "aria-hidden": "true" }, p.name.split(/[ -]/).map((w) => w[0]).join("").slice(0, 3));
   function portrait(p, alt) {
+    if (!CREDITS[p.id]) return initials(p);
     const img = h("img", { src: `img/${p.id}.jpg`, alt: alt == null ? `Portrait of ${p.name}` : alt, width: 400, height: 500, loading: "lazy", decoding: "async" });
-    img.addEventListener("error", () => img.replaceWith(h("span", { class: "noimg", "aria-hidden": "true" }, p.name.split(" ").map((w) => w[0]).join("").slice(0, 3))), { once: true });
+    img.addEventListener("error", () => img.replaceWith(initials(p)), { once: true });
     return img;
   }
   const link = (p, text) => h("a", { href: `#/p/${p.id}` }, text || p.name);
@@ -59,11 +61,18 @@
   const field = (label, control, cls) => h("label", { class: `field ${cls || ""}` }, label, control);
   const select = (opts, value, onchange) => { const s = h("select", { onchange: (e) => onchange(e.target.value) }, opts.map(([v, t]) => h("option", { value: v }, t))); s.value = value; return s; };
 
+  // ---------- battles each person fought in or directed ----------
+  const battlesOf = new Map(PEOPLE.map((p) => [p.id, []]));
+  for (const b of BATTLES) for (const [id, unit] of [...b.a, ...b.x]) battlesOf.get(id).push([b, unit]);
+
   // ---------- merged events: same title = same event, listed once with everyone in it ----------
+  // Titles that happened to different people at different times are kept apart.
+  const PERSONAL = /^(arrest|execution|resignation|surrender|meets hitler|removed from command|becomes prime minister|parachutes into france|deportation to auschwitz|escape over the pyrenees|war bond tour)$/i;
+  const eventKey = (p, title) => title.toLowerCase() + (PERSONAL.test(title) ? "|" + p.id : "");
   const EVENTS = (() => {
     const m = new Map();
     for (const p of PEOPLE) for (const [date, title, text] of p.ev) {
-      const k = title.toLowerCase();
+      const k = eventKey(p, title);
       if (!m.has(k)) m.set(k, { title, date, who: [] });
       const e = m.get(k);
       e.who.push({ p, text, date });
@@ -71,14 +80,14 @@
     }
     return [...m.values()].sort((a, b) => a.date.localeCompare(b.date));
   })();
-  const eventByTitle = new Map(EVENTS.map((e) => [e.title.toLowerCase(), e]));
+  const eventByTitle = new Map(EVENTS.map((e) => [eventKey(e.who[0].p, e.title), e]));
 
   // ---------- people (home) ----------
-  const state = { q: "", side: "", cat: "", nation: "", sort: "name" };
-  const haystack = new Map(PEOPLE.map((p) => [p.id, fold([p.name, p.full, p.role, nation(p), p.clue, p.rank || "", ...p.ev.map((e) => e[1])].join(" "))]));
+  const state = { q: "", side: "", cat: "", nation: "", battle: "", sort: "name" };
+  const haystack = new Map(PEOPLE.map((p) => [p.id, fold([p.name, p.full, p.role, nation(p), p.clue, p.rank || "", ...p.ev.map((e) => e[1]), ...battlesOf.get(p.id).map(([b, u]) => `${b.name} ${u}`)].join(" "))]));
 
   function matches(p) {
-    return (!state.side || p.side === state.side) && (!state.cat || p.cats.includes(state.cat)) && (!state.nation || p.nation === state.nation) &&
+    return (!state.side || p.side === state.side) && (!state.cat || p.cats.includes(state.cat)) && (!state.nation || p.nation === state.nation) && (!state.battle || battlesOf.get(p.id).some(([b]) => b.id === state.battle)) &&
       fold(state.q).split(/\s+/).every((w) => haystack.get(p.id).includes(w));
   }
   const SORTS = {
@@ -99,7 +108,7 @@
         : h("div", { class: "empty" }, h("p", null, "Nobody matches that search. Try a last name, a country or a battle, or clear the filters."), h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: clear }, "Clear filters"))));
       sideBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === state.side)));
     };
-    const clear = () => { Object.assign(state, { q: "", side: "", cat: "", nation: "" }); route(); };
+    const clear = () => { Object.assign(state, { q: "", side: "", cat: "", nation: "", battle: "" }); route(); };
     const sideBtns = [["", "Everyone"], ...Object.entries(REF.sides).map(([k, v]) => [k, v.label])].map(([k, t]) => {
       const b = h("button", { type: "button", class: k && `s-${k}`, onclick: () => { state.side = k; draw(); } }, t); b.dataset.v = k; return b;
     });
@@ -109,9 +118,10 @@
       h("div", { class: "filters" },
         h("div", { class: "sides", role: "group", "aria-label": "Side in the war" }, sideBtns),
         h("div", { class: "row" },
-          field("Search by name, country, role or event", h("input", { type: "search", value: state.q, maxlength: 60, autocomplete: "off", oninput: (e) => { state.q = e.target.value.trim(); draw(); } }), "grow"),
+          field("Search by name, country, unit or event", h("input", { type: "search", value: state.q, maxlength: 60, autocomplete: "off", oninput: (e) => { state.q = e.target.value.trim(); draw(); } }), "grow"),
           field("Role", select([["", "All roles"], ...Object.entries(REF.cats)], state.cat, (v) => { state.cat = v; draw(); })),
           field("Country", select([["", "All countries"], ...nations], state.nation, (v) => { state.nation = v; draw(); })),
+          field("Battle", select([["", "All battles"], ...BATTLES.map((b) => [b.id, b.name])], state.battle, (v) => { state.battle = v; draw(); })),
           field("Sort by", select([["name", "Last name"], ["born", "Birth date"], ["country", "Country"]], state.sort, (v) => { state.sort = v; draw(); })),
           h("button", { class: "btn", type: "button", onclick: () => { location.hash = `#/p/${PEOPLE[Math.floor(Math.random() * PEOPLE.length)].id}`; } }, "Surprise me")),
         count),
@@ -145,10 +155,11 @@
 
     const body = h("div", { class: "body" },
       sec("Overview", h("p", { class: "prose" }, p.sum), h("div", { class: "why" }, h("h3", null, "Why this person matters"), h("p", { class: "prose" }, p.why))),
+      battlesOf.get(p.id).length ? sec("Battles and commands", h("table", { class: "jobs" }, h("tbody", null, battlesOf.get(p.id).map(([b, u]) => h("tr", null, h("th", { scope: "row" }, b.y.slice(0, 4)), h("td", null, h("a", { href: `#/battles/${b.id}` }, b.name), h("span", { class: "unit" }, u))))))) : null,
       p.quote && sec("In their own words", h("blockquote", null, h("p", null, `“${p.quote[0]}”`), h("footer", null, p.quote[1]))),
       sec("Positions held", h("table", { class: "jobs" }, h("tbody", null, p.pos.map(([y, t]) => h("tr", null, h("th", { scope: "row" }, y), h("td", null, t)))))),
       sec("Key events", h("ol", { class: "line" }, p.ev.map(([d, t, x]) => {
-        const others = eventByTitle.get(t.toLowerCase()).who.filter((w) => w.p !== p);
+        const others = eventByTitle.get(eventKey(p, t)).who.filter((w) => w.p !== p);
         return h("li", null, h("time", null, fmtRange(d)), h("h3", { style: "margin:0 0 3px" }, t), h("p", { class: "prose" }, x),
           others.length ? h("p", { class: "also" }, "Also involved: ", others.map((o, j) => [j ? ", " : "", link(o.p)])) : null);
       }))),
@@ -161,7 +172,7 @@
       sec("Think about it", h("ul", { class: "plain prose" }, questions(p).map((q) => h("li", null, q)))),
       sec("Read more and cite this page",
         h("ul", { class: "plain prose" }, p.read.map(([a, t, y]) => h("li", null, `${a}, `, h("em", null, t), `, ${y}.`)),
-          c && c.wiki ? h("li", null, "Quick background: ", h("a", { href: `https://en.wikipedia.org/wiki/${encodeURIComponent(c.wiki.replace(/ /g, "_"))}`, target: "_blank", rel: "noopener noreferrer" }, "Wikipedia article"), " (use its footnotes to find stronger sources).") : null),
+          (c && c.wiki) || p.wiki ? h("li", null, "Quick background: ", h("a", { href: `https://en.wikipedia.org/wiki/${encodeURIComponent((p.wiki || c.wiki).replace(/ /g, "_"))}`, target: "_blank", rel: "noopener noreferrer" }, "Wikipedia article"), " (use its footnotes to find stronger sources).") : null),
         h("h3", null, "Suggested citation"), h("p", { class: "cite" }, citation(p)),
         h("div", { class: "actions" },
           h("button", { class: "btn", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(citation(p)); copyMsg.textContent = "Citation copied"; } catch { copyMsg.textContent = "Select the citation above and copy it."; } } }, "Copy citation"),
@@ -170,7 +181,7 @@
       h("div", { class: "turn" }, h("span", null, "Previous: ", link(prev)), h("span", null, "Next: ", link(next))));
 
     const aside = h("aside", { class: "side", "aria-label": "Quick facts" },
-      h("figure", null, portrait(p), c && h("figcaption", null, "Image: ", c.artist ? `${c.artist}. ` : "", c.license, ". ", h("a", { href: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.file.replace(/ /g, "_"))}`, target: "_blank", rel: "noopener noreferrer" }, "Source"), " (cropped).")),
+      h("figure", null, portrait(p), !c ? h("figcaption", null, p.photoNote || "No freely licensed portrait was found.", p.photoLink ? [" ", h("a", { href: p.photoLink, target: "_blank", rel: "noopener noreferrer" }, "See a photo")] : null) : h("figcaption", null, "Image: ", c.artist ? `${c.artist}. ` : "", c.license, ". ", h("a", { href: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c.file.replace(/ /g, "_"))}`, target: "_blank", rel: "noopener noreferrer" }, "Source"), " (cropped).")),
       h("dl", { class: "facts" },
         fact("Full name", p.full), fact("Say it", p.say), fact("Country", nation(p)), fact("Side", side(p).label), fact("Main role in the war", p.role), fact("Rank", p.rank),
         fact("Born", `${born(p)}, ${p.bornAt}`), fact("Died", `${died(p)}${ageD ? ` (age ${ageD})` : ""}. ${p.diedAt}`), fact("Age when war began in Europe", age39 != null && age39), fact("Fields", p.cats.map((k) => REF.cats[k]).join(", "))),
@@ -189,6 +200,19 @@
         h("ul", { class: "faces" }, c.people.map((id) => { const p = byId.get(id); return h("li", null, h("a", { href: `#/p/${id}`, class: `s-${p.side}` }, portrait(p, ""), p.name)); })),
         h("p", { class: "ask" }, h("strong", null, "Discuss: "), c.ask),
         c.apps.length ? h("p", null, "Explore more: ", c.apps.map(([s, t], i) => [i ? ", " : "", h("a", { href: `../${s}/` }, t)])) : null))));
+  }
+
+  // ---------- battles ----------
+  function viewBattles(id) {
+    const cards = new Map();
+    const col = (label, list, cls) => h("div", null, h("h3", null, label), list.length ? h("ul", { class: "orders" }, list.map(([pid, unit]) => { const p = byId.get(pid); return h("li", null, h("a", { href: `#/p/${pid}`, class: `s-${p.side}` }, portrait(p, ""), h("span", null, h("strong", null, p.name), unit))); })) : h("p", { class: "soft" }, "No one from this side has an entry yet."));
+    const list = BATTLES.map((b) => { const c = h("article", { tabindex: "-1" }, h("h2", null, b.name), h("p", { class: "soft" }, `${b.when}. ${b.place}`), h("p", { class: "prose" }, b.text), h("p", null, h("strong", null, "Result: "), b.result),
+      h("div", { class: "versus" }, col("Allies and resistance", b.a), col("Axis", b.x)), b.app ? h("p", null, "Explore more: ", h("a", { href: `../${b.app[0]}/` }, b.app[1])) : null); cards.set(b.id, c); return c; });
+    const go = (c) => { c.scrollIntoView(); c.focus({ preventScroll: true }); };
+    main.replaceChildren(head("Battles and commanders", "Who led which forces in the major battles and campaigns, in the order that they began."),
+      h("div", { class: "filters" }, field("Go to a battle", select([["", "Choose a battle"], ...BATTLES.map((b) => [b.id, b.name])], id || "", (v) => { if (v) go(cards.get(v)); }))),
+      h("div", { class: "coll" }, list));
+    if (cards.has(id)) return () => go(cards.get(id));
   }
 
   // ---------- events ----------
@@ -226,7 +250,7 @@
       h("div", { class: "scroll" }, h("table", { class: "data cmp" },
         h("thead", null, h("tr", null, h("td"), h("th", { scope: "col", class: `s-${A.side}` }, A.name), h("th", { scope: "col", class: `s-${B.side}` }, B.name))),
         h("tbody", null, row("Portrait", (p) => portrait(p)), row("Country", nation), row("Side", (p) => side(p).label), row("Role", (p) => p.role), row("Born", (p) => `${born(p)}, ${p.bornAt}`), row("Died", (p) => `${died(p)}, ${p.diedAt}`),
-          row("Why they matter", (p) => p.why), row("Loyalties", (p) => p.loyal), row("Beliefs", (p) => p.ideas), row("Before the war", (p) => p.before), row("Key events", (p) => h("ul", { class: "plain" }, p.ev.map((e) => h("li", null, `${e[1]} (${e[0].slice(0, 4)})`)))),
+          row("Why they matter", (p) => p.why), row("Loyalties", (p) => p.loyal), row("Beliefs", (p) => p.ideas), row("Before the war", (p) => p.before), row("Battles", (p) => battlesOf.get(p.id).length ? h("ul", { class: "plain" }, battlesOf.get(p.id).map(([b, u]) => h("li", null, `${b.name}: ${u}`))) : "None listed"), row("Key events", (p) => h("ul", { class: "plain" }, p.ev.map((e) => h("li", null, `${e[1]} (${e[0].slice(0, 4)})`)))),
           row("After the war", (p) => p.after), row("Full entry", (p) => link(p, `Read about ${p.name}`))))));
   }
 
@@ -249,7 +273,7 @@
     return shuffle(pool.slice()).slice(0, LEN).map((p, i) => {
       const near = shuffle(PEOPLE.filter((o) => o !== p && o.side === p.side && o.cats.some((c) => p.cats.includes(c))));
       const rest = shuffle(PEOPLE.filter((o) => o !== p && !near.includes(o)));
-      return { p, photo: i % 3 === 2, opts: shuffle([p, ...near.concat(rest).slice(0, 3)]) };
+      return { p, photo: i % 3 === 2 && !!CREDITS[p.id], opts: shuffle([p, ...near.concat(rest).slice(0, 3)]) };
     });
   }
   function viewQuiz() {
@@ -284,7 +308,7 @@
     const s = (t, ...k) => h("section", null, h("h2", null, t), k), p = (t) => h("p", { class: "prose" }, t);
     main.replaceChildren(head("About this guide"), h("div", { class: "about" },
       s("What the colors mean", h("ul", { class: "key" }, Object.entries(REF.sides).map(([k, v]) => h("li", { class: `s-${k}` }, h("strong", null, v.label), h("br"), v.note)))),
-      s("Why these people", p("The list balances top leaders with people whose stories show what the war meant: soldiers, spies, victims, rescuers, scientists and protesters. It is not complete. Millions of people shaped the war, and most of their names are not in any encyclopedia."),
+      s("Why these people", p("The list balances top leaders with people whose stories show what the war meant: soldiers, spies, victims, rescuers, scientists and protesters. A large share are officers who led important units in important battles. It is not complete. Millions of people shaped the war, and most of their names are not in any encyclopedia."),
         p("Sorting people into sides simplifies real life. Some people changed sides, served one country while saving people from another, or were persecuted by their own government. Read each entry before you judge the label.")),
       s("How to use the information", p("Death tolls and other wartime figures are estimates, and different historians give different numbers. Words like 'about' and 'estimated' are there on purpose. When an entry says that a story is told or reported, treat it with extra care."),
         p("For a research paper, start here and then use the books listed at the end of each entry. Compare at least two sources before you rely on a fact. Dates for events in the Pacific are usually given in U.S. time.")),
@@ -293,16 +317,16 @@
   }
 
   // ---------- routing ----------
-  const VIEWS = { "": ["people", viewPeople, "People"], p: ["people", viewEntry], collections: ["collections", viewCollections, "Collections"], events: ["events", viewEvents, "Events"], compare: ["compare", viewCompare, "Compare"],
+  const VIEWS = { "": ["people", viewPeople, "People"], p: ["people", viewEntry], collections: ["collections", viewCollections, "Collections"], battles: ["battles", viewBattles, "Battles"], events: ["events", viewEvents, "Events"], compare: ["compare", viewCompare, "Compare"],
     table: ["table", viewTable, "Table"], quiz: ["quiz", viewQuiz, "Quiz"], glossary: ["glossary", viewGlossary, "Glossary"], about: ["about", viewAbout, "About"] };
   let first = true;
   function route() {
     const parts = window.location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent), v = VIEWS[parts[0]] || VIEWS[""];
     document.title = v[2] && v[0] !== "people" ? `${v[2]} | People of World War II` : "People of World War II";
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === v[0]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    v[1](...parts.slice(1));
+    const after = v[1](...parts.slice(1));
     window.scrollTo(0, 0);
-    if (!first) main.focus({ preventScroll: true });
+    if (typeof after === "function") after(); else if (!first) main.focus({ preventScroll: true });
     first = false;
   }
   window.addEventListener("hashchange", route);
