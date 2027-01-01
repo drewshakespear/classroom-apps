@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Second Battle of El Alamein, 1942</title>
+  <meta name="description" content="Interactive map of the Second Battle of El Alamein, October 23 – November 4, 1942: the front line at the start, Axis and Allied orders of battle and plans, the battle step by step, context, strength, tactics and outcome.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏜️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-text">The Second Battle of El Alamein <small>October 23 – November 4, 1942</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Sections">
+      <button type="button" data-tab="overview" aria-current="page">Map</button>
+      <button type="button" data-tab="context">Context</button>
+      <button type="button" data-tab="plan">Battle Plans</button>
+      <button type="button" data-tab="strength">Strength</button>
+      <button type="button" data-tab="battle">The Battle</button>
+      <button type="button" data-tab="tactics">Tactics</button>
+      <button type="button" data-tab="side">Side View</button>
+      <button type="button" data-tab="outcome">Outcome</button>
+      <button type="button" data-tab="guide">Student Guide</button>
+      <button type="button" data-tab="quiz">Quiz</button>
+      <button type="button" data-tab="sources">Sources</button>
+    </nav>
+    <div class="tools">
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Display options" aria-expanded="false" aria-controls="settings" title="Display options">⚙</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+      <div class="settings" id="settings" hidden>
+        <h2>Display options</h2>
+        <div class="opt">
+          <span id="sizeLbl">Text size</span>
+          <div class="seg" id="textSize" role="group" aria-labelledby="sizeLbl">
+            <button type="button" data-size="s" aria-pressed="false">A−</button>
+            <button type="button" data-size="m" aria-pressed="true">A</button>
+            <button type="button" data-size="l" aria-pressed="false">A+</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="detLbl">Reading</span>
+          <div class="seg" id="detail" role="group" aria-labelledby="detLbl">
+            <button type="button" data-detail="short" aria-pressed="false">Short</button>
+            <button type="button" data-detail="full" aria-pressed="true">Full</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="unitLbl">Map scale</span>
+          <div class="seg" id="units" role="group" aria-labelledby="unitLbl">
+            <button type="button" data-units="mi" aria-pressed="true">Miles</button>
+            <button type="button" data-units="km" aria-pressed="false">Km</button>
+          </div>
+        </div>
+        <label class="opt">Play speed
+          <select id="speed"><option value="20">Slow (20 s)</option><option value="12" selected>Normal (12 s)</option><option value="7">Fast (7 s)</option></select>
+        </label>
+        <label class="opt"><input type="checkbox" id="optLabels" checked> Show labels on the map</label>
+        <label class="opt"><input type="checkbox" id="optMotion"> Turn off map animations</label>
+        <p class="small muted">Tip: link to a section by adding its name after #, for example <code>#battle</code> or <code>#side</code>.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="mapView" class="mapview">
+      <div class="mapwrap" id="mapWrap">
+        <svg id="map" role="application" tabindex="0" aria-label="Map of the Second Battle of El Alamein. Use the arrow keys to move and plus or minus to zoom; tab to a feature and press Enter for details."></svg>
+        <div class="map-title" id="mapTitle">El Alamein, October 1942</div>
+        <div class="zoom">
+          <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" id="zoomRegion" class="wide" title="Show everything from Mersa Matruh to Alexandria">Region</button>
+          <button type="button" id="zoomField" class="wide" title="Show the whole battlefield from the sea to the Qattara Depression">Battlefield</button>
+          <button type="button" id="zoomNorth" class="wide" title="Zoom to the northern sector, where the main attack took place">North</button>
+          <button type="button" id="zoomSouth" class="wide" title="Zoom to the southern sector">South</button>
+        </div>
+        <div class="map-overlay" id="mapOverlay" aria-hidden="true">
+          <div class="compass"><span id="compass">N<br>↑</span></div>
+          <div class="scale"><div class="scale-bar" id="scaleBar"></div><span id="scaleTxt"></span></div>
+        </div>
+        <div class="stepper" id="stepper" hidden></div>
+        <p class="credit">© OpenStreetMap contributors, Overture · AWS Terrain Tiles · Mines: Bondesan, CC BY · Approximate</p>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </section>
+
+    <section id="sideView" class="sideview" hidden>
+      <div class="o-main">
+        <div class="o-bar">
+          <h1>Side view</h1>
+          <div class="seg" id="sideModes" role="group" aria-label="Choose a side view">
+            <button type="button" data-view="garden" aria-pressed="true">The Devil's Gardens</button>
+            <button type="button" data-view="gunline" aria-pressed="false">Charge at sunrise</button>
+            <button type="button" data-view="trick" aria-pressed="false">The great trick</button>
+          </div>
+        </div>
+        <p class="small muted" id="sideHelp"></p>
+        <div class="o-diagram">
+          <svg id="sideSvg" role="group" aria-label="Side view"></svg>
+        </div>
+        <p class="scroll-hint">Swipe sideways on the drawing to see all of it.</p>
+        <div class="tide">
+          <div class="tide-row" id="sideStates" role="group" aria-label="Change the scene"></div>
+          <p id="sideMsg" class="small" aria-live="polite"></p>
+        </div>
+      </div>
+      <aside class="panel" id="sidePanel" aria-live="polite"></aside>
+    </section>
+
+    <section id="contextView" hidden></section>
+    <section id="strengthView" hidden></section>
+    <section id="tacticsView" hidden></section>
+    <section id="outcomeView" hidden></section>
+    <section id="guideView" hidden></section>
+    <section id="quizView" hidden></section>
+
+    <section id="sourcesView" hidden>
+      <div class="page narrow">
+        <h1>Sources &amp; notes</h1>
+        <p>The facts in this app come from the sources below. Where they give different numbers (very common for losses, tanks and times), the app gives a range or the most widely cited figure and says "about."</p>
+        <h3>Consulted for this app</h3>
+        <ul class="sources">
+          <li>Field Marshal Harold Alexander, <cite>The African Campaign from El Alamein to Tunis, from 10th August, 1942 to 13th May, 1943</cite> (official despatch, Supplement to the London Gazette No. 38196, February 1948). A primary source: the report of the Allied commander-in-chief. He describes the plan, the enemy's positions and the battle from his side.</li>
+          <li>Aldino Bondesan, "Geological constraints on tactical operations in the El Alamein battlefield, Egypt, 1942," <cite>Geology Today</cite> 42 (2026), pp. 27–40, doi 10.1111/gto.70003, CC BY 4.0. A peer-reviewed article by a geologist who surveyed the battlefield. The opening front line, the minefields and many unit positions in this app were redrawn and simplified from its maps.</li>
+          <li>Wikipedia, "Second Battle of El Alamein," "First Battle of El Alamein," "Battle of Alam el Halfa," "Operation Bertram" and the order of battle, for units, strengths and the range of loss estimates. These articles rely on I. S. O. Playfair and others, <cite>The Mediterranean and Middle East, vol. IV</cite> (the British official history), and on Niall Barr, <cite>Pendulum of War</cite>, among others. Those books were not checked directly.</li>
+        </ul>
+        <h3>Read more</h3>
+        <ul class="sources">
+          <li>Niall Barr, <cite>Pendulum of War: The Three Battles of El Alamein</cite> (2004). A modern history of all three battles in 1942.</li>
+          <li>Ronald Walker, <cite>Alam Halfa and Alamein</cite> (1967). The New Zealand official history, free to read online.</li>
+          <li>Barton Maughan, <cite>Tobruk and El Alamein</cite> (1966). The Australian official history, free to read online from the Australian War Memorial.</li>
+          <li>Jonathan Fennell, <cite>Combat and Morale in the North African Campaign</cite> (2011). Why soldiers kept fighting, or stopped.</li>
+        </ul>
+        <p class="small muted">Some of these books contain graphic descriptions of war.</p>
+        <h2>About the map and drawings</h2>
+        <p>The coast, the road and the railway come from OpenStreetMap by way of Overture Maps (© OpenStreetMap contributors, Open Database License). Hill shading was made from the open Terrain Tiles data set on AWS, with heights exaggerated about nine times, because this desert is so flat. The outline of the Mediterranean is from Natural Earth.</p>
+        <p>The road and railway shown are <strong>modern</strong>, but they follow the route of 1942. Desert tracks were drawn by hand and are approximate.</p>
+        <p>The line of October 23 was drawn between the Axis and Allied minefields on the published map. <strong>All later lines are estimates</strong> based on distances and places named in the sources. Even the soldiers often did not know exactly where they were: the desert has few landmarks, and dust hid what there was. Unit symbols and arrows show the general area and direction. The side views are schematic drawings and are not to scale.</p>
+        <h2>A note on names</h2>
+        <p>Arabic place names are spelled in many ways in English: Tel, Tell or Tall, for example, all mean "hill." This app uses the spellings most common in books about the battle. "British" in many older books means the whole Eighth Army, although over 40 percent of its casualties were from other countries. This app says "Allied" or names the country.</p>
+        <p>There were three battles in this area in 1942: First El Alamein (July), Alam el Halfa (August 30 – September 5) and Second El Alamein. "The Battle of El Alamein" almost always means the last one.</p>
+        <h2>A note on content</h2>
+        <p>This is a battle in which many thousands of people were killed or wounded. The app describes this without graphic detail. If anything here is upsetting, talk to your teacher or another adult you trust.</p>
+        <h2>Privacy</h2>
+        <p>This page needs no account, collects no information and saves nothing. Nothing you click or answer leaves your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="map.js"></script>
+  <script src="fronts.js"></script>
+  <script src="data.js"></script>
+  <script src="pages.js"></script>
+  <script src="section.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
