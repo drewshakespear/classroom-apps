@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Battle of Berlin, 1945</title>
+  <meta name="description" content="Interactive map of the Battle of Berlin, April 16 – May 2, 1945: the front line at the start, German, Soviet and American positions and plans, the battle step by step, context, strength, tactics and outcome.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-text">The Battle of Berlin <small>April 16 – May 2, 1945</small></span>
+    </div>
+    <nav class="mainnav" aria-label="Sections">
+      <button type="button" data-tab="overview" aria-current="page">Map</button>
+      <button type="button" data-tab="context">Context</button>
+      <button type="button" data-tab="plan">Battle Plans</button>
+      <button type="button" data-tab="strength">Strength</button>
+      <button type="button" data-tab="battle">The Battle</button>
+      <button type="button" data-tab="tactics">Tactics</button>
+      <button type="button" data-tab="side">Side View</button>
+      <button type="button" data-tab="outcome">Outcome</button>
+      <button type="button" data-tab="guide">Student Guide</button>
+      <button type="button" data-tab="quiz">Quiz</button>
+      <button type="button" data-tab="sources">Sources</button>
+    </nav>
+    <div class="tools">
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Display options" aria-expanded="false" aria-controls="settings" title="Display options">⚙</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode">☾</button>
+      <div class="settings" id="settings" hidden>
+        <h2>Display options</h2>
+        <div class="opt">
+          <span id="sizeLbl">Text size</span>
+          <div class="seg" id="textSize" role="group" aria-labelledby="sizeLbl">
+            <button type="button" data-size="s" aria-pressed="false">A−</button>
+            <button type="button" data-size="m" aria-pressed="true">A</button>
+            <button type="button" data-size="l" aria-pressed="false">A+</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="detLbl">Reading</span>
+          <div class="seg" id="detail" role="group" aria-labelledby="detLbl">
+            <button type="button" data-detail="short" aria-pressed="false">Short</button>
+            <button type="button" data-detail="full" aria-pressed="true">Full</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="unitLbl">Map scale</span>
+          <div class="seg" id="units" role="group" aria-labelledby="unitLbl">
+            <button type="button" data-units="mi" aria-pressed="true">Miles</button>
+            <button type="button" data-units="km" aria-pressed="false">Km</button>
+          </div>
+        </div>
+        <label class="opt">Play speed
+          <select id="speed"><option value="20">Slow (20 s)</option><option value="12" selected>Normal (12 s)</option><option value="7">Fast (7 s)</option></select>
+        </label>
+        <label class="opt"><input type="checkbox" id="optLabels" checked> Show labels on the map</label>
+        <label class="opt"><input type="checkbox" id="optMotion"> Turn off map animations</label>
+        <p class="small muted">Tip: link to a section by adding its name after #, for example <code>#battle</code> or <code>#side</code>.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="mapView" class="mapview">
+      <div class="mapwrap" id="mapWrap">
+        <svg id="map" role="application" tabindex="0" aria-label="Map of the Battle of Berlin. Use the arrow keys to move and plus or minus to zoom; tab to a feature and press Enter for details."></svg>
+        <div class="map-title" id="mapTitle">Berlin, April 1945</div>
+        <div class="zoom">
+          <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" id="zoomRegion" class="wide" title="Show everything from the Elbe to the Oder">Region</button>
+          <button type="button" id="zoomOder" class="wide" title="Zoom to the Oder and the Seelow Heights">Seelow</button>
+          <button type="button" id="zoomCity" class="wide" title="Show all of Berlin">Berlin</button>
+          <button type="button" id="zoomCenter" class="wide" title="Zoom to the center of Berlin">Center</button>
+        </div>
+        <div class="map-overlay" id="mapOverlay" aria-hidden="true">
+          <div class="compass"><span id="compass">N<br>↑</span></div>
+          <div class="scale"><div class="scale-bar" id="scaleBar"></div><span id="scaleTxt"></span></div>
+        </div>
+        <div class="stepper" id="stepper" hidden></div>
+        <p class="credit">© OpenStreetMap contributors, Overture Maps. Forest: ESA WorldCover. Terrain: AWS Terrain Tiles. Positions approximate.</p>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </section>
+
+    <section id="sideView" class="sideview" hidden>
+      <div class="o-main">
+        <div class="o-bar">
+          <h1>Side view</h1>
+          <div class="seg" id="sideModes" role="group" aria-label="Choose a side view">
+            <button type="button" data-view="heights" aria-pressed="true">The Seelow Heights</button>
+            <button type="button" data-view="street" aria-pressed="false">The street fight</button>
+          </div>
+        </div>
+        <p class="small muted" id="sideHelp"></p>
+        <div class="o-diagram">
+          <svg id="sideSvg" role="group" aria-label="Side view"></svg>
+        </div>
+        <p class="scroll-hint">Swipe sideways on the drawing to see all of it.</p>
+        <div class="tide">
+          <div class="tide-row" id="sideStates" role="group" aria-label="Change the scene"></div>
+          <p id="sideMsg" class="small" aria-live="polite"></p>
+        </div>
+      </div>
+      <aside class="panel" id="sidePanel" aria-live="polite"></aside>
+    </section>
+
+    <section id="contextView" hidden></section>
+    <section id="strengthView" hidden></section>
+    <section id="tacticsView" hidden></section>
+    <section id="outcomeView" hidden></section>
+    <section id="guideView" hidden></section>
+    <section id="quizView" hidden></section>
+
+    <section id="sourcesView" hidden>
+      <div class="page narrow">
+        <h1>Sources &amp; notes</h1>
+        <p>The facts in this app come from the sources below. Where they give different numbers (very common for casualties, tanks and times), the app gives a range or the most widely cited figure and says "about."</p>
+        <h3>Consulted for this app</h3>
+        <ul class="sources">
+          <li>Earl F. Ziemke, <cite>Stalingrad to Berlin: The German Defeat in the East</cite> (U.S. Army Center of Military History, 1968), chapters 20–22. The main source for this app. Free to read online.</li>
+          <li>Map 42, "Berlin, 16 April–7 May 1945," from the same book (public domain). The front lines for April 15 and April 25 were traced from it.</li>
+          <li>Wikipedia, "Battle of Berlin," "Battle in Berlin," "Battle of the Seelow Heights," "Battle of Halbe" and "Race to Berlin," for units, dates and the range of estimates. Their numbers go back to books by Antony Beevor, John Erickson, David Glantz, Tony Le Tissier and others.</li>
+          <li>Soviet losses: G. F. Krivosheev (ed.), <cite>Soviet Casualties and Combat Losses in the Twentieth Century</cite> (1997), as quoted in the articles above and in standard references.</li>
+        </ul>
+        <h3>To read more</h3>
+        <ul class="sources">
+          <li>Antony Beevor, <cite>The Fall of Berlin 1945</cite> (2002).</li>
+          <li>Cornelius Ryan, <cite>The Last Battle</cite> (1966), with many eyewitness stories.</li>
+          <li>Tony Le Tissier, <cite>Zhukov at the Oder</cite> (1996) and <cite>Race for the Reichstag</cite> (1999).</li>
+          <li>Stephen E. Ambrose, <cite>Eisenhower and Berlin, 1945: The Decision to Halt at the Elbe</cite> (1967).</li>
+        </ul>
+        <h2>Where are the Americans?</h2>
+        <p>Many people expect the Battle of Berlin to be a fight between Germans and Americans. It was not. Soviet and Polish armies took the city. American and British planes had bombed it for years, and their armies stood on the Elbe River when the battle began. The app shows their positions and explains why they stopped.</p>
+        <h2>About the map</h2>
+        <p>Rivers, streets, railways and parks: © OpenStreetMap contributors, through the Overture Maps Foundation (ODbL). Forest and built-up areas: ESA WorldCover 2020–2021 (CC BY 4.0), through Overture. Hill shading: Terrain Tiles on AWS (SRTM, EU-DEM and other open data). Europe map: Natural Earth (public domain).</p>
+        <p>Streets, forests and the built-up area are modern. Most main streets in the center follow the old plan, but some were moved or added after the war. Motorways are left out.</p>
+        <p>The lines for April 15 and 25 are usually right to within a mile or two. All other dates, and <strong>all lines inside Berlin, are estimates</strong> drawn from written descriptions. In a city battle there was often no clear line at all: one house was Soviet and the next one German. Unit symbols and arrows show the general area and direction, not exact places. The side views are schematic drawings and are not to scale.</p>
+        <h2>A note on names and dates</h2>
+        <p>Many places east of the Oder and Neisse now have Polish names, such as Szczecin (Stettin) and Kostrzyn (Küstrin). The app uses the names from 1945. Times differ by an hour or two between sources, because Moscow time was ahead of Berlin time. The Soviet operation officially ended on May 8, so its loss figures cover more than the 17 days of the battle for the city.</p>
+        <h2>A note on content</h2>
+        <p>This battle includes mass death, suicide, the murder of prisoners, and sexual violence against civilians. The app mentions these briefly and without graphic detail, because they are part of what happened. If anything here is upsetting, talk to your teacher or another adult you trust.</p>
+        <h2>Privacy</h2>
+        <p>This page needs no account, collects no information and saves nothing. Nothing you click or answer leaves your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="map.js"></script>
+  <script src="fronts.js"></script>
+  <script src="data.js"></script>
+  <script src="pages.js"></script>
+  <script src="section.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
